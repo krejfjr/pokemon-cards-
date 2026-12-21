@@ -213,7 +213,7 @@ footer{font-size:14px;padding-top:44px}
 </section>
 <section id="v-binder" class="wrap" hidden></section>
 <section id="v-account" class="wrap" hidden></section>
-<footer class="wrap muted">Card data and prices from TCGdex, using Cardmarket and TCGplayer. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</footer>
+<footer class="wrap muted">Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</footer>
 </main>
 
 <nav aria-label="Main">
@@ -294,11 +294,30 @@ async function api(path,l="en"){
 const physical=id=>!/^(P-A|P-B|[A-C]\d+[a-z]?)(-|$)/.test(id); /* leaves out the phone-game sets */
 const memo=(box,k,f)=>box[k]||(box[k]=f().catch(e=>{delete box[k];throw e}));
 const setLists={},setCards={};
+/* Korean cards come from our own list. Korean sets number some cards differently from Japan,
+   so every card carries the id of the same card in the Japanese print, used for price and picture. */
+const koBox={};
+const getKo=()=>memo(koBox,"d",async()=>{
+  const r=await fetch("ko.json?v=1");if(!r.ok)throw new Error("The Korean card list didn’t load. Check your connection and try again.");
+  const raw=await r.json(),sets=[],cards={};
+  for(const[id,x]of Object.entries(raw)){
+    sets.push({id,name:x.n,cardCount:{official:x.t}});
+    cards[id]=Object.entries(x.c).map(([n,c])=>{const no=n.padStart(3,"0");return{id:id+"-"+no,localId:no,name:Array.isArray(c)?c[0]:c,ja:Array.isArray(c)?c[1]:x.j+"-"+no}});
+  }
+  return{sets,cards};
+});
+async function koCard(id){const k=await getKo(),sid=id.slice(0,id.lastIndexOf("-")),c=(k.cards[sid]||[]).find(c=>c.id===id);return c&&{...c,set:k.sets.find(x=>x.id===sid)}}
 /* The Asian lists repeat some Chinese sets as empty copies, so those are skipped */
-const getSets=(l="en")=>memo(setLists,l,async()=>((await api("/sets",l))||[]).filter(x=>physical(x.id)&&(l==="zh-cn"||!/^CS(\d|A)/.test(x.id))));
-const getSet=(id,l="en")=>memo(setCards,l+":"+id,()=>api("/sets/"+encodeURIComponent(id),l));
+const getSets=(l="en")=>l==="ko"?getKo().then(k=>k.sets):memo(setLists,l,async()=>((await api("/sets",l))||[]).filter(x=>physical(x.id)&&(l==="zh-cn"||!/^CS(\d|A)/.test(x.id))));
+const getSet=(id,l="en")=>l==="ko"?getKo().then(k=>({id,name:k.sets.find(x=>x.id===id)?.name,cards:k.cards[id]||[]})):memo(setCards,l+":"+id,()=>api("/sets/"+encodeURIComponent(id),l));
 /* Everything the card page needs. Missing translations fall back to English or Japanese. */
 async function loadCard(ref){
+  if(ref.startsWith("ko:")){
+    const k=await koCard(ref.slice(3));if(!k)return null;
+    const j=k.ja?await api("/cards/"+encodeURIComponent(k.ja),"ja"):null,shop=shopArt(j||{});
+    return{...(j||{}),id:k.id,ref,lang:"ko",translated:true,name:k.name,localId:k.localId,set:k.set,shop,image:j?.image||shop,
+      note:j?"The picture and prices are from the Japanese print of this card. Korean copies often sell for a different amount.":"There’s no price or picture for this Korean card yet. You can still keep it in your binder."};
+  }
   const [l,id]=readRef(ref),base=isWest(l)?"en":"ja",path="/cards/"+encodeURIComponent(id);
   const [own,main]=await Promise.all([api(path,l),l===base?null:api(path,base)]);
   if(!own&&!main)return null;
@@ -306,7 +325,7 @@ async function loadCard(ref){
   c.shop=shopArt(own||{})||shopArt(main||{});c.image=own?.image||main?.image||c.shop;
   if(main){c.types=main.types||c.types;if(isWest(l)||!own){c.variants_detailed=main.variants_detailed;c.variants=main.variants;c.pricing=main.pricing}}
   c.note=l==="en"||l==="ja"?"":isWest(l)?`Prices cover all European languages together, so a ${langName(l)} copy may sell for more or less.`:main?`Prices are for the Japanese release. ${langName(l)} copies often sell for a different amount.`:"";
-  if(!own)c.note=`The database has no ${langName(l)} text for this card yet, so it’s shown in ${langName(base)}. `+c.note;
+  if(!own)c.note=`The database has no ${langName(l)} text for this card yet, so it’s shown in ${langName(base)}. ${isWest(l)?"":"Trainer cards can be numbered differently, so check it’s the same card. "}`+c.note;
   return c;
 }
 const normNo=s=>String(s).toUpperCase().replace(/^([A-Z]*)0+(?=\d)/,"$1");
@@ -412,7 +431,8 @@ async function eastByNumber(n,ls){
   return[...found.values()];
 }
 async function byNumber(n){
-  if(lang==="any"){const[w,e]=await Promise.all([westByNumber(n,"en"),eastByNumber(n,["ja","zh-tw","zh-cn"])]);return[...w,...e]}
+  if(lang==="any"){const[w,e,k]=await Promise.all([westByNumber(n,"en"),eastByNumber(n,["ja","zh-tw","zh-cn"]),eastByNumber(n,["ko"]).catch(()=>[])]);return[...w,...e,...k]}
+  if(lang==="ko")return eastByNumber(n,["ko"]);
   if(isWest(lang))return westByNumber(n,lang);
   const own=await eastByNumber(n,lang==="ja"?["ja"]:[lang,"ja"]);
   return own.map(c=>c.lang===lang?c:tag(c,lang,c.set)); /* same card, shown in Japanese until it is translated */
@@ -425,7 +445,7 @@ function guess(q){
 async function byName(name){
   const ls=lang==="any"?guess(name):[...new Set([lang,...(isWest(lang)?["en"]:[]),...guess(name).filter(l=>!isWest(l))])];
   for(const l of ls){
-    const [r,sets]=await Promise.all([api("/cards?name="+encodeURIComponent(name),l),getSets(l)]);
+    const [r,sets]=await Promise.all([l==="ko"?getKo().then(k=>{const q=name.replace(/\s/g,"").toLowerCase();return Object.values(k.cards).flat().filter(c=>c.name.replace(/\s/g,"").toLowerCase().includes(q))}):api("/cards?name="+encodeURIComponent(name),l),getSets(l)]);
     const names=Object.fromEntries(sets.map(s=>[s.id,s.name]));
     const list=(r||[]).filter(c=>physical(c.id)).map(c=>tag(c,l,names[c.id.slice(0,c.id.lastIndexOf("-"))]));
     if(list.length)return list;
@@ -443,8 +463,13 @@ async function rankByName(list,read){
     out=sort([...Object.values(best),...east]);
   }
   if(east.length&&out[0].s<.75){
-    const t=await read(READER[lang]||"jpn").catch(()=>"");
-    out=sort(score(out,t));
+    /* Japanese and Korean cards can share a number, so the writing on the card decides */
+    for(const code of lang==="any"?["jpn",...(east.some(c=>c.lang==="ko")?["kor"]:[])]:[READER[lang]||"jpn"]){
+      const own=c=>lang!=="any"||(code==="kor")===(c.lang==="ko");
+      const t=await read(code).catch(()=>"");
+      out=sort([...score(out.filter(own),t),...out.filter(c=>!own(c))]);
+      if(out[0].s>=.75)break;
+    }
   }
   return out;
 }
@@ -536,9 +561,9 @@ async function scan(card){
       const code=all.toLowerCase().split(/[^a-z0-9]+/),hit=list.filter(c=>{const i=c.id.slice(0,c.id.lastIndexOf("-")).toLowerCase();return !isWest(c.lang)&&code.includes(i)});
       if(hit.length)list=hit;
       const texts={};
-      const reader=async c=>texts[c]??=c==="eng"?nameText+" "+await read(strip(card,0,.04,1,.24,1500,false),11):(step("Reading the "+(lang==="any"?"Japanese":langName(lang))+" name",88),await read(strip(card,.12,.02,.68,.1,1300,false),6,c)+" "+await read(strip(card,0,.02,1,.2,1500,false),11,c));
+      const reader=async c=>texts[c]??=c==="eng"?nameText+" "+await read(strip(card,0,.04,1,.24,1500,false),11):(step("Reading the "+({jpn:"Japanese",kor:"Korean",chi_tra:"Chinese",chi_sim:"Chinese",tha:"Thai"}[c]||"")+" name",88),await read(strip(card,.12,.02,.68,.1,1300,false),6,c)+" "+await read(strip(card,0,.02,1,.2,1500,false),11,c));
       list=await rankByName(list,reader);
-      const sure=hit.length===1||(list.length===1&&lang!=="any"&&lang!=="en")||(list[0].s>=.6&&(!list[1]||list[0].s-list[1].s>.15));
+      const sure=(hit.length===1&&(lang!=="any"||list[0].s>=.4))||(list.length===1&&lang!=="any"&&lang!=="en")||(list[0].s>=.6&&(!list[1]||list[0].s-list[1].s>.15));
       if(sure){choose(list.slice(0,12),`Read as ${num.no}/${num.total??""}`.replace(/\/$/,""));camOff();await openCard(list[0].ref)}
       else{note(lang==="any"?"Check which of these matches your card. Choosing the card’s language above the search box makes this quicker.":"Check which of these matches your card.");choose(list,"Which one is it?")}
       return;
