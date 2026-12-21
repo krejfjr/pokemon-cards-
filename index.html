@@ -191,8 +191,9 @@ dialog:focus{outline:none}
 /* card page */
 #dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--type);overflow:auto;overscroll-behavior:contain}
 #dlg::backdrop,#join::backdrop{background:rgba(22,20,15,.55)}
-.stage{position:relative;overflow:hidden;padding:calc(20px + env(safe-area-inset-top)) 20px 22px;display:grid;justify-items:center}
-.stage .round{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));background:var(--ink);z-index:2}
+.stage{position:sticky;top:0;overflow:hidden;padding:calc(16px + env(safe-area-inset-top)) 20px 16px;display:grid;justify-items:center}
+.dlg{position:relative}
+.dlg>.round{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));background:var(--ink);z-index:3}
 .big{--x:50%;--y:50%;position:relative;width:min(60vw,38dvh,320px);aspect-ratio:600/825;border-radius:4.600%/3.400%;overflow:hidden;touch-action:pan-y pinch-zoom;transition:transform .18s;box-shadow:0 24px 38px -14px rgba(0,0,0,.6);background:rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-weight:600;padding:0}
 .big img{width:100%;height:100%;object-fit:cover;display:block}
 .big.holo::after{content:"";position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.24;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.75),transparent 42%),repeating-linear-gradient(112deg,#f5a 0 6%,#fd6 12%,#7f9 18%,#6cf 24%,#a7f 30%,#f5a 36%);background-size:100% 100%,260% 260%;background-position:0 0,var(--x) var(--y);pointer-events:none}
@@ -207,15 +208,21 @@ dialog:focus{outline:none}
 .to-next .big,.to-prev .big{transition:none;transform:scale(calc(1 - .14*var(--p)));opacity:calc(1 - .4*var(--p))}
 .glide,.glide .side,.glide .big{transition:transform .26s cubic-bezier(.22,.8,.3,1),opacity .26s}
 .gone .big{transform:scale(.6);opacity:0;transform-origin:center}
-.count{margin-top:12px;font-size:15px;font-weight:600}
+.count{font-size:15px;font-weight:600;margin-right:4px}
 .deck,.deck :not(.chips,.chips *){touch-action:pan-y pinch-zoom}
+/* on the card itself a finger only ever moves sideways */
+.deck .stage,.deck .stage *{touch-action:pinch-zoom}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.head h2{min-width:0;overflow-wrap:anywhere}
+.head .price{flex:none;margin:0;font-size:clamp(28px,7.800vw,38px);letter-spacing:-.03em;white-space:nowrap}
+.head .price.nil{font-size:18px;font-weight:600;letter-spacing:0;color:var(--soft)}
 .info>:not(.buy){transition:opacity .16s}.leaving .info>:not(.buy){opacity:.2}
 .buy .btn.take{background:var(--wash);color:var(--bad)}
-.remark{margin-top:14px;max-width:34ch;text-align:center;font-size:15px;line-height:1.350;font-weight:500}
-.own{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.remark{margin-top:12px;max-width:44ch;text-align:center;font-size:15px;line-height:1.350;font-weight:500}
+.own{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
 .own button{border:0;border-radius:99px;min-height:44px;padding:0 13px;font-weight:700;font-size:14.5px;background:rgba(255,255,255,.78);display:flex;align-items:center;gap:6px}
 .own svg{width:18px;height:18px}
-.info{background:#fff;border-radius:26px 26px 0 0;padding:24px 20px calc(130px + env(safe-area-inset-bottom));min-height:46dvh}
+.info{position:relative;z-index:1;background:#fff;border-radius:26px 26px 0 0;padding:20px 20px calc(130px + env(safe-area-inset-bottom));min-height:46dvh}
 .info h2{font-size:clamp(28px,7.800vw,38px)}
 .price{font-weight:800;font-size:clamp(48px,14vw,68px);line-height:1;letter-spacing:-.05em;margin:12px 0 4px -2px;font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px -20px 0;padding:4px 20px}
@@ -267,7 +274,7 @@ footer p{max-width:66ch}
  .sheet9 .cap b{font-size:17px}.sheet9 .cap span{font-size:14px}.sheet9 .pn{font-size:11px}
  #dlg{width:900px;height:min(660px,94dvh);margin:auto;border-radius:26px}
  #dlg .dlg{display:grid;grid-template-columns:1fr 1.080fr;height:100%}
- .stage{align-content:center}.stage .round{right:auto;left:16px}
+ .stage{position:relative;align-content:center}.dlg>.round{position:absolute;right:auto;left:16px;top:16px}
  .info{border-radius:0;overflow:auto;padding:36px 30px 24px;min-height:0;display:flex;flex-direction:column}
  .info .link{align-self:flex-start}
  .buy{position:static;margin-top:auto;padding:22px 0 0;border:0}.info .chips{margin-left:0;margin-right:0;padding:4px 0;flex-wrap:wrap}
@@ -835,14 +842,17 @@ dlg.addEventListener("close",()=>{visit++;deck=null;place=-1;moving=false;drag=n
 dlg.addEventListener("pointerdown",e=>{
   if(!e.isPrimary){if(drag?.on)slide(0,true);drag=null;return}
   if(!deck||deck.length<2||moving||e.button||e.target.closest(".chips,.buy,[data-close]")||(e.pointerType==="mouse"&&!e.target.closest(".stage")))return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:false,dx:0};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:false,dx:0,stage:!!e.target.closest(".stage")};
 });
+/* Safari starts scrolling when a swipe is a little slanted, unless the touch is claimed here */
+dlg.addEventListener("touchmove",e=>{if(drag&&(drag.on||drag.stage)&&e.touches.length===1&&e.cancelable)e.preventDefault()},{passive:false});
 dlg.addEventListener("pointermove",e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.on){
-    if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
-    if(Math.abs(dy)>Math.abs(dx)){drag=null;return}
+    /* on the card every movement counts as a swipe, on the text only a clearly sideways one */
+    if(drag.stage){if(Math.abs(dx)<6)return}
+    else{if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dy)*1.2>Math.abs(dx)){drag=null;return}}
     drag.on=true;dlg.querySelector(".big").style.transform="";try{dlg.setPointerCapture(e.pointerId)}catch{}
   }
   drag.dx=deck[place+(dx<0?1:-1)]?dx:dx*.22; /* no card on that side: it gives a little and springs back */
@@ -872,15 +882,14 @@ async function openCard(ref,startKey,list=null){
   const draw=()=>{
     const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=mine===null?null:safePhoto(mine)||safePhoto(own?.photo),f=foreign(c.image,c.lang),l=langName(c.lang).replace(/ \(.+/,"");
     const keep=dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop,none=v.price_eur==null&&v.price_usd==null;
-    const remark=photo?"":!safeImg(c.image)?"There’s no picture of this card yet.":isClose(c.image)?`We don’t have a picture of this exact card. This is the closest one${f?`, in ${f}`:""}.`:f?`This picture is in a different language. It’s the ${f} card, yours is ${l}.`:"";
+    const remark=photo?"":!safeImg(c.image)?"No picture of this card yet":isClose(c.image)?"Similar card, we don’t have a picture of yours":f?`The picture is in ${f}, your card is ${l}`:"";
     dlg.style.setProperty("--type",TINT[c.types?.[0]]||"#DDD8CB");
-    dlg.innerHTML=`<div class="dlg ${many?"deck":""}"><div class="stage"><button class="round" data-close aria-label="Close">${ICON.x}</button>
+    dlg.innerHTML=`<div class="dlg ${many?"deck":""}"><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="stage">
       <div class="reel">${side(-1)}<div class="big ${!photo&&/^(holo|reverse)/.test(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>${side(1)}</div>
-      ${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}
       ${remark?`<p class="remark">${esc(remark)}</p>`:""}
-      <div class="own">${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Use the original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
-    <div class="info"><h2 id="dlgName">${esc(c.name)}</h2><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
-    <p class="price">${esc(show(v))}</p><p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
+      <div class="own">${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
+    <div class="info"><div class="head"><h2 id="dlgName">${esc(c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
+    <p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
     ${none?"":`<dl class="shops"><div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
     ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
@@ -917,7 +926,7 @@ async function openCard(ref,startKey,list=null){
       if(here)move(deck[place+1]?1:-1,rest);else{place=rest.indexOf(deck[place]);deck=rest;draw()}
     };
   };
-  draw();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+  draw();if(!dlg.open){dlg.showModal();dlg.focus({preventScroll:true})}dlg.scrollTop=0;
   for(const d of[1,-1]){const n=deck?.[place+d];if(n)getCard(n.card_id).catch(()=>{})}
   return true;
 }
