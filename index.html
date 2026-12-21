@@ -188,11 +188,26 @@ dialog:focus{outline:none}
 /* card page */
 #dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--type);overflow:auto;overscroll-behavior:contain}
 #dlg::backdrop,#join::backdrop{background:rgba(22,20,15,.55)}
-.stage{position:relative;padding:calc(20px + env(safe-area-inset-top)) 20px 22px;display:grid;justify-items:center}
+.stage{position:relative;overflow:hidden;padding:calc(20px + env(safe-area-inset-top)) 20px 22px;display:grid;justify-items:center}
 .stage .round{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));background:var(--ink);z-index:2}
-.big{--x:50%;--y:50%;position:relative;width:min(60vw,38dvh,320px);aspect-ratio:600/825;border-radius:4.600%/3.400%;overflow:hidden;touch-action:pan-y;transition:transform .18s;box-shadow:0 24px 38px -14px rgba(0,0,0,.6);background:rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-weight:600;padding:0}
+.big{--x:50%;--y:50%;position:relative;width:min(60vw,38dvh,320px);aspect-ratio:600/825;border-radius:4.600%/3.400%;overflow:hidden;touch-action:pan-y pinch-zoom;transition:transform .18s;box-shadow:0 24px 38px -14px rgba(0,0,0,.6);background:rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-weight:600;padding:0}
 .big img{width:100%;height:100%;object-fit:cover;display:block}
 .big.holo::after{content:"";position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.24;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.75),transparent 42%),repeating-linear-gradient(112deg,#f5a 0 6%,#fd6 12%,#7f9 18%,#6cf 24%,#a7f 30%,#f5a 36%);background-size:100% 100%,260% 260%;background-position:0 0,var(--x) var(--y);pointer-events:none}
+/* cards opened from the binder sit in a row that slides under the finger */
+.reel{position:relative;transform:translateX(var(--dx,0px))}
+.side{position:absolute;top:0;width:100%;height:100%;border:0;padding:8px;border-radius:4.600%/3.400%;overflow:hidden;background:rgba(255,255,255,.4);display:grid;place-items:center;font-weight:600;transform:scale(.86);opacity:.6;box-shadow:0 14px 24px -12px rgba(0,0,0,.45)}
+.side img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prev{right:calc(100% + 16px);transform-origin:right center}
+.next{left:calc(100% + 16px);transform-origin:left center}
+.to-next .next,.to-prev .prev{transform:scale(calc(.86 + .14*var(--p)));opacity:calc(.6 + .4*var(--p))}
+.to-next .big{transform-origin:right center}.to-prev .big{transform-origin:left center}
+.to-next .big,.to-prev .big{transition:none;transform:scale(calc(1 - .14*var(--p)));opacity:calc(1 - .4*var(--p))}
+.glide,.glide .side,.glide .big{transition:transform .26s cubic-bezier(.22,.8,.3,1),opacity .26s}
+.gone .big{transform:scale(.6);opacity:0;transform-origin:center}
+.count{margin-top:12px;font-size:15px;font-weight:600}
+.deck,.deck :not(.chips,.chips *){touch-action:pan-y pinch-zoom}
+.info>:not(.buy){transition:opacity .16s}.leaving .info>:not(.buy){opacity:.2}
+.buy .btn.take{background:var(--wash);color:var(--bad)}
 .remark{margin-top:14px;max-width:34ch;text-align:center;font-size:15px;line-height:1.350;font-weight:500}
 .own{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
 .own button{border:0;border-radius:99px;min-height:44px;padding:0 13px;font-weight:700;font-size:14.5px;background:rgba(255,255,255,.78);display:flex;align-items:center;gap:6px}
@@ -718,9 +733,68 @@ async function loadFan(){await Promise.all([...document.querySelectorAll("#fan b
 const dlg=$("dlg");
 dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-close]"))dlg.close()});
 const TINT={Fire:"#FF7A45",Water:"#4FB3F6",Grass:"#6CCB74",Lightning:"#FFD53D",Psychic:"#C98BE0",Fighting:"#E0905A",Darkness:"#8D93AD",Metal:"#B3C0CB",Dragon:"#DDBB48",Fairy:"#F7A6CB"};
-async function openCard(ref,startKey){
-  let c;try{c=await loadCard(ref)}catch(e){toast("Couldn’t load that card. Try again.");return}
+/* Cards opened from the binder form a deck. Swipe, tap the card at the side or press an arrow key to move through it. */
+let deck=null,place=-1,moving=false,drag=null,swallow=false,visit=0,warm={},shown=[];
+const same=(a,b)=>a.card_id===b.card_id&&a.variant_key===b.variant_key;
+const getCard=ref=>memo(warm,ref,()=>loadCard(ref));
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const side=d=>{const n=deck?.[place+d];if(!n)return"";const ph=safePhoto(n.photo),src=ph||(safeImg(n.image)?img(n.image,"high"):"");
+  return `<button class="side ${d<0?"prev":"next"}" data-move="${d}" aria-label="${d<0?"Previous":"Next"} card, ${esc(n.name)}">${esc(n.name)}${src?`<img alt="" draggable="false" src="${src}">`:""}</button>`};
+/* dx is how far the row has moved, in pixels */
+function slide(dx,glide){
+  const el=dlg.querySelector(".reel");if(!el)return;
+  if(dx){el.classList.toggle("to-next",dx<0);el.classList.toggle("to-prev",dx>0)}
+  el.classList.toggle("glide",!!glide);
+  el.style.setProperty("--dx",dx+"px");el.style.setProperty("--p",Math.min(1,Math.abs(dx)/(el.offsetWidth+16)));
+}
+async function move(d,rest){
+  const n=deck?.[place+d];if(!n||moving)return;
+  moving=true;const id=visit,el=dlg.querySelector(".reel"),card=getCard(n.card_id).catch(()=>null);
+  dlg.querySelector(".big").style.transform="";if(rest)el.classList.add("gone");
+  el.offsetWidth;slide(-d*(el.offsetWidth+16),!calm());dlg.firstElementChild.classList.add("leaving");
+  await new Promise(f=>setTimeout(f,calm()?0:260));await card;
+  if(id!==visit)return; /* the panel was closed meanwhile */
+  moving=false;
+  if(await openCard(n.card_id,n.variant_key,rest||deck)){dlg.focus({preventScroll:true});return}
+  if(rest){dlg.close();return}
+  slide(0,true);dlg.querySelector(".leaving")?.classList.remove("leaving");
+}
+dlg.addEventListener("close",()=>{visit++;deck=null;place=-1;moving=false;drag=null;warm={}});
+dlg.addEventListener("pointerdown",e=>{
+  if(!e.isPrimary){if(drag?.on)slide(0,true);drag=null;return}
+  if(!deck||deck.length<2||moving||e.button||e.target.closest(".chips,.buy,[data-close]")||(e.pointerType==="mouse"&&!e.target.closest(".stage")))return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:false,dx:0};
+});
+dlg.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on){
+    if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+    if(Math.abs(dy)>Math.abs(dx)){drag=null;return}
+    drag.on=true;dlg.querySelector(".big").style.transform="";try{dlg.setPointerCapture(e.pointerId)}catch{}
+  }
+  drag.dx=deck[place+(dx<0?1:-1)]?dx:dx*.22; /* no card on that side: it gives a little and springs back */
+  slide(drag.dx);
+});
+const drop=e=>{
+  if(!drag||e.pointerId!==drag.id)return;const{on,dx,t}=drag;drag=null;if(!on)return;
+  swallow=true;setTimeout(()=>swallow=false,60);
+  const d=dx<0?1:-1,far=Math.abs(dx)>dlg.querySelector(".reel").offsetWidth*.3,quick=Math.abs(dx)>24&&Math.abs(dx)/(performance.now()-t)>.35;
+  if(e.type==="pointerup"&&deck[place+d]&&(far||quick))move(d);else slide(0,true);
+};
+dlg.addEventListener("pointerup",drop);dlg.addEventListener("pointercancel",drop);
+dlg.addEventListener("click",e=>{
+  if(swallow){e.stopPropagation();e.preventDefault();return}
+  const b=e.target.closest("[data-move]");if(b)move(+b.dataset.move);
+},true);
+dlg.addEventListener("dragstart",e=>e.preventDefault());
+dlg.addEventListener("keydown",e=>{if(deck&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();move(e.key==="ArrowRight"?1:-1)}});
+
+async function openCard(ref,startKey,list=null){
+  let c;try{c=await getCard(ref)}catch(e){toast("Couldn’t load that card. Try again.");return}
   if(!c){toast("That card isn’t in the database.");return}
+  deck=list;place=list?list.findIndex(i=>i.card_id===ref&&i.variant_key===startKey):-1;
+  const since=performance.now(),many=deck?.length>1;
   const scan=shot;let mine; /* a photo picked on this page: a string, null for "use the original", or undefined */
   const vs=variants(c);let sel=Math.max(0,startKey?vs.findIndex(v=>v.key===startKey):vs.findIndex(v=>v.price_eur!=null||v.price_usd!=null)),qty=1;
   const draw=()=>{
@@ -728,19 +802,20 @@ async function openCard(ref,startKey){
     const keep=dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop,none=v.price_eur==null&&v.price_usd==null;
     const remark=photo?"":!safeImg(c.image)?"There’s no picture of this card yet.":isClose(c.image)?`We don’t have a picture of this exact card. This is the closest one${f?`, in ${f}`:""}.`:f?`This picture is in a different language. It’s the ${f} card, yours is ${l}.`:"";
     dlg.style.setProperty("--type",TINT[c.types?.[0]]||"#DDD8CB");
-    dlg.innerHTML=`<div class="dlg"><div class="stage"><button class="round" data-close aria-label="Close">${ICON.x}</button>
-      <div class="big ${!photo&&/^(holo|reverse)/.test(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>
+    dlg.innerHTML=`<div class="dlg ${many?"deck":""}"><div class="stage"><button class="round" data-close aria-label="Close">${ICON.x}</button>
+      <div class="reel">${side(-1)}<div class="big ${!photo&&/^(holo|reverse)/.test(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>${side(1)}</div>
+      ${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}
       ${remark?`<p class="remark">${esc(remark)}</p>`:""}
       <div class="own">${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Use the original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
     <div class="info"><h2 id="dlgName">${esc(c.name)}</h2><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
-    <p class="price">${esc(show(v))}</p><p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?` You have ${own.qty}.`:""}</p>
+    <p class="price">${esc(show(v))}</p><p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
     ${none?"":`<dl class="shops"><div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
-    ${own?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
-    <div class="buy"><div><div class="step"><button data-q="-1" aria-label="One fewer">−</button><output>${qty}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn sun" id="add">Add to binder</button></div>${user?"":"<p>You’ll need an account to save cards. It’s free.</p>"}</div></div></div>`;
+    ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
+    <div class="buy"><div>${own&&deck?`<button class="btn take" id="rem">Remove${own.qty>1?" one":""}</button><button class="btn sun" id="add">Add another</button>`:`<div class="step"><button data-q="-1" aria-label="One fewer">−</button><output>${qty}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn sun" id="add">Add to binder</button>`}</div>${user?"":"<p>You’ll need an account to save cards. It’s free.</p>"}</div></div></div>`;
     dlg.scrollTop=top;const ch=dlg.querySelector(".chips");if(ch)ch.scrollLeft=keep;
     const big=dlg.querySelector(".big");
-    big.onpointermove=e=>{const r=big.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;big.style.setProperty("--x",x*100+"%");big.style.setProperty("--y",y*100+"%");if(!matchMedia("(prefers-reduced-motion:reduce)").matches)big.style.transform=`perspective(700px) rotateY(${(x-.5)*22}deg) rotateX(${(.5-y)*22}deg)`};
+    big.onpointermove=e=>{if(moving||drag?.on||(many&&e.pointerType!=="mouse"))return;const r=big.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;big.style.setProperty("--x",x*100+"%");big.style.setProperty("--y",y*100+"%");if(!matchMedia("(prefers-reduced-motion:reduce)").matches)big.style.transform=`perspective(700px) rotateY(${(x-.5)*22}deg) rotateX(${(.5-y)*22}deg)`};
     big.onpointerleave=big.onpointercancel=()=>big.style.transform="";
     dlg.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{sel=+b.dataset.v;draw();dlg.querySelector(`[data-v="${sel}"]`).focus({preventScroll:true})});
     dlg.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{qty=Math.max(1,Math.min(99,qty+ +b.dataset.q));dlg.querySelector("output").textContent=qty});
@@ -756,15 +831,27 @@ async function openCard(ref,startKey){
       const o={card_id:c.ref,variant_key:v.key,variant_label:v.label,name:c.name,set_name:c.set?.name||"",number:String(c.localId),image:safeImg(c.image),price_eur:v.price_eur,price_usd:v.price_usd,priced_at:new Date().toISOString(),...(photo?{photo}:{})};
       if(!user){pending={o,qty};dlg.close();openJoin();return}
       $("add").disabled=true;
-      try{await addItem(o,qty);dlg.close();render();toast("Added to your binder")}
+      try{await addItem(o,qty);render();toast("Added to your binder");if(deck&&own)draw();else dlg.close()}
       catch(e){toast(full(e)||"That didn’t save. Check your connection and try again.");$("add").disabled=false}};
-    if(own)$("rem").onclick=async()=>{$("rem").disabled=true;try{await changeQty(own,own.qty-1);render();toast("Removed from your binder");draw()}catch{toast("That didn’t save. Try again.");draw()}};
+    if(own)$("rem").onclick=async()=>{
+      if(moving||(deck&&performance.now()-since<600))return; /* a double tap must not take the next card too */
+      $("rem").disabled=true;const id=visit;
+      try{await changeQty(own,own.qty-1);render();toast("Removed from your binder")}catch{toast("That didn’t save. Try again.");if(id===visit)draw();return}
+      if(id!==visit)return;
+      if(!deck||items.some(i=>same(i,own))){draw();return}
+      /* the last copy is gone, so go on to the next card */
+      const rest=deck.filter(i=>!same(i,own)),here=same(deck[place],own);
+      if(!rest.length){dlg.close();return}
+      if(here)move(deck[place+1]?1:-1,rest);else{place=rest.indexOf(deck[place]);deck=rest;draw()}
+    };
   };
   draw();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+  for(const d of[1,-1]){const n=deck?.[place+d];if(n)getCard(n.card_id).catch(()=>{})}
+  return true;
 }
 const full=e=>/binder full/.test(e?.message)?"Your binder is full. It holds 5,000 different cards.":/photos full/.test(e?.message)?"You’ve reached the limit of 400 photos.":"";
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-card]");if(b){if(!b.closest("#results"))shot=null;openCard(b.dataset.card,b.dataset.key);return}
+  const b=e.target.closest("[data-card]");if(b){if(!b.closest("#results"))shot=null;openCard(b.dataset.card,b.dataset.key,b.closest("#pages")?[...shown]:null);return}
   const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="scan"&&view==="scan")clearResults();go(g.dataset.go)}
 });
 
@@ -843,7 +930,7 @@ function drawBinder(){
 const SORTS={value:"Top value",new:"Newest",name:"A to Z"};
 function drawPages(){
   const f=plain(filter),by={value:(a,b)=>(value(b)??-1)-(value(a)??-1),new:(a,b)=>new Date(b.added_at)-new Date(a.added_at),name:(a,b)=>a.name.localeCompare(b.name)}[sort];
-  const list=items.filter(i=>!f||plain(i.name+" "+i.set_name+" "+i.number).includes(f)).sort(by);
+  const list=items.filter(i=>!f||plain(i.name+" "+i.set_name+" "+i.number).includes(f)).sort(by);shown=list;
   if(items.length&&!list.length){$("pages").innerHTML='<p class="muted" style="margin-top:20px">Nothing in your binder matches that.</p>';return}
   let h="";
   for(let p=0;p<Math.max(1,Math.ceil(list.length/9));p++){
