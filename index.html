@@ -377,7 +377,7 @@ const setLists={},setCards={};
    so every card carries the id of the same card in the Japanese print, used for price and picture. */
 const koBox={};
 const getKo=()=>memo(koBox,"d",async()=>{
-  const r=await fetch("ko.json?v=2");if(!r.ok)throw new Error("The Korean card list didn’t load. Check your connection and try again.");
+  const r=await fetch("ko.json?v=3");if(!r.ok)throw new Error("The Korean card list didn’t load. Check your connection and try again.");
   const raw=await r.json(),sets=[],cards={};
   for(const[id,x]of Object.entries(raw)){
     sets.push({id,name:x.n,cardCount:{official:x.t}});
@@ -385,6 +385,11 @@ const getKo=()=>memo(koBox,"d",async()=>{
   }
   return{sets,cards};
 });
+/* Japanese cards without a picture of their own point to the same artwork in another print */
+const jaPics={};
+async function jaPic(id){
+  try{const all=await memo(jaPics,"d",async()=>{const r=await fetch("ja-pics.json?v=1");if(!r.ok)throw new Error("pictures");return r.json()}),i=id.lastIndexOf("-");return picUrl(all[id.slice(0,i)]?.[id.slice(i+1)])}catch{return null}
+}
 async function koCard(id){const k=await getKo(),sid=id.slice(0,id.lastIndexOf("-")),c=(k.cards[sid]||[]).find(c=>c.id===id);return c&&{...c,set:k.sets.find(x=>x.id===sid)}}
 /* The Asian lists repeat some Chinese sets as empty copies, so those are skipped */
 const getSets=(l="en")=>l==="ko"?getKo().then(k=>k.sets):memo(setLists,l,async()=>((await api("/sets",l))||[]).filter(x=>physical(x.id)&&(l==="zh-cn"||!/^CS(\d|A)/.test(x.id))));
@@ -393,16 +398,16 @@ const getSet=(id,l="en")=>l==="ko"?getKo().then(k=>({id,name:k.sets.find(x=>x.id
 async function loadCard(ref){
   if(ref.startsWith("ko:")){
     const k=await koCard(ref.slice(3));if(!k)return null;
-    const from=k.ja||k.pic,j=from?await api("/cards/"+encodeURIComponent(from),"ja").catch(e=>{if(k.ja)throw e;return null}):null,shop=shopArt(j||{});
-    const base={id:k.id,ref,lang:"ko",name:k.name,localId:k.localId,set:k.set,shop,image:j?.image||shop};
-    if(k.ja&&j)return{...j,...base,close:false,note:"Prices are for the Japanese version of this card. Korean copies often sell for a different amount."};
-    return{types:j?.types,...base,close:!!j,note:"There’s no price for this Korean card yet. You can still keep it in your binder."};
+    const j=k.ja?await api("/cards/"+encodeURIComponent(k.ja),"ja"):null,shop=shopArt(j||{});
+    const base={id:k.id,ref,lang:"ko",name:k.name,localId:k.localId,set:k.set,shop,image:j?.image||shop||picUrl(k.pic)||(j?await jaPic(k.ja):null)};
+    if(j)return{...j,...base,note:"Prices are for the Japanese version of this card. Korean copies often sell for a different amount."};
+    return{...base,note:"There’s no price for this Korean card yet. You can still keep it in your binder."};
   }
   const [l,id]=readRef(ref),base=isWest(l)?"en":"ja",path="/cards/"+encodeURIComponent(id);
   const [own,main]=await Promise.all([api(path,l),l===base?null:api(path,base)]);
   if(!own&&!main)return null;
   const c={...(main||{}),...(own||{})};c.ref=ref;c.lang=l;
-  c.shop=shopArt(own||{})||shopArt(main||{});c.image=own?.image||main?.image||c.shop;
+  c.shop=shopArt(own||{})||shopArt(main||{});c.image=own?.image||main?.image||c.shop||(main||l==="ja"?await jaPic(id):null);
   if(main){c.types=main.types||c.types;if(isWest(l)||!own){c.variants_detailed=main.variants_detailed;c.variants=main.variants;c.pricing=main.pricing}}
   c.note=l==="en"||l==="ja"?"":isWest(l)?`Prices cover all European languages together, so a ${langName(l)} copy may sell for more or less.`:main?`Prices are for the Japanese release. ${langName(l)} copies often sell for a different amount.`:"";
   if(!own)c.note=`The database has no ${langName(l)} text for this card yet, so it’s shown in ${langName(base)}. ${isWest(l)?"":"Trainer cards can be numbered differently, so check it’s the same card. "}`+c.note;
@@ -449,8 +454,11 @@ function variants(c){
   return out;
 }
 const SHOP="https://tcgplayer-cdn.tcgplayer.com/product/";
-const safeImg=u=>typeof u==="string"&&(u.startsWith("https://assets.tcgdex.net/")||/^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/\d+$/.test(u))?u:null;
-const img=(base,q="low")=>!safeImg(base)?"":base.startsWith(SHOP)?`${esc(base)}${q==="low"?"_400w":"_in_1000x1000"}.jpg`:`${esc(base)}/${q}.webp`;
+const safeImg=u=>typeof u==="string"&&(u.startsWith("https://assets.tcgdex.net/")||/^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/\d+(#(en|ja)(-close)?)?$/.test(u))?u:null;
+/* Picture codes in our lists: e or j for an English or Japanese card, a capital when only the Pokémon is the same */
+const picUrl=p=>{const m=/^([ej])(\d+)$/i.exec(p||"");return m?SHOP+m[2]+"#"+(m[1].toLowerCase()==="e"?"en":"ja")+(/[EJ]/.test(m[1])?"-close":""):null};
+const bare=u=>String(u||"").split("#")[0],isClose=u=>/#..-close$/.test(u||"");
+const img=(base,q="low")=>!safeImg(base)?"":base.startsWith(SHOP)?`${esc(bare(base))}${q==="low"?"_400w":"_in_1000x1000"}.jpg`:`${esc(base)}/${q}.webp`;
 /* When the card database has no picture, use the one for the same product on TCGplayer */
 function shopArt(c){
   const id=c.thirdParty?.tcgplayer||(c.variants_detailed||[]).map(v=>v.thirdParty?.tcgplayer).find(Boolean)||Object.values(c.pricing?.tcgplayer||{}).map(v=>v?.productId).find(Boolean);
@@ -472,11 +480,11 @@ const LANG_OF=Object.fromEntries(Object.entries(LANGS).reverse().map(([k,v])=>[v
 /* Short code of the language printed on a picture: TCGdex has it in the address, TCGplayer sells English and Japanese */
 function picLang(u,l){
   if(!safeImg(u))return null;
-  if(u.startsWith(SHOP))return isWest(l)?"en":"ja";
+  if(u.startsWith(SHOP))return/#(en|ja)/.exec(u)?.[1]||(isWest(l)?"en":"ja");
   const m=u.match(/tcgdex\.net\/([a-z-]+)\//);return m?m[1].split("-")[0]:null;
 }
 const foreign=(u,l)=>{const p=picLang(u,l);return p&&p!==LANGS[l][1]?LANG_OF[p]||null:null};
-const picNote=(u,l)=>{const f=foreign(u,l);return f?`<span class="pn">${f} picture</span>`:""};
+const picNote=(u,l)=>{const f=foreign(u,l);return isClose(u)?'<span class="pn">Similar card</span>':f?`<span class="pn">${f} picture</span>`:""};
 let shot=null; /* the latest scan, until another search starts */
 const arts={};
 const artFor=ref=>memo(arts,ref,async()=>{const c=await loadCard(ref);return c?{first:c.image,shop:c.shop}:{}});
@@ -484,7 +492,7 @@ async function fillArt(){
   const todo=[...document.querySelectorAll("[data-fill]")];
   const run=async()=>{for(let el;(el=todo.shift());){
     const ref=el.dataset.fill,bad=el.dataset.bad;el.removeAttribute("data-fill");
-    try{const a=await artFor(ref),u=[a.first,a.shop].find(x=>safeImg(x)&&x!==bad);if(!u||!el.isConnected)continue;
+    try{const a=await artFor(ref),u=[a.first,a.shop].find(x=>safeImg(x)&&bare(x)!==bad);if(!u||!el.isConnected)continue;
       const im=new Image();im.alt="";im.src=img(u);el.append(im);el.insertAdjacentHTML("beforeend",picNote(u,readRef(ref)[0]));
       const it=items.find(i=>i.card_id===ref&&i.image!==u);if(it)patch(it,{image:u}).catch(()=>{});
     }catch{}}};
@@ -718,7 +726,7 @@ async function openCard(ref,startKey){
   const draw=()=>{
     const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=mine===null?null:safePhoto(mine)||safePhoto(own?.photo),f=foreign(c.image,c.lang),l=langName(c.lang).replace(/ \(.+/,"");
     const keep=dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop,none=v.price_eur==null&&v.price_usd==null;
-    const remark=photo?"":!safeImg(c.image)?"There’s no picture of this card yet.":c.close?`This is the closest picture we have. It’s in ${f||"another language"}, your card is ${l}.`:f?`This picture is in a different language. It’s the ${f} card, yours is ${l}.`:"";
+    const remark=photo?"":!safeImg(c.image)?"There’s no picture of this card yet.":isClose(c.image)?`We don’t have a picture of this exact card. This is the closest one${f?`, in ${f}`:""}.`:f?`This picture is in a different language. It’s the ${f} card, yours is ${l}.`:"";
     dlg.style.setProperty("--type",TINT[c.types?.[0]]||"#DDD8CB");
     dlg.innerHTML=`<div class="dlg"><div class="stage"><button class="round" data-close aria-label="Close">${ICON.x}</button>
       <div class="big ${!photo&&/^(holo|reverse)/.test(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>
