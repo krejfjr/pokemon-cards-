@@ -105,6 +105,10 @@ label>span{display:block;font-weight:700;margin-bottom:6px}
 .sheet9 .empty .art{color:#A9A8B0;font-size:15px;line-height:1.25}
 .save{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px;background:var(--sun);color:var(--ink);border-radius:20px;padding:14px 14px 14px 20px;font-weight:600;line-height:1.25}
 .save .btn{min-height:46px;padding:0 20px;font-size:16px;flex:none}
+.jp{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:1;background:rgba(22,19,12,.86);color:#fff;font-weight:600;font-size:12px;line-height:1.3;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.art:not(:has(img)) .jp{display:none}
+.big .jp{font-size:14px;bottom:12px;padding:5px 13px}
+.mine{margin-top:16px;border:0;border-radius:99px;min-height:46px;padding:0 20px;font-weight:700;background:rgba(255,255,255,.72);color:var(--ink)}
 .qty{position:absolute;right:5px;top:5px;background:var(--sun);color:var(--ink);font-weight:800;font-size:15px;border-radius:99px;padding:1px 9px}
 
 /* account */
@@ -205,7 +209,7 @@ footer{font-size:14px;padding-top:44px}
       <div class="cta"><button class="btn" id="camOn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan a card</button><button class="btn ghost" id="pick">Use a photo</button></div>
       <label class="lang"><span>Card language</span><select class="langsel"></select></label>
       <form class="search" id="searchForm"><label class="sr" for="q">Card name or number</label><input class="field" id="q" type="search" placeholder="Or type Charizard 4/102" autocomplete="off"><button aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></form>
-      <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="file" accept="image/*" hidden><input type="file" id="photoFile" accept="image/*" hidden>
       <div id="scanNote"></div>
     </div>
   </div>
@@ -315,14 +319,14 @@ async function loadCard(ref){
   if(ref.startsWith("ko:")){
     const k=await koCard(ref.slice(3));if(!k)return null;
     const j=k.ja?await api("/cards/"+encodeURIComponent(k.ja),"ja"):null,shop=shopArt(j||{});
-    return{...(j||{}),id:k.id,ref,lang:"ko",translated:true,name:k.name,localId:k.localId,set:k.set,shop,image:j?.image||shop,
-      note:j?"The picture and prices are from the Japanese print of this card. Korean copies often sell for a different amount.":"There’s no price or picture for this Korean card yet. You can still keep it in your binder."};
+    return{...(j||{}),id:k.id,ref,lang:"ko",native:false,translated:true,name:k.name,localId:k.localId,set:k.set,shop,image:j?.image||shop,
+      note:j?"Prices are from the Japanese print of this card. Korean copies often sell for a different amount.":"There’s no price or picture for this Korean card yet. You can still keep it in your binder."};
   }
   const [l,id]=readRef(ref),base=isWest(l)?"en":"ja",path="/cards/"+encodeURIComponent(id);
   const [own,main]=await Promise.all([api(path,l),l===base?null:api(path,base)]);
   if(!own&&!main)return null;
   const c={...(main||{}),...(own||{})};c.ref=ref;c.lang=l;c.translated=!!own;
-  c.shop=shopArt(own||{})||shopArt(main||{});c.image=own?.image||main?.image||c.shop;
+  c.shop=shopArt(own||{})||shopArt(main||{});c.image=own?.image||main?.image||c.shop;c.native=!!own?.image||((l==="en"||l==="ja")&&!!c.image);
   if(main){c.types=main.types||c.types;if(isWest(l)||!own){c.variants_detailed=main.variants_detailed;c.variants=main.variants;c.pricing=main.pricing}}
   c.note=l==="en"||l==="ja"?"":isWest(l)?`Prices cover all European languages together, so a ${langName(l)} copy may sell for more or less.`:main?`Prices are for the Japanese release. ${langName(l)} copies often sell for a different amount.`:"";
   if(!own)c.note=`The database has no ${langName(l)} text for this card yet, so it’s shown in ${langName(base)}. ${isWest(l)?"":"Trainer cards can be numbered differently, so check it’s the same card. "}`+c.note;
@@ -376,6 +380,20 @@ function shopArt(c){
   const id=c.thirdParty?.tcgplayer||(c.variants_detailed||[]).map(v=>v.thirdParty?.tcgplayer).find(Boolean)||Object.values(c.pricing?.tcgplayer||{}).map(v=>v?.productId).find(Boolean);
   return /^\d+$/.test(id)?SHOP+id:null;
 }
+/* A small copy of the person's own scan, used when no picture exists in the card's language */
+const safePhoto=p=>typeof p==="string"&&p.length<=150000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p)?p:null;
+function shrink(src){
+  const r=600/825,c=document.createElement("canvas");let w=src.width,h=src.height;if(w/h>r)w=h*r;else h=w/r;
+  c.width=420;c.height=578;const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(src,(src.width-w)/2,(src.height-h)/2,w,h,0,0,420,578);
+  return safePhoto(c.toDataURL("image/jpeg",.74));
+}
+async function loadPhoto(f){
+  const url=URL.createObjectURL(f),im=new Image();im.src=url;
+  try{await im.decode();const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c}
+  finally{URL.revokeObjectURL(url)}
+}
+const jaTag=(l,photo)=>l==="ko"&&!photo?'<span class="jp">Japanese print</span>':"";
+let shot=null; /* the latest scan, until another search starts */
 const arts={};
 const artFor=ref=>memo(arts,ref,async()=>{const c=await loadCard(ref);return c?{first:c.image,shop:c.shop}:{}});
 async function fillArt(){
@@ -475,14 +493,14 @@ async function rankByName(list,read){
 }
 function choose(list,title){
   $("results").innerHTML=list.length?`<h2 style="margin-top:36px">${esc(title)}</h2><div class="results">${list.slice(0,60).map(c=>`
-    <button class="pocket" data-card="${esc(c.ref)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${c.lang!=="en"?`<span class="lg">${esc(LANGS[c.lang][1].toUpperCase())}</span>`:""}${c.image?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}</div>
+    <button class="pocket" data-card="${esc(c.ref)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${c.lang!=="en"?`<span class="lg">${esc(LANGS[c.lang][1].toUpperCase())}</span>`:""}${c.image?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}${jaTag(c.lang)}</div>
     <div class="cap"><b>${esc(c.name)}</b><span class="muted">${esc(c.localId)}, ${esc(c.set||"Promo")}</span></div></button>`).join("")}</div>${list.length>60?`<p class="muted" style="margin-top:12px">Showing 60 of ${list.length}. Add the card number to narrow it down.</p>`:""}`:"";
   fillArt();
 }
 const note=(m,bad)=>$("scanNote").innerHTML=m?`<p class="note ${bad?"bad":""}" role="${bad?"alert":"status"}">${esc(m)}</p>`:"";
 
 $("searchForm").onsubmit=async e=>{
-  e.preventDefault();const q=$("q").value.trim();if(!q)return;
+  e.preventDefault();const q=$("q").value.trim();if(!q)return;shot=null;
   note("");$("results").innerHTML='<p class="muted" style="margin-top:16px">Searching…</p>';
   try{
     const n=parseNumber(q.toUpperCase().normalize("NFKC"));
@@ -541,7 +559,7 @@ async function read(canvas,psm,code){const w=await getWorker(code);await w.setPa
 let scanning=false;
 async function scan(card){
   if(scanning)return;scanning=true;
-  $("results").innerHTML="";note("");$("busy").hidden=false;$("camBar").hidden=true;$("camOff").hidden=true;$("spot").hidden=true;$("finder").classList.add("busy");$("camTip").textContent="";$("camLang").hidden=true;
+  shot=shrink(card);$("results").innerHTML="";note("");$("busy").hidden=false;$("camBar").hidden=true;$("camOff").hidden=true;$("spot").hidden=true;$("finder").classList.add("busy");$("camTip").textContent="";$("camLang").hidden=true;
   try{
     step(worker?"Reading the number":"Getting the card reader ready (first time only)",12);
     await getWorker();
@@ -564,7 +582,7 @@ async function scan(card){
       const reader=async c=>texts[c]??=c==="eng"?nameText+" "+await read(strip(card,0,.04,1,.24,1500,false),11):(step("Reading the "+({jpn:"Japanese",kor:"Korean",chi_tra:"Chinese",chi_sim:"Chinese",tha:"Thai"}[c]||"")+" name",88),await read(strip(card,.12,.02,.68,.1,1300,false),6,c)+" "+await read(strip(card,0,.02,1,.2,1500,false),11,c));
       list=await rankByName(list,reader);
       const sure=(hit.length===1&&(lang!=="any"||list[0].s>=.4))||(list.length===1&&lang!=="any"&&lang!=="en")||(list[0].s>=.6&&(!list[1]||list[0].s-list[1].s>.15));
-      if(sure){choose(list.slice(0,12),`Read as ${num.no}/${num.total??""}`.replace(/\/$/,""));camOff();await openCard(list[0].ref)}
+      if(sure){choose(list.slice(0,12),`Read as ${num.no}/${num.total??""}`.replace(/\/$/,""));camOff();await openCard(list[0].ref,null,shot)}
       else{note(lang==="any"?"Check which of these matches your card. Choosing the card’s language above the search box makes this quicker.":"Check which of these matches your card.");choose(list,"Which one is it?")}
       return;
     }
@@ -587,10 +605,8 @@ $("snap").onclick=()=>{
 };
 $("file").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
-  const url=URL.createObjectURL(f),im=new Image();im.src=url;
-  try{await im.decode()}catch{URL.revokeObjectURL(url);camOff();note("That file isn’t a photo this browser can open.",true);return}
-  camOff();const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
-  c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  let c;try{c=await loadPhoto(f)}catch{camOff();note("That file isn’t a photo this browser can open.",true);return}
+  camOff();
   $("still").src=c.toDataURL("image/jpeg",.85);$("still").hidden=false;cam.showModal();await scan(c);
 };
 
@@ -603,16 +619,17 @@ async function loadFan(){await Promise.all([...document.querySelectorAll("#fan b
 const dlg=$("dlg");
 dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-close]"))dlg.close()});
 const TINT={Fire:"#FF7A45",Water:"#4FB3F6",Grass:"#6CCB74",Lightning:"#FFD53D",Psychic:"#C98BE0",Fighting:"#E0905A",Darkness:"#8D93AD",Metal:"#B3C0CB",Dragon:"#DDBB48",Fairy:"#F7A6CB"};
-async function openCard(ref,startKey){
+async function openCard(ref,startKey,mine){
   let c;try{c=await loadCard(ref)}catch(e){toast("Couldn’t load that card. Try again.");return}
   if(!c){toast("That card isn’t in the database.");return}
   const vs=variants(c);let sel=Math.max(0,startKey?vs.findIndex(v=>v.key===startKey):vs.findIndex(v=>v.price_eur!=null||v.price_usd!=null)),qty=1;
   const draw=()=>{
-    const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key);
+    const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=c.native?null:safePhoto(mine)||safePhoto(own?.photo);
     const keep=dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop;
     dlg.style.setProperty("--type",TINT[c.types?.[0]]||"#DDD8CB");
     dlg.innerHTML=`<div class="dlg"><div class="stage"><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      <div class="big ${/^(holo|reverse)/.test(v.key)?"holo":""}" data-shop="${c.shop?img(c.shop,"high"):""}">${safeImg(c.image)?`<img alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:""}</div></div>
+      <div class="big ${!photo&&/^(holo|reverse)/.test(v.key)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img alt="${esc(c.name)} card" src="${img(c.image,"high")}">`+jaTag(c.lang):""}</div>
+      ${c.native?"":`<button class="mine" id="mine">${photo?"Change photo":"Use a photo of my card"}</button>`}</div>
     <div class="info"><h2 id="dlgName">${esc(c.name)}</h2><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
     <p class="price">${esc(show(v))}</p><p class="muted">${v.price_eur==null&&v.price_usd==null?"Neither shop lists a price for this version.":"Average market price"}${own?`. You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
@@ -625,8 +642,10 @@ async function openCard(ref,startKey){
     big.onpointerleave=big.onpointercancel=()=>big.style.transform="";
     dlg.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{sel=+b.dataset.v;draw();dlg.querySelector(`[data-v="${sel}"]`).focus({preventScroll:true})});
     dlg.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{qty=Math.max(1,Math.min(99,qty+ +b.dataset.q));dlg.querySelector("output").textContent=qty});
+    if(!c.native)$("mine").onclick=()=>{const f=$("photoFile");f.onchange=async()=>{const x=f.files[0];f.value="";if(!x)return;
+      try{mine=shrink(await loadPhoto(x));const o=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key);if(o&&mine){await patch(o,{photo:mine});render()}draw()}catch{toast("That photo didn’t save. Try another one.")}};f.click()};
     $("add").onclick=async()=>{$("add").disabled=true;
-      try{await addItem({card_id:c.ref,variant_key:v.key,variant_label:v.label,name:c.name,set_name:c.set?.name||"",number:String(c.localId),image:safeImg(c.image),price_eur:v.price_eur,price_usd:v.price_usd,priced_at:new Date().toISOString()},qty);
+      try{await addItem({card_id:c.ref,variant_key:v.key,variant_label:v.label,name:c.name,set_name:c.set?.name||"",number:String(c.localId),image:safeImg(c.image),price_eur:v.price_eur,price_usd:v.price_usd,priced_at:new Date().toISOString(),...(photo?{photo}:{})},qty);
         dlg.close();render();toast(`Added to your binder`)}
       catch(e){toast("That didn’t save. Check your connection and try again.");$("add").disabled=false}};
     if(own)$("rem").onclick=async()=>{$("rem").disabled=true;try{await changeQty(own,own.qty-1);render();toast("Removed from your binder");draw()}catch{toast("That didn’t save. Try again.");draw()}};
@@ -634,31 +653,47 @@ async function openCard(ref,startKey){
   draw();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
 }
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-card]");if(b){openCard(b.dataset.card,b.dataset.key);return}
+  const b=e.target.closest("[data-card]");if(b){openCard(b.dataset.card,b.dataset.key,b.closest("#results")?shot:null);return}
   const g=e.target.closest("[data-go]");if(g)go(g.dataset.go);
 });
 
 /* ---------- collection ---------- */
 const T="collection_cards";
-const saveGuest=()=>{if(!store.set("np_guest",items))throw new Error("storage")};
+const saveGuest=it=>{
+  if(store.set("np_guest",items))return;
+  if(it?.photo){delete it.photo;if(store.set("np_guest",items)){toast("This device is out of space for photos. Sign in to keep more.");return}}
+  throw new Error("storage");
+};
 async function addItem(o,qty){
   const own=items.find(i=>i.card_id===o.card_id&&i.variant_key===o.variant_key);
-  if(own){await patch(own,{qty:Math.min(9999,own.qty+qty),price_eur:o.price_eur,price_usd:o.price_usd,priced_at:o.priced_at});return}
+  if(own){await patch(own,{qty:Math.min(9999,own.qty+qty),price_eur:o.price_eur,price_usd:o.price_usd,priced_at:o.priced_at,...(o.photo?{photo:o.photo}:{})});return}
   if(user){const{data,error}=await sb.from(T).insert({...o,qty}).select().single();if(error)throw error;items.push(data)}
-  else{items.push({...o,qty,id:Date.now()+"-"+Math.random().toString(36).slice(2),added_at:new Date().toISOString()});saveGuest()}
+  else{items.push({...o,qty,id:Date.now()+"-"+Math.random().toString(36).slice(2),added_at:new Date().toISOString()});saveGuest(items[items.length-1])}
 }
 async function patch(it,f){
   if(user){const{error}=await sb.from(T).update(f).eq("id",it.id);if(error)throw error}
-  Object.assign(it,f);if(!user)saveGuest();
+  Object.assign(it,f);if(!user)saveGuest(it);
 }
 async function changeQty(it,q){
   if(q>0)return patch(it,{qty:q});
   if(user){const{error}=await sb.from(T).delete().eq("id",it.id);if(error)throw error}
   items=items.filter(i=>i!==it);if(!user)saveGuest();
 }
+const COLS="id,card_id,variant_key,variant_label,name,set_name,number,image,qty,price_eur,price_usd,priced_at,added_at";
+/* Photos are bigger, so they load after the binder is on screen */
+async function loadPhotos(){
+  const owner=user?.id;
+  for(let from=0;;from+=30){
+    const{data,error}=await sb.from(T).select("id,photo").not("photo","is",null).order("id").range(from,from+29);
+    if(error||user?.id!==owner)return;
+    for(const d of data){const it=items.find(i=>i.id===d.id);if(it&&!it.photo)it.photo=d.photo}
+    if(data.length&&view==="binder")drawPages();
+    if(data.length<30)return;
+  }
+}
 async function loadCloud(){
   let out=[];
-  for(let from=0;;from+=1000){const{data,error}=await sb.from(T).select("*").order("added_at").order("id").range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break}
+  for(let from=0;;from+=1000){const{data,error}=await sb.from(T).select(COLS).order("added_at").order("id").range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break}
   return out;
 }
 /* Cards added before signing in move into the account */
@@ -698,7 +733,7 @@ function drawPages(){
   for(let p=0;p<Math.max(1,Math.ceil(list.length/9));p++){
     h+='<div class="sheet9">';
     for(let k=0;k<9;k++){const i=list[p*9+k];
-      h+=i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${esc(`${i.name}, ${i.variant_label}, ${show(i)}, quantity ${i.qty}`)}"><div class="art" ${safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${esc(i.name)}${i.image?`<img loading="lazy" alt="" src="${img(i.image)}">`:""}${readRef(i.card_id)[0]!=="en"?`<span class="lg">${esc(LANGS[readRef(i.card_id)[0]][1].toUpperCase())}</span>`:""}${i.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(show(i))}</b><span class="muted">${esc(i.name)}</span></div></button>`
+      h+=i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${esc(`${i.name}, ${i.variant_label}, ${show(i)}, quantity ${i.qty}`)}"><div class="art" ${safePhoto(i.photo)||safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${esc(i.name)}${safePhoto(i.photo)?`<img loading="lazy" alt="" src="${i.photo}">`:i.image?`<img loading="lazy" alt="" src="${img(i.image)}">`:""}${jaTag(readRef(i.card_id)[0],i.photo)}${readRef(i.card_id)[0]!=="en"?`<span class="lg">${esc(LANGS[readRef(i.card_id)[0]][1].toUpperCase())}</span>`:""}${i.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(show(i))}</b><span class="muted">${esc(i.name)}</span></div></button>`
       :`<div class="pocket empty"><div class="art">${!items.length&&k===4?"Your first card":""}</div></div>`}
     h+="</div>";
   }
@@ -743,7 +778,7 @@ function submit(fn){return async e=>{e.preventDefault();const b=e.target.querySe
 let seq=0;
 async function enter(){
   const my=++seq;loadError="";
-  try{const d=await loadCloud();if(my!==seq)return;items=d;await moveGuest()}
+  try{const d=await loadCloud();if(my!==seq)return;items=d;await moveGuest();loadPhotos()}
   catch{if(my!==seq)return;loadError="Your binder didn’t load. Your cards are still saved."}
   render();
 }
