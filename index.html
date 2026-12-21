@@ -449,10 +449,17 @@ function scriptScore(name,text){
   return best;
 }
 const matchScore=(name,text)=>Math.max(nameScore(name,text),scriptScore(name,text));
-function priceOf(type,p){
+/* Cardmarket's trend is sometimes a leftover of 2 cents, so a price far below the cheapest copy on sale is skipped */
+function sane(row,s){
+  const low=pos(row["low"+s]),all=["trend","avg7","avg30","avg"].map(k=>pos(row[k+s])).filter(n=>n!=null);
+  return all.find(n=>!(low&&n<low/3))??all[0]??null;
+}
+function priceOf(type,p,only){
   const cm=p&&p.cardmarket,tp=p&&p.tcgplayer;let eur=null,usd=null;
-  if(cm){const s=type==="reverse"?"-holo":"";eur=pos(cm["trend"+s])??pos(cm["avg30"+s])??pos(cm["avg"+s])}
+  if(cm)eur=sane(cm,type==="reverse"?"-holo":"");
   if(tp){const keys={reverse:["reverse-holofoil"],holo:["holofoil","unlimited-holofoil","1st-edition-holofoil"],normal:["normal","unlimited","1st-edition"]}[type]||[type];
+    /* a card with one version can be filed as normal here and as holofoil there */
+    if(only&&type!=="reverse"&&!keys.some(k=>tp[k]))keys.push(...Object.keys(tp).filter(k=>!/reverse/.test(k)&&tp[k]?.productId));
     for(const k of keys)if(tp[k]){usd=pos(tp[k].marketPrice)??pos(tp[k].midPrice);if(usd!=null)break}}
   return{price_eur:eur,price_usd:usd};
 }
@@ -463,11 +470,11 @@ function variants(c){
   if(!list.length)list=Object.entries({normal:"normal",holo:"holo",reverse:"reverse"}).filter(([k])=>c.variants&&c.variants[k]).map(([k])=>({type:k,p:c.pricing,extra:[]}));
   if(!list.length)list=[{type:"normal",p:c.pricing,extra:[]}];
   if(!list.some(v=>v.p))list.forEach(v=>v.p=c.pricing); /* some cards keep one price for the whole card */
-  const seen=new Set(),out=[];
+  const seen=new Set(),out=[],only=new Set(list.map(v=>v.type).filter(t=>t!=="reverse")).size===1;
   for(const v of list){
     const key=[v.type,...v.extra].join("|").slice(0,80);if(seen.has(key))continue;seen.add(key);
     const label=(TYPE[v.type]||words(v.type))+(v.extra.length?", "+v.extra.map(words).join(", "):"");
-    out.push({key,label:label.slice(0,120),...priceOf(v.type,v.p)});
+    out.push({key,label:label.slice(0,120),...priceOf(v.type,v.p,only)});
   }
   return out;
 }
@@ -647,7 +654,7 @@ async function priceHits(h){
   h.list=await(h.known=getPrices().then(p=>{for(const c of h.all){const e=listed(p,c);if(e!==undefined)c.cost={price_eur:e||null,price_usd:null}}return true}).catch(()=>false));
   if(hits===h)drawCosts();
   /* brand-new sets and cards with only a US price are looked up one by one */
-  const left=h.all.filter(c=>!c.cost).slice(0,150);
+  const left=h.all.filter(c=>!c.cost).slice(0,300);
   const run=async()=>{for(let c;hits===h&&(c=left.shift());){
     try{const x=await loadCard(c.ref),v=x&&variants(x).find(v=>v.price_eur!=null||v.price_usd!=null);c.cost={price_eur:v?.price_eur??null,price_usd:v?.price_usd??null}}catch{continue}
     const i=h.now.indexOf(c),el=hits===h&&i>=0&&i<h.n&&$("results").querySelector(".results")?.children[i]?.querySelector(".cost");if(el)el.outerHTML=cost(c)}};
