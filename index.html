@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
 <style>
 :root{--sun:#FFCB2B;--ink:#16140F;--paper:#fff;--wash:#F4F3EF;--line:#E6E3DB;--soft:#69655A;--album:#1B1B1E;--slot:#29292E;--bad:#B4232C;--type:#DDD8CB;--dock:64px;--f:"Bricolage Grotesque",system-ui,sans-serif}
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:manipulation} /* no zoom on double tap, pinch still works */
 html{-webkit-text-size-adjust:100%;background:var(--paper)}
 body{margin:0;min-height:100dvh;color:var(--ink);background:var(--paper);font:400 17px/1.45 var(--f);padding-bottom:calc(var(--dock) + 20px + env(safe-area-inset-bottom))}
 main{overflow-x:clip}
@@ -23,7 +23,7 @@ h1,h2,p{margin:0}
 h1{font-weight:800;font-size:clamp(40px,10.6vw,72px);line-height:.98;letter-spacing:-.035em;text-wrap:balance}
 h2{font-weight:800;font-size:26px;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{-webkit-user-select:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:disabled{opacity:.5;cursor:default}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid #1F5BFF;outline-offset:2px}
