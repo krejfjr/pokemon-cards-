@@ -7,235 +7,308 @@
 <meta name="description" content="Scan a Pokémon card, see what it is worth and keep your collection in an online binder.">
 <meta name="theme-color" content="#FFCB2B">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316130C'/%3E%3Cg fill='%23FFCB2B'%3E%3Cpath d='M6 5h6v6H6zM13 5h6v6h-6zM20 5h6v6h-6zM6 13h6v6H6zM13 13h6v6h-6zM20 13h6v6h-6zM6 21h6v6H6zM13 21h6v6h-6z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%2316140F'/%3E%3Crect x='9' y='7.5' width='8.5' height='9.5' rx='1.9' fill='%23fff' fill-opacity='0.34'/%3E%3Crect x='9' y='19.25' width='8.5' height='9.5' rx='1.9' fill='%23fff' fill-opacity='0.34'/%3E%3Crect x='9' y='31' width='8.5' height='9.5' rx='1.9' fill='%23fff' fill-opacity='0.34'/%3E%3Crect x='19.75' y='31' width='8.5' height='9.5' rx='1.9' fill='%23fff' fill-opacity='0.34'/%3E%3Crect x='30.5' y='31' width='8.5' height='9.5' rx='1.9' fill='%23fff' fill-opacity='0.34'/%3E%3Cg transform='rotate(11 30 19)'%3E%3Crect x='21.500' y='7' width='17' height='23.500' rx='3.200' fill='%23FFCB2B' stroke='%2316140F' stroke-width='2.600'/%3E%3Cpath d='M30 13.200l1.750 3.750 4.050.5-3 2.800.8 4.050-3.600-2-3.600 2 .8-4.050-3-2.800 4.050-.5z' fill='%2316140F'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Ninepocket">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
 <style>
-:root{--sun:#FFCB2B;--ink:#16130C;--binder:#141416;--slot:#212125;--paper:#fff;--soft:#6A6557;--line:#E4E0D4;--bad:#B4232C;--type:#DDD8CB;--f:"Bricolage Grotesque",system-ui,sans-serif}
+:root{--sun:#FFCB2B;--ink:#16140F;--paper:#fff;--wash:#F4F3EF;--line:#E6E3DB;--soft:#69655A;--album:#1B1B1E;--slot:#29292E;--bad:#B4232C;--type:#DDD8CB;--dock:64px;--f:"Bricolage Grotesque",system-ui,sans-serif}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;background:var(--sun)}
-html[data-view=binder]{background:var(--binder)}
-body{margin:0;min-height:100dvh;color:var(--ink);font:400 17px/1.4 var(--f);padding-bottom:calc(112px + env(safe-area-inset-bottom));overflow-x:hidden}
-[data-view=binder] body{color:#fff}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
+body{margin:0;min-height:100dvh;color:var(--ink);background:var(--paper);font:400 17px/1.45 var(--f);padding-bottom:calc(var(--dock) + 20px + env(safe-area-inset-bottom))}
+main{overflow-x:clip}
 h1,h2,p{margin:0}
-h1{font-weight:800;font-size:clamp(52px,15.5vw,104px);line-height:.88;letter-spacing:-.045em;text-wrap:balance}
-h2{font-weight:800;font-size:30px;line-height:1;letter-spacing:-.03em}
+h1{font-weight:800;font-size:clamp(40px,10.6vw,72px);line-height:.98;letter-spacing:-.035em;text-wrap:balance}
+h2{font-weight:800;font-size:26px;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid #1F5BFF;outline-offset:3px}
-[data-view=binder] :focus-visible,#cam :focus-visible{outline-color:var(--sun)}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid #1F5BFF;outline-offset:2px}
+#cam :focus-visible{outline-color:var(--sun)}
 [hidden]{display:none!important}
 .wrap{max-width:1040px;margin:0 auto;padding-left:20px;padding-right:20px}
-main{overflow-x:clip}
-header{padding-top:env(safe-area-inset-top)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:68px}
-.brand{font-weight:800;font-size:22px;letter-spacing:-.04em;background:none;border:0;padding:8px 0}
-.money{display:flex;border-radius:99px;background:rgba(22,19,12,.1);padding:3px}
-[data-view=binder] .money{background:var(--slot)}
-.money button{border:0;background:none;width:42px;height:38px;border-radius:99px;font-weight:700}
-.money [aria-pressed=true]{background:var(--ink);color:#fff}
-[data-view=binder] .money [aria-pressed=true]{background:#fff;color:var(--ink)}
-.btn{border:0;border-radius:99px;min-height:56px;padding:0 28px;font-weight:700;font-size:18px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;transition:transform .12s}
-.btn:active{transform:scale(.97)}
-.btn.sun{background:var(--sun);color:var(--ink)}
-.btn.ghost{background:none;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
-.btn svg{width:22px;height:22px}
-.link{background:none;border:0;padding:12px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.link.bad{color:var(--bad)}
-.field{display:block;width:100%;min-height:56px;padding:0 20px;border:0;border-radius:16px;background:#fff;color:var(--ink);font-size:17px}
-.field::placeholder{color:#7A7566}
-label>span{display:block;font-weight:700;margin-bottom:6px}
 .muted{color:var(--soft)}
-[data-view=scan] #v-scan .muted,[data-view=account] #v-account .muted,[data-view=scan] footer,[data-view=account] footer{color:#594A14}
-[data-view=binder] .muted{color:#A9A8B0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* header and tabs */
+header{padding-top:env(safe-area-inset-top)}
+[data-view=scan] header{background:var(--sun)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.035em;background:none;border:0;padding:6px 0}
+.brand svg{width:36px;height:36px;stroke:none;flex:none}
+.money{position:relative;display:flex;align-items:center;gap:4px;font-weight:700;border-radius:99px;min-height:40px;padding:0 12px 0 14px;background:rgba(22,20,15,.08)}
+.money svg{width:16px;height:16px}
+.money select,.pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.money:focus-within,.pick:focus-within{outline:3px solid #1F5BFF;outline-offset:2px}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--paper);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:0 10px env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:120px;height:var(--dock);border:0;background:none;color:var(--soft);font-weight:600;font-size:12px;line-height:1;display:grid;place-content:center;justify-items:center;gap:5px;padding:0}
+nav svg{width:46px;height:28px;padding:3px 0;border-radius:99px;transition:background .15s}
+nav [aria-current=page]{color:var(--ink);font-weight:700}
+nav [aria-current=page] svg{background:var(--sun)}
+
+/* buttons and fields */
+.btn{border:0;border-radius:16px;min-height:56px;padding:0 24px;font-weight:700;font-size:18px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.sun{background:var(--sun);color:var(--ink)}
+.btn.soft{background:var(--wash);color:var(--ink)}
+.btn.small{min-height:46px;padding:0 18px;font-size:16px;border-radius:13px}
+.btn.wide{width:100%}
+.btn svg{width:22px;height:22px;stroke-width:2.200}
+.link{background:none;border:0;padding:12px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.500px}
+.link.bad{color:var(--bad)}
+.field{display:block;width:100%;min-height:54px;padding:0 18px;border:1.500px solid var(--line);border-radius:14px;background:#fff;font-size:17px}
+form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
+.combo{display:flex;align-items:center;min-height:56px;background:var(--wash);border-radius:16px;padding:5px}
+.combo input{flex:1;min-width:0;height:46px;border:0;background:none;padding:0 12px;font-size:17px;outline-offset:-2px;border-radius:10px;appearance:none}
+.combo input::placeholder{color:#716D62}
+.combo input::-webkit-search-cancel-button{display:none}
+.pick{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:46px;padding:0 12px;border-radius:12px;background:#fff;font-weight:700;font-size:15px}
+.pick svg{width:19px;height:19px}
+.go{flex:none;width:46px;height:46px;border:0;border-radius:12px;background:var(--sun);display:grid;place-items:center}
+.go svg{width:22px;height:22px;stroke-width:2.300}
+.note{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--wash);font-weight:500}
+.note.bad{background:#FBE9EA;color:#7E141C}
+.note .btn{margin-top:12px;display:flex}
 
 /* home */
-.home{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:4px}.home>*{min-width:0}
-.lead{font-size:19px;line-height:1.35;max-width:30ch;margin-top:16px}
-.fan{position:relative;height:min(86vw,400px);margin:10px 0 0}
-.fan button{position:absolute;left:50%;top:50%;width:min(47vw,220px);padding:0;border:0;background:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
-.fan .face{display:block;aspect-ratio:600/825;border-radius:4.6%/3.4%;overflow:hidden;background:#EAB308;box-shadow:0 2px 3px rgba(80,55,0,.35),0 18px 30px -8px rgba(80,55,0,.55)}
+.hero{background:var(--sun);padding:6px 0 0}
+.lead{font-size:18px;margin-top:10px}
+.fan{position:relative;height:min(55vw,300px);margin-top:12px}
+.fan button{position:absolute;left:50%;bottom:-26px;width:min(37vw,170px);padding:0;border:0;background:none;transform-origin:50% 100%;transition:transform .3s cubic-bezier(.2,.9,.3,1.150)}
+.fan .face{display:block;aspect-ratio:600/825;border-radius:4.600%/3.400%;overflow:hidden;background:#E0AE10;box-shadow:0 14px 26px -10px rgba(70,48,0,.6)}
 .fan img{width:100%;height:100%;object-fit:cover;display:block}
-.fan .tag{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:18px;letter-spacing:-.02em;border-radius:99px;padding:5px 13px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fan button:nth-child(1){transform:translate(-103%,-46%) rotate(-11deg)}
-.fan button:nth-child(2){transform:translate(3%,-46%) rotate(11deg)}
-.fan button:nth-child(3){transform:translate(-50%,-52%) scale(1.14)}
-.fan button:nth-child(-n+2) .tag{bottom:auto;top:-17px;left:42%;font-size:16px}.fan button:nth-child(2) .tag{left:58%}
-.cta{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:16px}.cta .btn{padding:0 20px}
-.search{position:relative;margin-top:12px}
-.search .field{padding-right:64px}
-.search button{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:12px;border:0;background:var(--sun);display:grid;place-items:center}
-.search svg{width:22px;height:22px}
-.lang{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600}
-.lang span{margin:0}
-.lang select{flex:1;min-width:0;min-height:48px;border:0;border-radius:14px;padding:0 14px;background:rgba(255,255,255,.55);color:var(--ink);font-weight:600;font-size:16px}
-#cam select{max-width:62vw;min-height:48px;border:0;border-radius:99px;padding:0 16px;background:rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:16px}
-#cam option{color:#000}
-.lg{position:absolute;left:5px;top:5px;z-index:1;background:var(--ink);color:#fff;font-weight:700;font-size:12px;line-height:1.3;border-radius:99px;padding:3px 8px}
-.tip{position:absolute;left:20px;right:20px;top:calc(46% + min(56vw,36dvh) + 16px);text-align:center;font-weight:600;text-shadow:0 1px 4px #000}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.note{margin-top:16px;padding:14px 18px;border-radius:16px;background:#fff;color:var(--ink);font-weight:500}
-.note.bad{background:var(--bad);color:#fff}
-.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin-top:18px}
+.fan .tag{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;font-size:15px;border-radius:99px;padding:4px 11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fan button:nth-child(1){transform:translateX(-118%) rotate(-9deg)}
+.fan button:nth-child(2){transform:translateX(18%) rotate(9deg)}
+.fan button:nth-child(3){transform:translateX(-50%) scale(1.180)}
+.fan button:nth-child(3) .tag{font-size:14px}
+.act{padding-top:46px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:560px}
+.act .btn{min-height:60px;font-size:19px}
+.free{display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px 0 0;border-top:1px solid var(--line);line-height:1.350}
+.free p{flex:1}
+[data-found] .hero{display:none}
+[data-found] .act{padding-top:18px}
+[data-found] .free{display:none}
+.found{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin-top:14px}
 
 /* a card in a grid */
 .pocket{display:block;width:100%;min-width:0;border:0;background:none;padding:0;text-align:left}
-.pocket .art{position:relative;aspect-ratio:600/825;border-radius:4.6%/3.4%;overflow:hidden;background:rgba(22,19,12,.12);display:grid;place-items:center;text-align:center;font-size:14px;padding:6px}
+.pocket .art{position:relative;aspect-ratio:600/825;border-radius:4.600%/3.400%;overflow:hidden;background:var(--wash);color:var(--soft);display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.250;padding:8px}
 .pocket img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pocket .cap{padding-top:8px;line-height:1.2}
+.pocket .cap{padding-top:9px;line-height:1.250}
 .pocket .cap b,.pocket .cap span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pocket .cap b{font-weight:800;letter-spacing:-.02em}
-.pocket .cap span{font-size:14px;margin-top:2px}
+.pocket .cap b{font-weight:700}
+.pocket .cap span{font-size:14px;margin-top:1px}
+.lg,.qty,.pn{position:absolute;z-index:1;border-radius:99px;font-weight:700;line-height:1.300}
+.lg{left:6px;top:6px;background:var(--ink);color:#fff;font-size:11px;padding:2px 7px}
+.qty{right:6px;top:6px;background:var(--sun);color:var(--ink);font-size:14px;padding:1px 8px}
+.pn{left:50%;bottom:7px;transform:translateX(-50%);background:rgba(255,255,255,.93);color:var(--ink);font-weight:600;font-size:12px;padding:3px 9px;white-space:nowrap}
+.art:not(:has(img)) .pn{display:none}
 
 /* binder */
-.worth{font-weight:800;font-size:clamp(60px,19vw,132px);line-height:.95;letter-spacing:-.06em;color:var(--sun);font-variant-numeric:tabular-nums;margin:2px 0 6px -3px}
-.worth.long{font-size:clamp(44px,13.5vw,120px)}
-.bh{font-size:20px;letter-spacing:-.02em;font-weight:700;line-height:1.2}
-[data-view=binder] .field{background:var(--slot);color:#fff}
-[data-view=binder] .field::placeholder{color:#A9A8B0}
-.tools{display:grid;gap:10px;margin-top:22px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:4px 20px}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:0;border-radius:99px;min-height:44px;padding:0 18px;font-weight:600;background:var(--slot);color:#fff}
-.chip[aria-pressed=true]{background:#fff;color:var(--ink)}
-.sheet9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;padding:18px 0}
-.sheet9+.sheet9{border-top:2px dashed #35353C}
-.sheet9 .art{background:var(--slot)}
-.sheet9 .empty .art{color:#A9A8B0;font-size:15px;line-height:1.25}
-.save{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px;background:var(--sun);color:var(--ink);border-radius:20px;padding:14px 14px 14px 20px;font-weight:600;line-height:1.25}
-.save .btn{min-height:46px;padding:0 20px;font-size:16px;flex:none}
-.jp{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:1;background:rgba(22,19,12,.86);color:#fff;font-weight:600;font-size:12px;line-height:1.3;border-radius:99px;padding:3px 9px;white-space:nowrap}
-.art:not(:has(img)) .jp{display:none}
-.big .jp{font-size:14px;bottom:12px;padding:5px 13px}
-.mine{margin-top:16px;border:0;border-radius:99px;min-height:46px;padding:0 20px;font-weight:700;background:rgba(255,255,255,.72);color:var(--ink)}
-.qty{position:absolute;right:5px;top:5px;background:var(--sun);color:var(--ink);font-weight:800;font-size:15px;border-radius:99px;padding:1px 9px}
+.bhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding-top:10px}
+.bhead h1{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.300}
+.worth{font-weight:800;font-size:clamp(46px,14vw,84px);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:2px 0 4px -2px}
+.worth.long{font-size:clamp(36px,10.500vw,76px)}
+#v-binder .combo{margin-top:18px}
+.sheet9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 9px;background:var(--album);color:#fff;border-radius:22px;padding:14px 12px 18px;margin-top:14px}
+.sheet9 .art{background:var(--slot);color:#A9A8B0;font-size:12px}
+.sheet9 .cap{padding-top:6px}
+.sheet9 .cap b{font-size:15px}
+.sheet9 .cap span{font-size:12.500px;color:#A9A8B0}
+.sheet9 .pn{font-size:9.500px;padding:2px 6px;bottom:5px}
+.sheet9 .lg{font-size:10px;left:4px;top:4px;padding:2px 6px}
+.sheet9 .qty{font-size:12px;right:4px;top:4px;padding:1px 6px}
+.start{position:relative;margin-top:14px}
+.start .sheet9{margin:0}
+.start .panel{position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);max-width:420px;margin:0 auto;background:#fff;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 24px 50px -16px rgba(0,0,0,.65)}
+.start .panel>svg{width:54px;height:54px;stroke:none}
+.start h2{margin:12px 0 8px}
+.start .btn{margin-top:18px}
 
-/* account */
-.panel{max-width:460px}
-.panel h1{font-size:clamp(46px,13vw,72px)}
-form.auth{display:grid;gap:16px;margin-top:24px}
+/* account and forms */
+.panelpage{max-width:460px;padding-top:12px}
+.panelpage h1{font-size:clamp(36px,9.600vw,54px)}
+.ticks{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:9px}
+.ticks li{display:flex;gap:10px;align-items:flex-start}
+.ticks svg{flex:none;width:22px;height:22px;margin-top:1px;padding:4px;border-radius:50%;background:var(--sun);stroke-width:3.500}
+form.auth{display:grid;gap:14px;margin-top:20px}
 form.auth .btn{margin-top:4px}
+.fine{font-size:14px;color:var(--soft)}
+.swap{display:flex;gap:22px;flex-wrap:wrap;margin-top:4px}
 
-/* nav */
-nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:2px;background:var(--ink);border-radius:99px;padding:6px;box-shadow:0 10px 26px -6px rgba(22,19,12,.5)}
-[data-view=binder] nav{background:#2C2C32}
-nav button{border:0;background:none;color:#C9C5BA;border-radius:99px;min-width:76px;height:54px;font-weight:600;font-size:13px;line-height:1;display:grid;place-content:center;justify-items:center;gap:5px}
-nav svg{width:22px;height:22px}
-nav [aria-current=page]{color:#fff;background:rgba(255,255,255,.13)}
-nav .shoot{background:var(--sun);color:var(--ink);font-weight:800}
-svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* admin */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;background:var(--ink);color:#fff;border-radius:20px;padding:18px 4px}
+.stats div{padding:0 12px;border-left:1px solid #403D35}
+.stats div:first-child{border:0}
+.stats dt{font-size:14px;color:#C9C5BA}
+.stats dd{margin:0;font-weight:800;font-size:clamp(24px,7vw,40px);letter-spacing:-.035em;line-height:1.100;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stats small{display:block;font-size:13px;color:var(--sun);margin-top:3px;line-height:1.250}
+.block{margin-top:30px}
+.acct{border-bottom:1px solid var(--line)}
+.acct summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0}
+.acct summary::-webkit-details-marker{display:none}
+.acct summary b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct summary span{font-size:14px;color:var(--soft)}
+.acct summary .v{grid-column:2;grid-row:1/3;align-self:center;font-weight:700;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12px!important;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;background:var(--sun);color:var(--ink)!important}
+.badge.bad{background:var(--bad);color:#fff!important}
+.acct .do{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:0 0 16px}
+.acct .do p{width:100%;font-size:15px;color:var(--soft)}
+.toplist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin-top:14px}
 
 /* scanner */
+dialog{color:var(--ink)}
+dialog:focus{outline:none}
 #cam{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff;overflow:hidden}
 #cam::backdrop{background:#000}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.frame{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(80vw,52dvh);aspect-ratio:63/88;border-radius:16px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);outline:4px solid var(--sun);overflow:visible}
+.frame{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(80vw,52dvh);aspect-ratio:63/88;border-radius:16px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);outline:3px solid var(--sun)}
 .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:16px;background:#000}
-.frame .spot{position:absolute;left:4%;right:4%;bottom:2%;height:9%;border:2px dashed #fff;border-radius:8px}
-.frame.busy::after{content:"";position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(transparent,rgba(255,203,43,.75));border-bottom:3px solid var(--sun);animation:sweep 1.3s ease-in-out infinite alternate}
+.frame .spot{position:absolute;left:4%;right:4%;bottom:2%;height:9%;border:2px dashed rgba(255,255,255,.85);border-radius:8px}
+.frame.busy::after{content:"";position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(transparent,rgba(255,203,43,.7));border-bottom:3px solid var(--sun);animation:sweep 1.300s ease-in-out infinite alternate}
 @keyframes sweep{to{top:78%}}
-.camtop{position:absolute;inset:env(safe-area-inset-top) 0 auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;font-weight:600;font-size:18px}
-.round{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center}
-.round svg{width:22px;height:22px}
-.cambot{position:absolute;inset:auto 0 calc(26px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center}
-#snap{width:80px;height:80px;border-radius:50%;border:5px solid #000;background:var(--sun);box-shadow:0 0 0 4px var(--sun)}
+.camtop{position:absolute;inset:env(safe-area-inset-top) 0 auto;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+#cam .pick{background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:0 16px}
+.round{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center}
+.round svg{width:21px;height:21px;stroke-width:2.300}
+.tip{position:absolute;left:20px;right:20px;top:calc(46% + min(56vw,36dvh) + 14px);text-align:center;font-weight:600;text-shadow:0 1px 4px #000}
+.cambot{position:absolute;inset:auto 0 calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center}
+.fromphoto{border:0;background:none;color:#fff;font-weight:600;font-size:14px;display:grid;justify-items:center;gap:5px;padding:6px}
+#snap{width:78px;height:78px;border-radius:50%;border:5px solid #000;background:var(--sun);box-shadow:0 0 0 4px var(--sun)}
 #snap:active{transform:scale(.94)}
-.reading{position:absolute;inset:auto 24px calc(48px + env(safe-area-inset-bottom));text-align:center;font-weight:700;font-size:20px}
-.bar{height:8px;max-width:240px;margin:14px auto 0;background:rgba(255,255,255,.22);border-radius:9px;overflow:hidden}
+.reading{position:absolute;inset:auto 24px calc(48px + env(safe-area-inset-bottom));text-align:center;font-weight:700;font-size:19px}
+.bar{height:7px;max-width:240px;margin:14px auto 0;background:rgba(255,255,255,.22);border-radius:9px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px;transition:width .25s}
 
-/* card view */
-#dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--type);color:var(--ink);overflow:auto;overscroll-behavior:contain}
-#dlg::backdrop{background:rgba(0,0,0,.6)}
-.stage{position:relative;padding:calc(18px + env(safe-area-inset-top)) 20px 30px;display:grid;justify-items:center}
+/* card page */
+#dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--type);overflow:auto;overscroll-behavior:contain}
+#dlg::backdrop,#join::backdrop{background:rgba(22,20,15,.55)}
+.stage{position:relative;padding:calc(20px + env(safe-area-inset-top)) 20px 22px;display:grid;justify-items:center}
 .stage .round{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));background:var(--ink);z-index:2}
-.big{--x:50%;--y:50%;position:relative;width:min(66vw,42dvh,330px);aspect-ratio:600/825;border-radius:4.6%/3.4%;overflow:hidden;touch-action:pan-y;transition:transform .18s;box-shadow:0 3px 4px rgba(0,0,0,.28),0 26px 40px -14px rgba(0,0,0,.6);background:rgba(0,0,0,.12)}
+.big{--x:50%;--y:50%;position:relative;width:min(60vw,38dvh,320px);aspect-ratio:600/825;border-radius:4.600%/3.400%;overflow:hidden;touch-action:pan-y;transition:transform .18s;box-shadow:0 24px 38px -14px rgba(0,0,0,.6);background:rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-weight:600;padding:0}
 .big img{width:100%;height:100%;object-fit:cover;display:block}
 .big.holo::after{content:"";position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.24;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.75),transparent 42%),repeating-linear-gradient(112deg,#f5a 0 6%,#fd6 12%,#7f9 18%,#6cf 24%,#a7f 30%,#f5a 36%);background-size:100% 100%,260% 260%;background-position:0 0,var(--x) var(--y);pointer-events:none}
-.info{background:#fff;border-radius:28px 28px 0 0;padding:26px 20px calc(110px + env(safe-area-inset-bottom));min-height:46dvh}
-.info .muted{color:var(--soft)!important}
-.info .link{align-self:flex-start}
-.info h2{font-size:clamp(32px,9vw,42px)}
-.price{font-weight:800;font-size:clamp(56px,17vw,80px);line-height:1;letter-spacing:-.055em;margin:10px 0 4px -2px;font-variant-numeric:tabular-nums}
-.info .chips{margin-top:18px}
-.info .chip{background:#F0EDE4;color:var(--ink);text-align:left;min-height:58px;border-radius:16px;line-height:1.2;padding:8px 16px}
-.info .chip b{display:block;font-weight:800}
-.info .chip[aria-pressed=true]{background:var(--ink);color:#fff}
-.shops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}
-.shops div{border-top:3px solid var(--ink);padding-top:9px}
-.shops dt{font-size:15px;color:var(--soft)}
-.shops dd{margin:0;font-weight:800;font-size:23px;letter-spacing:-.03em}
-.buy{position:fixed;inset:auto 0 0;padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:#fff;display:flex;gap:10px;border-top:1px solid var(--line)}
+.remark{margin-top:14px;max-width:34ch;text-align:center;font-size:15px;line-height:1.350;font-weight:500}
+.own{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.own button{border:0;border-radius:99px;min-height:44px;padding:0 13px;font-weight:700;font-size:14.5px;background:rgba(255,255,255,.78);display:flex;align-items:center;gap:6px}
+.own svg{width:18px;height:18px}
+.info{background:#fff;border-radius:26px 26px 0 0;padding:24px 20px calc(130px + env(safe-area-inset-bottom));min-height:46dvh}
+.info h2{font-size:clamp(28px,7.800vw,38px)}
+.price{font-weight:800;font-size:clamp(48px,14vw,68px);line-height:1;letter-spacing:-.05em;margin:12px 0 4px -2px;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px -20px 0;padding:4px 20px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:14px;background:var(--wash);text-align:left;min-height:56px;line-height:1.250;padding:8px 15px}
+.chip b{display:block;font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.shops{margin:20px 0 0;border-top:1px solid var(--line)}
+.shops div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.shops dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.buy{position:fixed;inset:auto 0 0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.buy>div{display:flex;gap:10px}
 .buy .btn{flex:1;padding:0 12px}
-.step{display:flex;align-items:center;border-radius:99px;background:#F0EDE4}
-.step button{width:48px;height:56px;border:0;background:none;font-size:24px;font-weight:600}
-.step output{min-width:22px;text-align:center;font-weight:800;font-size:18px}
-#toast{position:fixed;inset:auto auto calc(100px + env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);margin:0;border:0;background:#fff;color:var(--ink);font-weight:700;padding:14px 22px;border-radius:99px;box-shadow:0 10px 30px -6px rgba(0,0,0,.5);width:max-content;max-width:calc(100vw - 40px);text-align:center}
-footer{font-size:14px;padding-top:44px}
+.buy p{font-size:14px;color:var(--soft);text-align:center;margin-top:8px}
+.step{display:flex;align-items:center;border-radius:16px;background:var(--wash)}
+.step button{width:46px;height:56px;border:0;background:none;font-size:23px;font-weight:600}
+.step output{min-width:20px;text-align:center;font-weight:700;font-size:18px}
+
+/* sign-up sheet */
+#join{width:100%;max-width:none;max-height:94dvh;margin:auto 0 0;padding:0;border:0;border-radius:26px 26px 0 0;background:#fff;overflow:auto}
+.joinin{position:relative;padding:24px 20px calc(24px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto}
+.joinin .round{position:absolute;right:16px;top:16px;background:var(--wash);color:var(--ink)}
+.joinin>svg{width:46px;height:46px;stroke:none}
+.joinin h2{font-size:30px;margin:12px 40px 6px 0}
+
+#toast{position:fixed;inset:auto auto calc(var(--dock) + 18px + env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);margin:0;border:0;background:var(--ink);color:#fff;font-weight:600;padding:13px 20px;border-radius:14px;width:max-content;max-width:calc(100vw - 40px);text-align:center}
+footer{font-size:13.500px;line-height:1.500;padding-top:44px;max-width:1040px}
+footer p{max-width:66ch}
 
 @media(min-width:820px){
- .home{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:50px;align-items:center;padding-top:24px}
- .fan{grid-column:2;grid-row:1/3;height:520px;margin:0}.fan button{width:230px}
- .results{grid-template-columns:repeat(5,minmax(0,1fr))}
- .tools{grid-template-columns:minmax(240px,380px) 1fr;align-items:center}
- .sheet9{gap:26px 22px;grid-template-columns:repeat(3,minmax(0,200px));justify-content:center}
- #dlg{width:900px;height:min(640px,94dvh);margin:auto;border-radius:28px}
- #dlg .dlg{display:grid;grid-template-columns:1fr 1.05fr;height:100%}
+ :root{--dock:0px}
+ body{padding-bottom:40px}
+ header .wrap{min-height:76px}
+ nav{position:static;border:0;background:none;padding:0;gap:4px;margin-left:auto}
+ nav button{display:flex;align-items:center;height:42px;padding:0 16px;max-width:none;font-size:16px;border-radius:99px;color:var(--ink)}
+ nav svg{display:none}
+ nav [aria-current=page]{background:rgba(22,20,15,.09)}
+ .hero{padding-top:26px}
+ .hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+ .lead{font-size:20px;margin-top:16px}
+ .fan{height:330px;margin:0}.fan button{width:190px}
+ .act{margin-left:max(0px,calc((100vw - 1040px)/2));margin-right:auto;padding-top:46px}
+ [data-found] .act{padding-top:24px}
+ .results{grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 18px}
+ .toplist{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #pages{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+ .start #pages{display:block;max-width:560px;margin:0 auto}
+ #v-binder .combo{max-width:560px}
+ .sheet9 .cap b{font-size:17px}.sheet9 .cap span{font-size:14px}.sheet9 .pn{font-size:11px}
+ #dlg{width:900px;height:min(660px,94dvh);margin:auto;border-radius:26px}
+ #dlg .dlg{display:grid;grid-template-columns:1fr 1.080fr;height:100%}
  .stage{align-content:center}.stage .round{right:auto;left:16px}
  .info{border-radius:0;overflow:auto;padding:36px 30px 24px;min-height:0;display:flex;flex-direction:column}
- .buy{position:static;margin-top:auto;padding:24px 0 0;border:0}.info .chips{margin-left:0;margin-right:0;padding:4px 0;flex-wrap:wrap}
- .info h2{font-size:40px}.price{font-size:72px}
+ .info .link{align-self:flex-start}
+ .buy{position:static;margin-top:auto;padding:22px 0 0;border:0}.info .chips{margin-left:0;margin-right:0;padding:4px 0;flex-wrap:wrap}
+ #join{width:460px;margin:auto;border-radius:26px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:0s!important}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <button class="brand" data-go="scan">Ninepocket</button>
-  <div class="money" id="cur" role="group" aria-label="Currency"><button data-c="GBP" aria-label="Pounds">£</button><button data-c="EUR" aria-label="Euros">€</button><button data-c="USD" aria-label="US dollars">$</button></div>
+  <button class="brand" data-go="scan" aria-label="Ninepocket home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#16140F"/><rect x="9" y="7.5" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="19.25" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="19.75" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="30.5" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><g transform="rotate(11 30 19)"><rect x="21.500" y="7" width="17" height="23.500" rx="3.200" fill="#FFCB2B" stroke="#16140F" stroke-width="2.600"/><path d="M30 13.200l1.750 3.750 4.050.5-3 2.800.8 4.050-3.600-2-3.600 2 .8-4.050-3-2.800 4.050-.5z" fill="#16140F"/></g></svg>Ninepocket</button>
+  <nav aria-label="Main">
+    <button data-go="scan"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-go="binder"><svg viewBox="0 0 24 24"><rect x="4" y="3.500" width="16" height="17" rx="2"/><path d="M9.300 3.500v17M14.600 3.500v17M4 9.200h16M4 14.800h16"/></svg>Binder</button>
+    <button data-go="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg><span id="navAcc">Sign in</span></button>
+    <button data-go="admin" id="navAdmin" hidden><svg viewBox="0 0 24 24"><path d="M12 3.500 5 6v5.500c0 4.300 2.900 7.500 7 9 4.100-1.500 7-4.700 7-9V6z"/><path d="m9.200 12 2 2 3.600-3.800"/></svg>Admin</button>
+  </nav>
+  <label class="money"><span class="sr">Currency</span><span id="curNow" aria-hidden="true">£</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="cur"><option value="GBP">£ Pounds</option><option value="EUR">€ Euros</option><option value="USD">$ US dollars</option></select></label>
 </div></header>
 
 <main>
-<section id="v-scan" class="wrap">
-  <div class="home">
-    <div><h1>What’s your card worth?</h1><p class="lead">Scan a Pokémon card to see its price today.</p></div>
+<section id="v-scan">
+  <div class="hero"><div class="wrap">
+    <div><h1>What’s your card worth?</h1><p class="lead">Scan it to see today’s price.</p></div>
     <div class="fan" id="fan">
-      <button data-card="base1-2" aria-label="Blastoise, Base Set"><span class="face"><img alt="" src="https://assets.tcgdex.net/en/base/base1/2/high.webp"></span><span class="tag" hidden></span></button>
-      <button data-card="base1-15" aria-label="Venusaur, Base Set"><span class="face"><img alt="" src="https://assets.tcgdex.net/en/base/base1/15/high.webp"></span><span class="tag" hidden></span></button>
+      <button data-card="base1-2" aria-label="Blastoise, Base Set"><span class="face"><img alt="" src="https://assets.tcgdex.net/en/base/base1/2/high.webp"></span></button>
+      <button data-card="base1-15" aria-label="Venusaur, Base Set"><span class="face"><img alt="" src="https://assets.tcgdex.net/en/base/base1/15/high.webp"></span></button>
       <button data-card="base1-4" aria-label="Charizard, Base Set"><span class="face"><img alt="" src="https://assets.tcgdex.net/en/base/base1/4/high.webp"></span><span class="tag" hidden></span></button>
     </div>
-    <div>
-      <div class="cta"><button class="btn" id="camOn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan a card</button><button class="btn ghost" id="pick">Use a photo</button></div>
-      <label class="lang"><span>Card language</span><select class="langsel"></select></label>
-      <form class="search" id="searchForm"><label class="sr" for="q">Card name or number</label><input class="field" id="q" type="search" placeholder="Or type Charizard 4/102" autocomplete="off"><button aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></form>
-      <input type="file" id="file" accept="image/*" hidden><input type="file" id="photoFile" accept="image/*" hidden>
-      <div id="scanNote"></div>
-    </div>
+  </div></div>
+  <div class="wrap act">
+    <button class="btn" id="camOn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan a card</button>
+    <form class="combo" id="searchForm" role="search">
+      <label class="pick"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.500 3.800 5.300 3.800 8.500s-1.200 6-3.800 8.500c-2.600-2.500-3.800-5.300-3.800-8.500s1.200-6 3.800-8.500z"/></svg><span class="langnow" aria-hidden="true">Any</span><select class="langsel" aria-label="Card language"></select></label>
+      <input id="q" type="search" placeholder="Name or number" aria-label="Card name or number" autocomplete="off" enterkeyhint="search">
+      <button class="go" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg></button>
+    </form>
+    <input type="file" id="file" accept="image/*" hidden><input type="file" id="photoFile" accept="image/*" hidden>
+    <div id="scanNote"></div>
+    <div class="free" id="freeLine"><p><b>Accounts are free.</b> Save your cards and see what your collection is worth.</p><button class="btn small soft" data-go="account">Sign up</button></div>
   </div>
-  <div id="results" aria-live="polite"></div>
+  <div class="wrap" id="results" aria-live="polite"></div>
 </section>
 <section id="v-binder" class="wrap" hidden></section>
 <section id="v-account" class="wrap" hidden></section>
-<footer class="wrap muted">Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</footer>
+<section id="v-admin" class="wrap" hidden></section>
+<footer class="wrap muted"><p>Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</p></footer>
 </main>
 
-<nav aria-label="Main">
-  <button data-go="scan"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
-  <button class="shoot" id="navScan"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button>
-  <button data-go="binder"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M9.3 3.5v17M14.6 3.5v17M4 9.2h16M4 14.8h16"/></svg>Binder</button>
-  <button data-go="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg><span id="navAcc">Sign in</span></button>
-</nav>
-
-<dialog id="cam" aria-label="Scan a card">
+<dialog autofocus tabindex="-1" id="cam" aria-label="Scan a card">
   <video id="video" playsinline muted hidden></video>
   <div class="frame" id="finder"><img id="still" alt="Your card photo" hidden><div class="spot" id="spot"></div></div>
-  <div class="camtop"><select class="langsel" id="camLang" aria-label="Card language"></select><button class="round" id="camOff" aria-label="Close scanner"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="camtop"><label class="pick" id="camLang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.500 3.800 5.300 3.800 8.500s-1.200 6-3.800 8.500c-2.600-2.500-3.800-5.300-3.800-8.500s1.200-6 3.800-8.500z"/></svg><span class="langlong" aria-hidden="true">Any language</span><select class="langsel" aria-label="Card language"></select></label><button class="round" id="camOff" aria-label="Close scanner"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="tip" id="camTip">Fit the card inside the frame</div>
-  <div class="cambot" id="camBar"><button class="round" id="pick2" aria-label="Use a photo"><svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1"/></svg></button><button id="snap" aria-label="Scan card" hidden></button><span></span></div>
+  <div class="cambot" id="camBar"><button class="fromphoto" id="pick2"><span class="round"><svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1"/></svg></span>Photos</button><button id="snap" aria-label="Scan card" hidden></button><span></span></div>
   <div class="reading" id="busy" role="status" hidden><span id="busyText">Reading the card</span><div class="bar"><i id="busyBar"></i></div></div>
 </dialog>
-<dialog id="dlg" aria-labelledby="dlgName"></dialog>
+<dialog autofocus tabindex="-1" id="dlg" aria-labelledby="dlgName"></dialog>
+<dialog autofocus tabindex="-1" id="join" aria-labelledby="joinTitle"></dialog>
 <div id="toast" popover="manual" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
@@ -254,6 +327,8 @@ const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
 let user=null, items=store.get("np_guest",[]), view="scan", recovering=false, sort="value", filter="";
 let cur=store.get("np_cur","GBP"), rates=store.get("np_rates",null), loadError="";
 
+const ICON={"x": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>", "photo": "<svg viewBox=\"0 0 24 24\"><rect x=\"3.500\" y=\"4.500\" width=\"17\" height=\"15\" rx=\"2\"/><path d=\"m4 17 5-5 4 4 3-3 4 4\"/><circle cx=\"15.500\" cy=\"9\" r=\"1\"/></svg>", "scan": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16\"/></svg>", "search": "<svg viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"6.500\"/><path d=\"m16 16 4.500 4.500\"/></svg>", "tick": "<svg viewBox=\"0 0 24 24\"><path d=\"m5 12.500 4.500 4.500L19 7.500\"/></svg>", "sort": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 7h14M5 12h9M5 17h5\"/></svg>"};
+const LOGO="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#16140F\"/><rect x=\"9\" y=\"7.5\" width=\"8.5\" height=\"9.5\" rx=\"1.9\" fill=\"#fff\" fill-opacity=\"0.34\"/><rect x=\"9\" y=\"19.25\" width=\"8.5\" height=\"9.5\" rx=\"1.9\" fill=\"#fff\" fill-opacity=\"0.34\"/><rect x=\"9\" y=\"31\" width=\"8.5\" height=\"9.5\" rx=\"1.9\" fill=\"#fff\" fill-opacity=\"0.34\"/><rect x=\"19.75\" y=\"31\" width=\"8.5\" height=\"9.5\" rx=\"1.9\" fill=\"#fff\" fill-opacity=\"0.34\"/><rect x=\"30.5\" y=\"31\" width=\"8.5\" height=\"9.5\" rx=\"1.9\" fill=\"#fff\" fill-opacity=\"0.34\"/><g transform=\"rotate(11 30 19)\"><rect x=\"21.500\" y=\"7\" width=\"17\" height=\"23.500\" rx=\"3.200\" fill=\"#FFCB2B\" stroke=\"#16140F\" stroke-width=\"2.600\"/><path d=\"M30 13.200l1.750 3.750 4.050.5-3 2.800.8 4.050-3.600-2-3.600 2 .8-4.050-3-2.800 4.050-.5z\" fill=\"#16140F\"/></g></svg>";
 let toastT;
 function toast(m){const t=$("toast");t.textContent=m;try{t.hidePopover()}catch{}t.showPopover?.();clearTimeout(toastT);toastT=setTimeout(()=>{try{t.hidePopover()}catch{}},3200)}
 
@@ -302,11 +377,11 @@ const setLists={},setCards={};
    so every card carries the id of the same card in the Japanese print, used for price and picture. */
 const koBox={};
 const getKo=()=>memo(koBox,"d",async()=>{
-  const r=await fetch("ko.json?v=1");if(!r.ok)throw new Error("The Korean card list didn’t load. Check your connection and try again.");
+  const r=await fetch("ko.json?v=2");if(!r.ok)throw new Error("The Korean card list didn’t load. Check your connection and try again.");
   const raw=await r.json(),sets=[],cards={};
   for(const[id,x]of Object.entries(raw)){
     sets.push({id,name:x.n,cardCount:{official:x.t}});
-    cards[id]=Object.entries(x.c).map(([n,c])=>{const no=n.padStart(3,"0");return{id:id+"-"+no,localId:no,name:Array.isArray(c)?c[0]:c,ja:Array.isArray(c)?c[1]:x.j+"-"+no}});
+    cards[id]=Object.entries(x.c).map(([n,c])=>{const no=n.padStart(3,"0");return{id:id+"-"+no,localId:no,name:Array.isArray(c)?c[0]:c,ja:Array.isArray(c)?c[1]:x.j+"-"+no,pic:Array.isArray(c)?c[2]||"":""}});
   }
   return{sets,cards};
 });
@@ -318,15 +393,16 @@ const getSet=(id,l="en")=>l==="ko"?getKo().then(k=>({id,name:k.sets.find(x=>x.id
 async function loadCard(ref){
   if(ref.startsWith("ko:")){
     const k=await koCard(ref.slice(3));if(!k)return null;
-    const j=k.ja?await api("/cards/"+encodeURIComponent(k.ja),"ja"):null,shop=shopArt(j||{});
-    return{...(j||{}),id:k.id,ref,lang:"ko",native:false,translated:true,name:k.name,localId:k.localId,set:k.set,shop,image:j?.image||shop,
-      note:j?"Prices are from the Japanese print of this card. Korean copies often sell for a different amount.":"There’s no price or picture for this Korean card yet. You can still keep it in your binder."};
+    const from=k.ja||k.pic,j=from?await api("/cards/"+encodeURIComponent(from),"ja").catch(e=>{if(k.ja)throw e;return null}):null,shop=shopArt(j||{});
+    const base={id:k.id,ref,lang:"ko",name:k.name,localId:k.localId,set:k.set,shop,image:j?.image||shop};
+    if(k.ja&&j)return{...j,...base,close:false,note:"Prices are for the Japanese version of this card. Korean copies often sell for a different amount."};
+    return{types:j?.types,...base,close:!!j,note:"There’s no price for this Korean card yet. You can still keep it in your binder."};
   }
   const [l,id]=readRef(ref),base=isWest(l)?"en":"ja",path="/cards/"+encodeURIComponent(id);
   const [own,main]=await Promise.all([api(path,l),l===base?null:api(path,base)]);
   if(!own&&!main)return null;
-  const c={...(main||{}),...(own||{})};c.ref=ref;c.lang=l;c.translated=!!own;
-  c.shop=shopArt(own||{})||shopArt(main||{});c.image=own?.image||main?.image||c.shop;c.native=!!own?.image||((l==="en"||l==="ja")&&!!c.image);
+  const c={...(main||{}),...(own||{})};c.ref=ref;c.lang=l;
+  c.shop=shopArt(own||{})||shopArt(main||{});c.image=own?.image||main?.image||c.shop;
   if(main){c.types=main.types||c.types;if(isWest(l)||!own){c.variants_detailed=main.variants_detailed;c.variants=main.variants;c.pricing=main.pricing}}
   c.note=l==="en"||l==="ja"?"":isWest(l)?`Prices cover all European languages together, so a ${langName(l)} copy may sell for more or less.`:main?`Prices are for the Japanese release. ${langName(l)} copies often sell for a different amount.`:"";
   if(!own)c.note=`The database has no ${langName(l)} text for this card yet, so it’s shown in ${langName(base)}. ${isWest(l)?"":"Trainer cards can be numbered differently, so check it’s the same card. "}`+c.note;
@@ -392,7 +468,15 @@ async function loadPhoto(f){
   try{await im.decode();const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c}
   finally{URL.revokeObjectURL(url)}
 }
-const jaTag=(l,photo)=>l==="ko"&&!photo?'<span class="jp">Japanese print</span>':"";
+const LANG_OF=Object.fromEntries(Object.entries(LANGS).reverse().map(([k,v])=>[v[1],langName(k).replace(/ \(.+/,"")]));
+/* Short code of the language printed on a picture: TCGdex has it in the address, TCGplayer sells English and Japanese */
+function picLang(u,l){
+  if(!safeImg(u))return null;
+  if(u.startsWith(SHOP))return isWest(l)?"en":"ja";
+  const m=u.match(/tcgdex\.net\/([a-z-]+)\//);return m?m[1].split("-")[0]:null;
+}
+const foreign=(u,l)=>{const p=picLang(u,l);return p&&p!==LANGS[l][1]?LANG_OF[p]||null:null};
+const picNote=(u,l)=>{const f=foreign(u,l);return f?`<span class="pn">${f} picture</span>`:""};
 let shot=null; /* the latest scan, until another search starts */
 const arts={};
 const artFor=ref=>memo(arts,ref,async()=>{const c=await loadCard(ref);return c?{first:c.image,shop:c.shop}:{}});
@@ -401,7 +485,7 @@ async function fillArt(){
   const run=async()=>{for(let el;(el=todo.shift());){
     const ref=el.dataset.fill,bad=el.dataset.bad;el.removeAttribute("data-fill");
     try{const a=await artFor(ref),u=[a.first,a.shop].find(x=>safeImg(x)&&x!==bad);if(!u||!el.isConnected)continue;
-      const im=new Image();im.alt="";im.src=img(u);el.append(im);
+      const im=new Image();im.alt="";im.src=img(u);el.append(im);el.insertAdjacentHTML("beforeend",picNote(u,readRef(ref)[0]));
       const it=items.find(i=>i.card_id===ref&&i.image!==u);if(it)patch(it,{image:u}).catch(()=>{});
     }catch{}}};
   await Promise.all([run(),run(),run(),run()]);
@@ -410,7 +494,7 @@ document.addEventListener("error",e=>{
   const t=e.target;if(t.tagName!=="IMG"||t.id==="still")return;
   const art=t.closest(".art"),big=t.closest(".big");
   if(big?.dataset.shop&&t.src!==big.dataset.shop){t.src=big.dataset.shop;return}
-  const ref=art&&t.closest("[data-card]")?.dataset.card;t.remove();
+  const ref=art&&t.closest("[data-card]")?.dataset.card;if(art)art.querySelector(".pn")?.remove();t.remove();
   if(ref&&!art.dataset.bad){art.dataset.bad=t.src.replace(/\/low\.webp$|_400w\.jpg$/,"");art.dataset.fill=ref;fillArt()}
 },true);
 
@@ -491,17 +575,24 @@ async function rankByName(list,read){
   }
   return out;
 }
+const found=on=>{document.documentElement.toggleAttribute("data-found",on)};
+function clearResults(){$("results").innerHTML="";$("q").value="";shot=null;note("");found(false)}
 function choose(list,title){
-  $("results").innerHTML=list.length?`<h2 style="margin-top:36px">${esc(title)}</h2><div class="results">${list.slice(0,60).map(c=>`
-    <button class="pocket" data-card="${esc(c.ref)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${c.lang!=="en"?`<span class="lg">${esc(LANGS[c.lang][1].toUpperCase())}</span>`:""}${c.image?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}${jaTag(c.lang)}</div>
-    <div class="cap"><b>${esc(c.name)}</b><span class="muted">${esc(c.localId)}, ${esc(c.set||"Promo")}</span></div></button>`).join("")}</div>${list.length>60?`<p class="muted" style="margin-top:12px">Showing 60 of ${list.length}. Add the card number to narrow it down.</p>`:""}`:"";
+  found(list.length>0);
+  $("results").innerHTML=list.length?`<div class="found"><h2>${esc(title)}</h2><button class="link" id="clear">Clear</button></div><div class="results">${list.slice(0,60).map(c=>`
+    <button class="pocket" data-card="${esc(c.ref)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${c.lang!=="en"?`<span class="lg">${esc(LANGS[c.lang][1].toUpperCase())}</span>`:""}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">${picNote(c.image,c.lang)}`:""}</div>
+    <div class="cap"><b>${esc(c.name)}</b><span class="muted">${esc(c.localId)}, ${esc(c.set||"Promo")}</span></div></button>`).join("")}</div>${list.length>60?`<p class="muted" style="margin-top:14px">Showing 60 of ${list.length}. Add the card number to narrow it down.</p>`:""}`:"";
+  if(list.length)$("clear").onclick=()=>{clearResults();scrollTo(0,0)};
   fillArt();
 }
-const note=(m,bad)=>$("scanNote").innerHTML=m?`<p class="note ${bad?"bad":""}" role="${bad?"alert":"status"}">${esc(m)}</p>`:"";
+function note(m,bad,photo){
+  $("scanNote").innerHTML=m?`<div class="note ${bad?"bad":""}" role="${bad?"alert":"status"}">${esc(m)}${photo?`<button class="btn small" id="notePhoto">Choose a photo</button>`:""}</div>`:"";
+  if(m&&photo)$("notePhoto").onclick=()=>$("file").click();
+}
 
 $("searchForm").onsubmit=async e=>{
   e.preventDefault();const q=$("q").value.trim();if(!q)return;shot=null;
-  note("");$("results").innerHTML='<p class="muted" style="margin-top:16px">Searching…</p>';
+  $("q").blur();note("");$("results").innerHTML='<p class="muted" style="margin-top:22px">Searching…</p>';
   try{
     const n=parseNumber(q.toUpperCase().normalize("NFKC"));
     const name=q.replace(/[A-Za-z]{0,2}\d+\s*\/\s*([A-Za-z]{0,2}\d+|[A-Za-z]+-P)/g,"").replace(/\b(SWSH|SM|XY|BW|DP|HGSS)\s?\d{2,3}\b/i,"").trim();
@@ -518,15 +609,15 @@ const cam=$("cam");
 let camSeq=0;
 async function camOn(){
   note("");
-  if(!navigator.mediaDevices?.getUserMedia){note("This browser can’t open the camera here. Tap “Use a photo” instead.",true);return}
+  if(!navigator.mediaDevices?.getUserMedia){note("This browser can’t open the camera here. You can use a photo instead.",true,true);return}
   const my=++camSeq;$("camTip").textContent="Fit the card inside the frame";$("spot").hidden=false;$("still").hidden=true;$("snap").hidden=true;$("camBar").hidden=false;
-  if(!cam.open)cam.showModal();
+  if(!cam.open)cam.showModal();cam.focus();
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440}}});
     if(my!==camSeq||!cam.open){s.getTracks().forEach(t=>t.stop());return}
     stream=s;const v=$("video");v.srcObject=s;v.hidden=false;await v.play();$("snap").hidden=false;
     getWorker().catch(()=>{});
-  }catch(e){if(my!==camSeq)return;camOff();go("scan");note(e.name==="NotAllowedError"?"Camera access is blocked. Allow it in your browser settings, or tap “Use a photo”.":"The camera didn’t open. Tap “Use a photo” instead.",true)}
+  }catch(e){if(my!==camSeq)return;camOff();go("scan");note(e.name==="NotAllowedError"?"Camera access is blocked. Allow it in your browser settings, or use a photo.":"The camera didn’t open. You can use a photo instead.",true,true)}
 }
 function camOff(){
   camSeq++;stream?.getTracks().forEach(t=>t.stop());stream=null;$("video").srcObject=null;$("video").hidden=true;$("still").hidden=true;if(cam.open)cam.close();
@@ -559,7 +650,7 @@ async function read(canvas,psm,code){const w=await getWorker(code);await w.setPa
 let scanning=false;
 async function scan(card){
   if(scanning)return;scanning=true;
-  shot=shrink(card);$("results").innerHTML="";note("");$("busy").hidden=false;$("camBar").hidden=true;$("camOff").hidden=true;$("spot").hidden=true;$("finder").classList.add("busy");$("camTip").textContent="";$("camLang").hidden=true;
+  clearResults();shot=shrink(card);$("busy").hidden=false;$("camBar").hidden=true;$("camOff").hidden=true;$("spot").hidden=true;$("finder").classList.add("busy");$("camTip").textContent="";$("camLang").hidden=true;
   try{
     step(worker?"Reading the number":"Getting the card reader ready (first time only)",12);
     await getWorker();
@@ -582,18 +673,18 @@ async function scan(card){
       const reader=async c=>texts[c]??=c==="eng"?nameText+" "+await read(strip(card,0,.04,1,.24,1500,false),11):(step("Reading the "+({jpn:"Japanese",kor:"Korean",chi_tra:"Chinese",chi_sim:"Chinese",tha:"Thai"}[c]||"")+" name",88),await read(strip(card,.12,.02,.68,.1,1300,false),6,c)+" "+await read(strip(card,0,.02,1,.2,1500,false),11,c));
       list=await rankByName(list,reader);
       const sure=(hit.length===1&&(lang!=="any"||list[0].s>=.4))||(list.length===1&&lang!=="any"&&lang!=="en")||(list[0].s>=.6&&(!list[1]||list[0].s-list[1].s>.15));
-      if(sure){choose(list.slice(0,12),`Read as ${num.no}/${num.total??""}`.replace(/\/$/,""));camOff();await openCard(list[0].ref,null,shot)}
-      else{note(lang==="any"?"Check which of these matches your card. Choosing the card’s language above the search box makes this quicker.":"Check which of these matches your card.");choose(list,"Which one is it?")}
+      if(sure){choose(list.slice(0,12),`Read as ${num.no}/${num.total??""}`.replace(/\/$/,""));camOff();await openCard(list[0].ref,null)}
+      else{note(lang==="any"?"Pick the one that matches your card. Setting the card’s language makes this quicker.":"Pick the one that matches your card.");choose(list,"Which one is it?")}
       return;
     }
     step("Searching by name",92);
     const ws=[...new Set(plain(nameText).split(" ").filter(w=>w.length>=4&&!/\d/.test(w)&&!["stage","basic","evolves","from","trainer","pokemon","item","supporter"].includes(w)))].sort((a,b)=>b.length-a.length).slice(0,3);
     for(const w of ws){const l=await byName(w);if(l.length){note("The number wasn’t readable, so these are matched by name. Pick yours.");choose(l,"Which one is it?");return}}
-    note("Couldn’t read this card. Try brighter light without glare, fill the frame, or type the number below.",true);
+    note("Couldn’t read this card. Try brighter light without glare, fill the frame, or type its number above.",true);
   }catch(e){note(e.message==="Failed to fetch"||e.message==="Load failed"?"Couldn’t reach the card database. Check your connection.":e.message,true)}
-  finally{scanning=false;$("busy").hidden=true;$("camOff").hidden=false;$("camLang").hidden=false;$("finder").classList.remove("busy");camOff();if(view!=="scan")go("scan");if($("scanNote").innerHTML)$("scanNote").scrollIntoView({block:"start"})}
+  finally{scanning=false;$("busy").hidden=true;$("camOff").hidden=false;$("camLang").hidden=false;$("finder").classList.remove("busy");camOff();if(view!=="scan")go("scan");scrollTo(0,0)}
 }
-$("camOn").onclick=$("navScan").onclick=camOn;$("camOff").onclick=camOff;$("pick").onclick=$("pick2").onclick=()=>$("file").click();
+$("camOn").onclick=camOn;$("camOff").onclick=camOff;$("pick2").onclick=()=>$("file").click();
 $("snap").onclick=()=>{
   /* cut out exactly what is inside the frame on screen */
   const v=$("video");if(!v.videoWidth||scanning)return;
@@ -607,54 +698,66 @@ $("file").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   let c;try{c=await loadPhoto(f)}catch{camOff();note("That file isn’t a photo this browser can open.",true);return}
   camOff();
-  $("still").src=c.toDataURL("image/jpeg",.85);$("still").hidden=false;cam.showModal();await scan(c);
+  $("still").src=c.toDataURL("image/jpeg",.85);$("still").hidden=false;cam.showModal();cam.focus();await scan(c);
 };
 
 /* ---------- home page cards ---------- */
 const fanCards={};
-function drawFan(){document.querySelectorAll("#fan button").forEach(b=>{const v=fanCards[b.dataset.card],t=b.querySelector(".tag");if(v){t.textContent=show(v);t.hidden=false}})}
+function drawFan(){document.querySelectorAll("#fan button").forEach(b=>{const v=fanCards[b.dataset.card],t=b.querySelector(".tag");if(v&&t){t.textContent=show(v);t.hidden=false}})}
 async function loadFan(){await Promise.all([...document.querySelectorAll("#fan button")].map(async b=>{try{const c=await api("/cards/"+b.dataset.card);const v=c&&variants(c).find(x=>x.price_eur!=null||x.price_usd!=null);if(v)fanCards[c.id]=v}catch{}}));drawFan()}
 
 /* ---------- card panel ---------- */
 const dlg=$("dlg");
 dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-close]"))dlg.close()});
 const TINT={Fire:"#FF7A45",Water:"#4FB3F6",Grass:"#6CCB74",Lightning:"#FFD53D",Psychic:"#C98BE0",Fighting:"#E0905A",Darkness:"#8D93AD",Metal:"#B3C0CB",Dragon:"#DDBB48",Fairy:"#F7A6CB"};
-async function openCard(ref,startKey,mine){
+async function openCard(ref,startKey){
   let c;try{c=await loadCard(ref)}catch(e){toast("Couldn’t load that card. Try again.");return}
   if(!c){toast("That card isn’t in the database.");return}
+  const scan=shot;let mine; /* a photo picked on this page: a string, null for "use the original", or undefined */
   const vs=variants(c);let sel=Math.max(0,startKey?vs.findIndex(v=>v.key===startKey):vs.findIndex(v=>v.price_eur!=null||v.price_usd!=null)),qty=1;
   const draw=()=>{
-    const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=c.native?null:safePhoto(mine)||safePhoto(own?.photo);
-    const keep=dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop;
+    const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=mine===null?null:safePhoto(mine)||safePhoto(own?.photo),f=foreign(c.image,c.lang),l=langName(c.lang).replace(/ \(.+/,"");
+    const keep=dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop,none=v.price_eur==null&&v.price_usd==null;
+    const remark=photo?"":!safeImg(c.image)?"There’s no picture of this card yet.":c.close?`This is the closest picture we have. It’s in ${f||"another language"}, your card is ${l}.`:f?`This picture is in a different language. It’s the ${f} card, yours is ${l}.`:"";
     dlg.style.setProperty("--type",TINT[c.types?.[0]]||"#DDD8CB");
-    dlg.innerHTML=`<div class="dlg"><div class="stage"><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      <div class="big ${!photo&&/^(holo|reverse)/.test(v.key)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img alt="${esc(c.name)} card" src="${img(c.image,"high")}">`+jaTag(c.lang):""}</div>
-      ${c.native?"":`<button class="mine" id="mine">${photo?"Change photo":"Use a photo of my card"}</button>`}</div>
+    dlg.innerHTML=`<div class="dlg"><div class="stage"><button class="round" data-close aria-label="Close">${ICON.x}</button>
+      <div class="big ${!photo&&/^(holo|reverse)/.test(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>
+      ${remark?`<p class="remark">${esc(remark)}</p>`:""}
+      <div class="own">${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Use the original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
     <div class="info"><h2 id="dlgName">${esc(c.name)}</h2><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
-    <p class="price">${esc(show(v))}</p><p class="muted">${v.price_eur==null&&v.price_usd==null?"Neither shop lists a price for this version.":"Average market price"}${own?`. You have ${own.qty}.`:""}</p>
+    <p class="price">${esc(show(v))}</p><p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?` You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
-    <dl class="shops"><div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>${c.note?`<p class="muted" style="margin-top:14px">${esc(c.note)}</p>`:""}
+    ${none?"":`<dl class="shops"><div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
     ${own?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
-    <div class="buy"><div class="step"><button data-q="-1" aria-label="One fewer">−</button><output>${qty}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn sun" id="add">Add to binder</button></div></div></div>`;
+    <div class="buy"><div><div class="step"><button data-q="-1" aria-label="One fewer">−</button><output>${qty}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn sun" id="add">Add to binder</button></div>${user?"":"<p>You’ll need an account to save cards. It’s free.</p>"}</div></div></div>`;
     dlg.scrollTop=top;const ch=dlg.querySelector(".chips");if(ch)ch.scrollLeft=keep;
     const big=dlg.querySelector(".big");
     big.onpointermove=e=>{const r=big.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;big.style.setProperty("--x",x*100+"%");big.style.setProperty("--y",y*100+"%");if(!matchMedia("(prefers-reduced-motion:reduce)").matches)big.style.transform=`perspective(700px) rotateY(${(x-.5)*22}deg) rotateX(${(.5-y)*22}deg)`};
     big.onpointerleave=big.onpointercancel=()=>big.style.transform="";
     dlg.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{sel=+b.dataset.v;draw();dlg.querySelector(`[data-v="${sel}"]`).focus({preventScroll:true})});
     dlg.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{qty=Math.max(1,Math.min(99,qty+ +b.dataset.q));dlg.querySelector("output").textContent=qty});
-    if(!c.native)$("mine").onclick=()=>{const f=$("photoFile");f.onchange=async()=>{const x=f.files[0];f.value="";if(!x)return;
-      try{mine=shrink(await loadPhoto(x));const o=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key);if(o&&mine){await patch(o,{photo:mine});render()}draw()}catch{toast("That photo didn’t save. Try another one.")}};f.click()};
-    $("add").onclick=async()=>{$("add").disabled=true;
-      try{await addItem({card_id:c.ref,variant_key:v.key,variant_label:v.label,name:c.name,set_name:c.set?.name||"",number:String(c.localId),image:safeImg(c.image),price_eur:v.price_eur,price_usd:v.price_usd,priced_at:new Date().toISOString(),...(photo?{photo}:{})},qty);
-        dlg.close();render();toast(`Added to your binder`)}
-      catch(e){toast("That didn’t save. Check your connection and try again.");$("add").disabled=false}};
+    /* a photo is saved at once when the card is already in the binder, otherwise together with the card */
+    const setPhoto=async p=>{
+      if(own)try{await patch(own,{photo:p});render();toast(p?"Photo saved":"Original picture is back")}catch(e){toast(full(e)||"That photo didn’t save. Try again.");return}
+      mine=p;draw();
+    };
+    $("mine").onclick=()=>{const f=$("photoFile");f.onchange=async()=>{const x=f.files[0];f.value="";if(!x)return;let p=null;try{p=shrink(await loadPhoto(x))}catch{}if(p)setPhoto(p);else toast("That file isn’t a photo this browser can open.")};f.click()};
+    if($("useScan"))$("useScan").onclick=()=>setPhoto(scan);
+    if($("orig"))$("orig").onclick=()=>setPhoto(null);
+    $("add").onclick=async()=>{
+      const o={card_id:c.ref,variant_key:v.key,variant_label:v.label,name:c.name,set_name:c.set?.name||"",number:String(c.localId),image:safeImg(c.image),price_eur:v.price_eur,price_usd:v.price_usd,priced_at:new Date().toISOString(),...(photo?{photo}:{})};
+      if(!user){pending={o,qty};dlg.close();openJoin();return}
+      $("add").disabled=true;
+      try{await addItem(o,qty);dlg.close();render();toast("Added to your binder")}
+      catch(e){toast(full(e)||"That didn’t save. Check your connection and try again.");$("add").disabled=false}};
     if(own)$("rem").onclick=async()=>{$("rem").disabled=true;try{await changeQty(own,own.qty-1);render();toast("Removed from your binder");draw()}catch{toast("That didn’t save. Try again.");draw()}};
   };
   draw();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
 }
+const full=e=>/binder full/.test(e?.message)?"Your binder is full. It holds 5,000 different cards.":/photos full/.test(e?.message)?"You’ve reached the limit of 400 photos.":"";
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-card]");if(b){openCard(b.dataset.card,b.dataset.key,b.closest("#results")?shot:null);return}
-  const g=e.target.closest("[data-go]");if(g)go(g.dataset.go);
+  const b=e.target.closest("[data-card]");if(b){if(!b.closest("#results"))shot=null;openCard(b.dataset.card,b.dataset.key);return}
+  const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="scan"&&view==="scan")clearResults();go(g.dataset.go)}
 });
 
 /* ---------- collection ---------- */
@@ -686,7 +789,7 @@ async function loadPhotos(){
   for(let from=0;;from+=30){
     const{data,error}=await sb.from(T).select("id,photo").not("photo","is",null).order("id").range(from,from+29);
     if(error||user?.id!==owner)return;
-    for(const d of data){const it=items.find(i=>i.id===d.id);if(it&&!it.photo)it.photo=d.photo}
+    for(const d of data){const it=items.find(i=>i.id===d.id);if(it&&it.photo===undefined)it.photo=d.photo}
     if(data.length&&view==="binder")drawPages();
     if(data.length<30)return;
   }
@@ -713,18 +816,23 @@ async function refreshPrices(){
 }
 function drawBinder(){
   const el=$("v-binder");
-  if(loadError){el.innerHTML=`<h1>Your binder</h1><p class="note bad" role="alert">${esc(loadError)}</p><button class="btn sun" id="retry" style="margin-top:16px">Load again</button>`;$("retry").onclick=()=>enter();return}
+  if(loadError){el.innerHTML=`<div class="panelpage"><h1>Your binder</h1><p class="note bad" role="alert">${esc(loadError)}</p><button class="btn" id="retry" style="margin-top:16px">Load again</button></div>`;$("retry").onclick=()=>enter();return}
+  if(!items.length){
+    el.innerHTML=`<div class="start"><div id="pages"></div><div class="panel">${LOGO}<h2>${user?"Your binder is ready":"Start your binder"}</h2><p>${user?"Scan a card and it goes in the first pocket.":"Save your cards, see what they’re worth together and open them on any device. Accounts are free."}</p>
+      ${user?`<button class="btn sun wide" id="first">${ICON.scan}Scan a card</button>`:`<button class="btn sun wide" id="startUp">Create a free account</button><button class="link" id="startIn">I have an account</button>`}</div></div>`;
+    if(user)$("first").onclick=camOn;else{$("startUp").onclick=()=>{mode="up";authMsg="";go("account")};$("startIn").onclick=()=>{mode="in";authMsg="";go("account")}}
+    drawPages();return;
+  }
   const total=items.reduce((s,i)=>s+(value(i)||0)*i.qty,0),count=items.reduce((s,i)=>s+i.qty,0),none=items.filter(i=>i.price_eur==null&&i.price_usd==null).length;
-  const w=rates||!items.length||cur==="EUR"?fmt(total,cur):"…";
-  el.innerHTML=`<h1 class="bh">Your binder is worth</h1><p class="worth ${w.length>8?"long":""}">${w}</p>
-    <p class="muted">${count} ${count===1?"card":"cards"}${none?`, ${none} without a price`:""}</p>
-    ${!user&&items.length?`<div class="save"><span>These cards are only on this device</span><button class="btn" data-go="account">Save them</button></div>`:""}
-    ${items.length?`<div class="tools"><input class="field" id="find" type="search" placeholder="Find a card" aria-label="Find a card in your binder" value="${esc(filter)}"><div class="chips" role="group" aria-label="Sort">${[["value","Most valuable"],["new","Newest"],["name","A to Z"]].map(([k,t])=>`<button class="chip" data-s="${k}" aria-pressed="${k===sort}">${t}</button>`).join("")}</div></div>`:""}<div id="pages"></div>
-    ${items.length?"":`<button class="btn sun" id="first" style="width:100%">Scan your first card</button>`}`;
-  if(items.length){el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{sort=b.dataset.s;el.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawPages()});$("find").oninput=e=>{filter=e.target.value;drawPages()}}
-  else $("first").onclick=camOn;
+  const w=rates||cur==="EUR"?fmt(total,cur):"…";
+  el.innerHTML=`<div class="bhead"><div><h1>Your binder</h1><p class="worth ${w.length>8?"long":""}">${w}</p><p class="muted">${count} ${count===1?"card":"cards"}${none?`, ${none} without a price`:""}</p></div><button class="btn sun small" id="binScan">${ICON.scan}Scan</button></div>
+    ${user?"":`<div class="note"><b>These cards are only on this phone.</b> Create a free account and they’ll move into it.<button class="btn small" data-go="account">Create a free account</button></div>`}
+    <div class="combo"><label class="pick">${ICON.sort}<span aria-hidden="true">${SORTS[sort]}</span><select id="sort" aria-label="Sort by">${Object.entries(SORTS).map(([k,t])=>`<option value="${k}" ${k===sort?"selected":""}>${t}</option>`).join("")}</select></label><input id="find" type="search" placeholder="Find a card" aria-label="Find a card in your binder" value="${esc(filter)}"></div><div id="pages"></div>`;
+  $("sort").onchange=e=>{sort=e.target.value;e.target.previousElementSibling.textContent=SORTS[sort];drawPages()};
+  $("find").oninput=e=>{filter=e.target.value;drawPages()};$("binScan").onclick=camOn;
   drawPages();
 }
+const SORTS={value:"Top value",new:"Newest",name:"A to Z"};
 function drawPages(){
   const f=plain(filter),by={value:(a,b)=>(value(b)??-1)-(value(a)??-1),new:(a,b)=>new Date(b.added_at)-new Date(a.added_at),name:(a,b)=>a.name.localeCompare(b.name)}[sort];
   const list=items.filter(i=>!f||plain(i.name+" "+i.set_name+" "+i.number).includes(f)).sort(by);
@@ -733,77 +841,151 @@ function drawPages(){
   for(let p=0;p<Math.max(1,Math.ceil(list.length/9));p++){
     h+='<div class="sheet9">';
     for(let k=0;k<9;k++){const i=list[p*9+k];
-      h+=i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${esc(`${i.name}, ${i.variant_label}, ${show(i)}, quantity ${i.qty}`)}"><div class="art" ${safePhoto(i.photo)||safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${esc(i.name)}${safePhoto(i.photo)?`<img loading="lazy" alt="" src="${i.photo}">`:i.image?`<img loading="lazy" alt="" src="${img(i.image)}">`:""}${jaTag(readRef(i.card_id)[0],i.photo)}${readRef(i.card_id)[0]!=="en"?`<span class="lg">${esc(LANGS[readRef(i.card_id)[0]][1].toUpperCase())}</span>`:""}${i.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(show(i))}</b><span class="muted">${esc(i.name)}</span></div></button>`
-      :`<div class="pocket empty"><div class="art">${!items.length&&k===4?"Your first card":""}</div></div>`}
+      const l=i&&readRef(i.card_id)[0],ph=i&&safePhoto(i.photo);
+      h+=i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${esc(`${i.name}, ${i.variant_label}, ${show(i)}, quantity ${i.qty}`)}"><div class="art" ${ph||safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${esc(i.name)}${ph?`<img loading="lazy" alt="" src="${ph}">`:safeImg(i.image)?`<img loading="lazy" alt="" src="${img(i.image)}">${picNote(i.image,l)}`:""}${l!=="en"?`<span class="lg">${esc(LANGS[l][1].toUpperCase())}</span>`:""}${i.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(show(i))}</b><span>${esc(i.name)}</span></div></button>`
+      :`<div class="pocket empty"><div class="art"></div></div>`}
     h+="</div>";
   }
   $("pages").innerHTML=h;fillArt();
 }
 
 /* ---------- account ---------- */
-let mode="up",authMsg="",authBad=false;
+let mode="up",authMsg="",authBad=false,authEmail="",pending=null,isAdmin=false;
+let invite=null;{const m=location.hash.match(/^#setup=([\w-]{10,100})$/);if(m){invite=m[1];try{sessionStorage.setItem("np_invite",invite)}catch{}history.replaceState(null,"",location.pathname+location.search)}else try{invite=sessionStorage.getItem("np_invite")}catch{}}
 const here=()=>location.origin+location.pathname;
-const AUTH={"Invalid login credentials":"That email and password don’t match. Check both, or reset your password.","Email not confirmed":"Confirm your email first. The link is in your inbox.","User already registered":"That email already has an account. Sign in instead."};
-function drawAccount(){
-  const el=$("v-account");el.classList.add('acc');const msg=authMsg?`<p class="note ${authBad?"bad":""}" role="${authBad?"alert":"status"}">${esc(authMsg)}</p>`:"";
-  if(!sb){el.innerHTML='<h1>Account</h1><p class="note bad">Accounts didn’t load. Check your connection and refresh the page.</p>';return}
-  if(recovering){
-    el.innerHTML=`<div class="panel"><h1>Choose a new password</h1>${msg}<form class="auth"><label><span>New password</span><input class="field" type="password" name="p" minlength="8" required autocomplete="new-password"></label><button class="btn">Save password</button></form></div>`;
-    el.querySelector("form").onsubmit=submit(async f=>{const{error}=await sb.auth.updateUser({password:f.p.value});if(error)throw error;recovering=false;authMsg="Password saved."});return}
-  if(user){
-    el.innerHTML=`<div class="panel"><h1>You’re signed in</h1>${msg}<p style="margin-top:14px"><b>${esc(user.email)}</b></p><p class="muted">Your binder is saved to this account. Sign in on any device to see it.</p>
-      <div style="margin-top:20px"><button class="btn" id="out">Sign out</button></div><div style="margin-top:28px"><button class="link bad" id="del">Delete account and binder</button></div></div>`;
-    $("out").onclick=async()=>{const{error}=await sb.auth.signOut({scope:"local"});if(error)toast("Couldn’t sign out. Try again.")};
-    $("del").onclick=async()=>{if(!confirm("Delete your account and every card in your binder? This can’t be undone."))return;
-      const{error}=await sb.rpc("delete_my_account");if(error){toast("The account wasn’t deleted. Try again.");return}await sb.auth.signOut({scope:"local"});toast("Account deleted")};return}
-  const t={up:["Keep your cards safe","Create account"],in:["Sign in","Sign in"],reset:["Reset your password","Send reset link"]}[mode];
-  el.innerHTML=`<div class="panel"><h1>${t[0]}</h1>${mode==="up"?'<p class="muted" style="margin-top:8px">Make an account and open your binder on any device.</p>':""}${msg}
-    <form class="auth"><label><span>Email</span><input class="field" type="email" name="e" required autocomplete="email"></label>
-    ${mode!=="reset"?`<label><span>Password</span><input class="field" type="password" name="p" required minlength="${mode==="up"?8:1}" autocomplete="${mode==="up"?"new-password":"current-password"}"></label>${mode==="up"?'<p class="muted" style="margin-top:-10px">At least 8 characters</p>':""}`:""}
-    <button class="btn">${t[1]}</button></form>
-    <div style="display:flex;gap:22px;flex-wrap:wrap;margin-top:8px">${mode!=="in"?'<button class="link" data-m="in">Sign in</button>':'<button class="link" data-m="up">Create an account</button><button class="link" data-m="reset">Forgot password</button>'}</div></div>`;
-  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;authMsg="";drawAccount()});
+const AUTH={invalid_credentials:"That email and password don’t match. Check both and try again.",email_not_confirmed:"Confirm your email first. The link is in your inbox.",user_banned:"This account has been blocked by the site owner.",
+  email_address_not_authorized:"Reset emails aren’t set up on this site yet, so a link can’t be sent to that address.",over_email_send_rate_limit:"Too many emails were sent. Try again in an hour.",over_request_rate_limit:"Too many tries. Wait a few minutes and try again.",same_password:"That’s already your password. Choose a different one.",weak_password:"Use a longer password that’s harder to guess."};
+const SIGNUP={exists:"That email already has an account. Sign in instead.",email:"Check your email address.",password:"Use a password with 8 to 72 characters.",slow:"Too many new accounts were made from here. Try again in an hour.",reserved:"That email can only sign up through its invite link."};
+async function signUp(email,password){
+  const r=await fetch(SUPABASE_URL+"/functions/v1/sign-up",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY},body:JSON.stringify({email,password,...(invite?{code:invite}:{})})});
+  const b=await r.json().catch(()=>({}));
+  if(b.ok)return;
+  if(b.error==="exists")mode="in";
+  throw new Error(SIGNUP[b.error]||"The account wasn’t created. Try again in a minute.");
+}
+/* The same form is used on the account page and in the sheet that opens when someone saves a card */
+function authForm(el,sheet){
+  const T=sheet?"h2":"h1",msg=authMsg?`<p class="note ${authBad?"bad":""}" role="${authBad?"alert":"status"}">${esc(authMsg)}</p>`:"";
+  const title=mode==="in"?"Welcome back":mode==="reset"?"Reset your password":invite?"Set up your admin account":"Create a free account";
+  const sub=mode==="up"?(invite?"Use your own email. This account can manage the whole site.":sheet&&pending?`Then ${esc(pending.o.name)} goes straight into your binder.`:""):mode==="in"&&sheet&&pending?`Sign in and ${esc(pending.o.name)} goes into your binder.`:"";
+  el.innerHTML=`${sheet?`<button class="round" id="joinX" aria-label="Close">${ICON.x}</button>${LOGO}`:""}<${T} ${sheet?'id="joinTitle"':""}>${title}</${T}>${sub?`<p class="muted" ${sheet?"":'style="margin-top:8px"'}>${sub}</p>`:""}
+    ${mode==="up"&&!invite?`<ul class="ticks"><li>${ICON.tick}<span>Free to use, no payment details needed</span></li><li>${ICON.tick}<span>Your binder on every phone and computer</span></li>${sheet?"":`<li>${ICON.tick}<span>Your own photos of your cards</span></li>`}</ul>`:""}${msg}
+    <form class="auth"><label><span>Email</span><input class="field" type="email" name="e" required autocomplete="email" value="${esc(authEmail)}"></label>
+    ${mode!=="reset"?`<label><span>Password</span><input class="field" type="password" name="p" required ${mode==="up"?'minlength="8" maxlength="72" placeholder="At least 8 characters"':""} autocomplete="${mode==="up"?"new-password":"current-password"}"></label>`:""}
+    <button class="btn">${mode==="up"?(invite?"Create admin account":"Create free account"):mode==="in"?"Sign in":"Send reset link"}</button></form>
+    <div class="swap">${mode==="up"?'<button class="link" data-m="in">I have an account</button>':'<button class="link" data-m="up">Create a free account</button>'}${mode==="in"?'<button class="link" data-m="reset">Forgot password</button>':mode==="reset"?'<button class="link" data-m="in">Sign in</button>':""}</div>
+    ${mode==="up"?'<p class="fine">We keep your email and the cards and photos you save. The site owner can see your email. You can delete it all whenever you like.</p>':""}`;
+  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{authEmail=el.querySelector("[name=e]").value;mode=b.dataset.m;authMsg="";authForm(el,sheet)});
+  if(sheet)$("joinX").onclick=()=>join.close();
   el.querySelector("form").onsubmit=submit(async f=>{
-    const email=f.e.value.trim();
+    const email=authEmail=f.e.value.trim();
     if(mode==="reset"){const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:here()});if(error)throw error;authMsg="If that email has an account, a reset link is on its way.";return}
-    if(mode==="in"){const{error}=await sb.auth.signInWithPassword({email,password:f.p.value});if(error)throw error;authMsg="";return}
-    const{data,error}=await sb.auth.signUp({email,password:f.p.value,options:{emailRedirectTo:here()}});if(error)throw error;
-    authMsg=data.session?"":"Check your email and tap the link to finish. If you already have an account, sign in instead.";if(!data.session)mode="in";
+    const password=f.p.value;
+    if(mode==="up")await signUp(email,password);
+    const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+    if(mode==="up"&&invite){invite=null;try{sessionStorage.removeItem("np_invite")}catch{}}
+    authMsg="";
   });
 }
-function submit(fn){return async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;authBad=false;authMsg="";
-  try{await fn(e.target)}catch(x){authBad=true;authMsg=AUTH[x.message]||(/fetch|load failed/i.test(x.message)?"Couldn’t reach the server. Check your connection.":x.message)}
-  drawAccount()}}
+const join=$("join");
+function openJoin(){if(!sb){toast("Accounts didn’t load. Check your connection and refresh the page.");return}mode="up";authMsg="";join.innerHTML='<div class="joinin"></div>';authForm(join.firstElementChild,true);join.showModal()}
+join.addEventListener("click",e=>{if(e.target===join)join.close()});
+join.addEventListener("close",()=>{if(!user)pending=null});
+function drawAccount(){
+  const el=$("v-account");
+  if(!sb){el.innerHTML='<div class="panelpage"><h1>Account</h1><p class="note bad">Accounts didn’t load. Check your connection and refresh the page.</p></div>';return}
+  el.innerHTML='<div class="panelpage"></div>';const p=el.firstElementChild,msg=authMsg?`<p class="note ${authBad?"bad":""}" role="${authBad?"alert":"status"}">${esc(authMsg)}</p>`:"";
+  if(recovering){
+    p.innerHTML=`<h1>Choose a new password</h1>${msg}<form class="auth"><label><span>New password</span><input class="field" type="password" name="p" minlength="8" maxlength="72" required autocomplete="new-password"></label><button class="btn">Save password</button></form>`;
+    p.querySelector("form").onsubmit=submit(async f=>{const{error}=await sb.auth.updateUser({password:f.p.value});if(error)throw error;recovering=false;authMsg="Password saved."});return}
+  if(!user){authForm(p,false);return}
+  p.innerHTML=`<h1>Your account</h1>${msg}<p style="margin-top:14px"><b>${esc(user.email)}</b>${isAdmin?' <span class="badge">Admin</span>':""}</p><p class="muted" style="margin-top:4px">Your binder is saved here. Sign in on any device to open it.</p>
+    <div style="margin-top:22px"><button class="btn soft" id="out">Sign out</button></div>${isAdmin?"":'<div style="margin-top:26px"><button class="link bad" id="del">Delete account and binder</button></div>'}`;
+  $("out").onclick=async()=>{const{error}=await sb.auth.signOut({scope:"local"});if(error)toast("Couldn’t sign out. Try again.")};
+  if(!isAdmin)$("del").onclick=async()=>{if(!confirm("Delete your account and every card in your binder? This can’t be undone."))return;
+    const{error}=await sb.rpc("delete_my_account");if(error){toast("The account wasn’t deleted. Try again.");return}await sb.auth.signOut({scope:"local"});toast("Account deleted")};
+}
+function submit(fn){return async e=>{e.preventDefault();const f=e.target,b=f.querySelector("button"),t=b.textContent;b.disabled=true;b.textContent="One moment…";authBad=false;authMsg="";
+  try{await fn(f)}catch(x){authBad=true;authMsg=AUTH[x.code]||(/fetch|load failed|network/i.test(x.message)?"Couldn’t reach the server. Check your connection.":x.message)}
+  b.disabled=false;b.textContent=t;
+  if(authBad||authMsg){if(join.open)authForm(join.firstElementChild,true);else if(view==="account")drawAccount()}}}
+
+/* ---------- admin ---------- */
+/* The page only shows what the database hands over, and the database checks that the person is an admin every time */
+let adm={q:"",rows:[],total:0,over:null,err:""},admSeq=0;
+const worth=(eur,usd)=>(value({price_eur:+eur||0})||0)+(+usd?value({price_usd:+usd})||0:0);
+const round=n=>n>=100?new Intl.NumberFormat("en-GB",{style:"currency",currency:cur,currencyDisplay:"narrowSymbol",maximumFractionDigits:0}).format(n):fmt(n,cur);
+const day=d=>d?new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"never";
+async function loadAdmin(more){
+  const my=++admSeq;adm.err="";
+  const[o,a]=await Promise.all([more?{data:adm.over}:sb.rpc("admin_overview"),sb.rpc("admin_accounts",{search:adm.q,skip:more?adm.rows.length:0})]);
+  if(my!==admSeq||!isAdmin)return;
+  if(o.error||a.error){adm.err="This didn’t load. Check your connection and try again."}
+  else{adm.over=o.data;adm.total=a.data.total;adm.rows=more?adm.rows.concat(a.data.rows):a.data.rows}
+  if(view==="admin")drawAdmin();
+}
+function drawAdmin(){
+  const el=$("v-admin");if(!isAdmin){el.innerHTML="";return}
+  const o=adm.over,plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+  if(adm.err&&!o){el.innerHTML=`<div class="panelpage"><h1>Admin</h1><p class="note bad" role="alert">${esc(adm.err)}</p><button class="btn" id="admAgain" style="margin-top:16px">Load again</button></div>`;$("admAgain").onclick=()=>loadAdmin();return}
+  if(!o){el.innerHTML='<div class="panelpage"><h1>Admin</h1><p class="muted" style="margin-top:14px">Loading…</p></div>';return}
+  if(!$("admList")){
+    el.innerHTML=`<div class="panelpage" style="max-width:none"><h1>Admin</h1></div><dl class="stats" id="admStats"></dl>
+      <div class="block"><h2>Accounts</h2><form class="combo" id="admForm" role="search" style="margin-top:12px;max-width:560px"><input id="admQ" type="search" placeholder="Search by email" aria-label="Search accounts by email" enterkeyhint="search"><button class="go" aria-label="Search">${ICON.search}</button></form><div id="admList"></div></div>
+      <div class="block" id="admTop"></div>`;
+    $("admForm").onsubmit=e=>{e.preventDefault();adm.q=$("admQ").value.trim();loadAdmin()};
+    $("admQ").value=adm.q;$("admQ").oninput=e=>{if(!e.target.value&&adm.q){adm.q="";loadAdmin()}};
+  }
+  $("admStats").innerHTML=`<div><dt>Accounts</dt><dd>${o.accounts}</dd><small>${o.accounts_week} new this week</small></div><div><dt>Cards</dt><dd>${o.cards}</dd><small>${o.cards_week} added this week</small></div><div><dt>Total value</dt><dd>${esc(round(worth(o.value_eur,o.value_usd)))}</dd><small>All binders together</small></div>`;
+  $("admList").innerHTML=(adm.rows.map(r=>`<details class="acct"><summary><b>${esc(r.email)}${r.admin?'<span class="badge">Admin</span>':""}${r.blocked?'<span class="badge bad">Blocked</span>':""}</b><span>Joined ${day(r.created_at)}, ${plural(+r.cards,"card")}</span><span class="v">${esc(fmt(worth(r.value_eur,r.value_usd),cur))}</span></summary>
+    <div class="do"><p>Last signed in: ${day(r.last_sign_in_at)}</p>${r.admin?"<p>Admin accounts can’t be blocked or deleted here.</p>":`<button class="btn small soft" data-block="${esc(r.id)}">${r.blocked?"Unblock":"Block"}</button><button class="link bad" data-kill="${esc(r.id)}">Delete account</button>`}</div></details>`).join("")||`<p class="muted" style="margin-top:16px">${adm.q?"No account matches that.":"No accounts yet."}</p>`)+(adm.rows.length<adm.total?`<button class="btn small soft" id="admMore" style="margin-top:16px">Show more</button>`:"");
+  if($("admMore"))$("admMore").onclick=()=>loadAdmin(true);
+  const act=async(b,fn,args,ok)=>{b.disabled=true;const{error}=await sb.rpc(fn,args);if(error){toast(error.code==="P0001"?error.message:"That didn’t work. Try again.");b.disabled=false;return}toast(ok);loadAdmin()};
+  el.querySelectorAll("[data-block]").forEach(b=>b.onclick=()=>{const r=adm.rows.find(x=>x.id===b.dataset.block);if(!r.blocked&&!confirm(`Block ${r.email}? They’ll be signed out and can’t use their account until you unblock it.`))return;act(b,"admin_set_blocked",{target:r.id,block:!r.blocked},r.blocked?"Account unblocked":"Account blocked")});
+  el.querySelectorAll("[data-kill]").forEach(b=>b.onclick=()=>{const r=adm.rows.find(x=>x.id===b.dataset.kill);if(confirm(`Delete ${r.email} and their ${plural(+r.cards,"card")}? This can’t be undone.`))act(b,"admin_delete_account",{target:r.id},"Account deleted")});
+  $("admTop").innerHTML=o.top.length?`<h2>Most saved cards</h2><div class="toplist">${o.top.map(c=>{const l=readRef(c.card_id)[0];return`<button class="pocket" data-card="${esc(c.card_id)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.card_id)}"`}>${esc(c.name)}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}</div><div class="cap"><b>${esc(c.name)}</b><span class="muted">${plural(+c.owners,"person").replace("persons","people")}</span></div></button>`}).join("")}</div>`:"";
+  fillArt();
+}
 
 let seq=0;
 async function enter(){
   const my=++seq;loadError="";
   try{const d=await loadCloud();if(my!==seq)return;items=d;await moveGuest();loadPhotos()}
   catch{if(my!==seq)return;loadError="Your binder didn’t load. Your cards are still saved."}
+  if(pending&&!loadError){const p=pending;pending=null;try{await addItem(p.o,p.qty);toast("Added to your binder")}catch(e){toast(full(e)||"You’re signed in, but the card didn’t save. Add it again.")}}
   render();
+}
+async function checkAdmin(){
+  const id=user?.id;isAdmin=false;if(!id)return;
+  const{data}=await sb.rpc("am_i_admin");if(user?.id!==id)return;
+  isAdmin=data===true;render();
 }
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{
   /* Work is moved out of this callback because Supabase holds a lock while it runs */
   setTimeout(()=>{
     if(ev==="PASSWORD_RECOVERY"){recovering=true;go("account")}
     const next=s?.user||null;if(next?.id===user?.id){if(next)user=next;return}
-    user=next;authMsg="";authBad=false;
-    if(user){items=[];enter();if(view==="account"&&!recovering)go("binder")}
-    else{seq++;loadError="";mode="in";items=store.get("np_guest",[]);render()}
+    user=next;authMsg="";authBad=false;adm={q:"",rows:[],total:0,over:null,err:""};$("v-admin").innerHTML="";
+    if(user){const saved=!!pending;items=[];if(join.open)join.close();checkAdmin();enter();if((view==="account"||saved)&&!recovering)go("binder")}
+    else{seq++;isAdmin=false;loadError="";mode="in";items=store.get("np_guest",[]);if(view==="admin")go("account");else render()}
   },0);
 });
 
 /* ---------- pages ---------- */
-function render(){drawFan();$("navAcc").textContent=user?"Account":"Sign in";if(view==="binder"){drawBinder();refreshPrices()}if(view==="account")drawAccount()}
-function go(v){
-  view=v;document.documentElement.dataset.view=v;document.querySelector('meta[name="theme-color"]').content=v==="binder"?"#141416":"#FFCB2B";for(const k of["scan","binder","account"])$("v-"+k).hidden=k!==v;
-  document.querySelectorAll("nav [data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-  if(v!=="scan"&&stream)camOff();render();scrollTo(0,0);
+function render(){
+  drawFan();$("navAcc").textContent=user?"Account":"Sign in";$("navAdmin").hidden=!isAdmin;$("freeLine").hidden=!!user;
+  if(view==="binder"){drawBinder();refreshPrices()}if(view==="account")drawAccount();if(view==="admin")drawAdmin();
 }
-document.querySelectorAll(".langsel").forEach(x=>{x.innerHTML='<option value="any">Any language</option>'+Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");x.value=lang;x.onchange=()=>{lang=x.value;store.set("np_lang",lang);document.querySelectorAll(".langsel").forEach(y=>y.value=lang)}});
-const drawCur=()=>document.querySelectorAll("#cur button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===cur));
-$("cur").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cur=b.dataset.c;store.set("np_cur",cur);drawCur();render()};drawCur();
-go("scan");loadRates();loadFan();
+function go(v){
+  view=v;document.documentElement.dataset.view=v;document.querySelector('meta[name="theme-color"]').content=v==="scan"?"#FFCB2B":"#FFFFFF";for(const k of["scan","binder","account","admin"])$("v-"+k).hidden=k!==v;
+  document.querySelectorAll("nav [data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  if(v!=="scan"&&stream)camOff();render();if(v==="admin")loadAdmin();scrollTo(0,0);
+}
+const showLang=()=>{document.querySelectorAll(".langsel").forEach(x=>x.value=lang);document.querySelector(".langnow").textContent=lang==="any"?"Any":LANGS[lang][1].toUpperCase();document.querySelector(".langlong").textContent=lang==="any"?"Any language":langName(lang)};
+document.querySelectorAll(".langsel").forEach(x=>{x.innerHTML='<option value="any">Any language</option>'+Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");x.onchange=()=>{lang=x.value;store.set("np_lang",lang);showLang()}});showLang();
+const drawCur=()=>{$("cur").value=cur;$("curNow").textContent={GBP:"£",EUR:"€",USD:"$"}[cur]};
+$("cur").onchange=e=>{cur=e.target.value;store.set("np_cur",cur);drawCur();render()};drawCur();
+go(invite?"account":"scan");loadRates();loadFan();
 </script>
 </body>
 </html>
