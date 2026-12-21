@@ -303,7 +303,7 @@ async function loadCard(ref){
   const [own,main]=await Promise.all([api(path,l),l===base?null:api(path,base)]);
   if(!own&&!main)return null;
   const c={...(main||{}),...(own||{})};c.ref=ref;c.lang=l;c.translated=!!own;
-  c.image=own?.image||main?.image||null;
+  c.shop=shopArt(own||{})||shopArt(main||{});c.image=own?.image||main?.image||c.shop;
   if(main){c.types=main.types||c.types;if(isWest(l)||!own){c.variants_detailed=main.variants_detailed;c.variants=main.variants;c.pricing=main.pricing}}
   c.note=l==="en"||l==="ja"?"":isWest(l)?`Prices cover all European languages together, so a ${langName(l)} copy may sell for more or less.`:main?`Prices are for the Japanese release. ${langName(l)} copies often sell for a different amount.`:"";
   if(!own)c.note=`The database has no ${langName(l)} text for this card yet, so it’s shown in ${langName(base)}. `+c.note;
@@ -340,6 +340,7 @@ function variants(c){
   let list=(c.variants_detailed||[]).map(v=>({type:String(v.type).toLowerCase(),p:v.pricing,extra:[v.subtype,...(v.stamp||[]),v.size&&v.size.toLowerCase()!=="standard"?v.size:null,v.foil].filter(Boolean)}));
   if(!list.length)list=Object.entries({normal:"normal",holo:"holo",reverse:"reverse"}).filter(([k])=>c.variants&&c.variants[k]).map(([k])=>({type:k,p:c.pricing,extra:[]}));
   if(!list.length)list=[{type:"normal",p:c.pricing,extra:[]}];
+  if(!list.some(v=>v.p))list.forEach(v=>v.p=c.pricing); /* some cards keep one price for the whole card */
   const seen=new Set(),out=[];
   for(const v of list){
     const key=[v.type,...v.extra].join("|").slice(0,80);if(seen.has(key))continue;seen.add(key);
@@ -348,9 +349,33 @@ function variants(c){
   }
   return out;
 }
-const safeImg=u=>typeof u==="string"&&u.startsWith("https://assets.tcgdex.net/")?u:null;
-const img=(base,q="low")=>safeImg(base)?`${esc(base)}/${q}.webp`:"";
-document.addEventListener("error",e=>{if(e.target.tagName==="IMG"&&e.target.id!=="still")e.target.remove()},true);
+const SHOP="https://tcgplayer-cdn.tcgplayer.com/product/";
+const safeImg=u=>typeof u==="string"&&(u.startsWith("https://assets.tcgdex.net/")||/^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/\d+$/.test(u))?u:null;
+const img=(base,q="low")=>!safeImg(base)?"":base.startsWith(SHOP)?`${esc(base)}${q==="low"?"_400w":"_in_1000x1000"}.jpg`:`${esc(base)}/${q}.webp`;
+/* When the card database has no picture, use the one for the same product on TCGplayer */
+function shopArt(c){
+  const id=c.thirdParty?.tcgplayer||(c.variants_detailed||[]).map(v=>v.thirdParty?.tcgplayer).find(Boolean)||Object.values(c.pricing?.tcgplayer||{}).map(v=>v?.productId).find(Boolean);
+  return /^\d+$/.test(id)?SHOP+id:null;
+}
+const arts={};
+const artFor=ref=>memo(arts,ref,async()=>{const c=await loadCard(ref);return c?{first:c.image,shop:c.shop}:{}});
+async function fillArt(){
+  const todo=[...document.querySelectorAll("[data-fill]")];
+  const run=async()=>{for(let el;(el=todo.shift());){
+    const ref=el.dataset.fill,bad=el.dataset.bad;el.removeAttribute("data-fill");
+    try{const a=await artFor(ref),u=[a.first,a.shop].find(x=>safeImg(x)&&x!==bad);if(!u||!el.isConnected)continue;
+      const im=new Image();im.alt="";im.src=img(u);el.append(im);
+      const it=items.find(i=>i.card_id===ref&&i.image!==u);if(it)patch(it,{image:u}).catch(()=>{});
+    }catch{}}};
+  await Promise.all([run(),run(),run(),run()]);
+}
+document.addEventListener("error",e=>{
+  const t=e.target;if(t.tagName!=="IMG"||t.id==="still")return;
+  const art=t.closest(".art"),big=t.closest(".big");
+  if(big?.dataset.shop&&t.src!==big.dataset.shop){t.src=big.dataset.shop;return}
+  const ref=art&&t.closest("[data-card]")?.dataset.card;t.remove();
+  if(ref&&!art.dataset.bad){art.dataset.bad=t.src.replace(/\/low\.webp$|_400w\.jpg$/,"");art.dataset.fill=ref;fillArt()}
+},true);
 
 /* ---------- finding a card ---------- */
 function parseNumber(t){
@@ -425,8 +450,9 @@ async function rankByName(list,read){
 }
 function choose(list,title){
   $("results").innerHTML=list.length?`<h2 style="margin-top:36px">${esc(title)}</h2><div class="results">${list.slice(0,60).map(c=>`
-    <button class="pocket" data-card="${esc(c.ref)}"><div class="art">${esc(c.name)}${c.lang!=="en"?`<span class="lg">${esc(LANGS[c.lang][1].toUpperCase())}</span>`:""}${c.image?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}</div>
+    <button class="pocket" data-card="${esc(c.ref)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${c.lang!=="en"?`<span class="lg">${esc(LANGS[c.lang][1].toUpperCase())}</span>`:""}${c.image?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}</div>
     <div class="cap"><b>${esc(c.name)}</b><span class="muted">${esc(c.localId)}, ${esc(c.set||"Promo")}</span></div></button>`).join("")}</div>${list.length>60?`<p class="muted" style="margin-top:12px">Showing 60 of ${list.length}. Add the card number to narrow it down.</p>`:""}`:"";
+  fillArt();
 }
 const note=(m,bad)=>$("scanNote").innerHTML=m?`<p class="note ${bad?"bad":""}" role="${bad?"alert":"status"}">${esc(m)}</p>`:"";
 
@@ -507,7 +533,7 @@ async function scan(card){
     const nameText=await read(strip(card,.02,.02,.8,.11,1300,false),11)+" "+(list.length?"":all);
     if(list.length){
       /* newer Asian cards print the set code, such as sv2a, beside the number */
-      const code=all.toLowerCase().split(/[^a-z0-9]+/),hit=list.filter(c=>{const i=c.id.slice(0,c.id.lastIndexOf("-")).toLowerCase();return !isWest(c.lang)&&i.length>2&&code.includes(i)});
+      const code=all.toLowerCase().split(/[^a-z0-9]+/),hit=list.filter(c=>{const i=c.id.slice(0,c.id.lastIndexOf("-")).toLowerCase();return !isWest(c.lang)&&code.includes(i)});
       if(hit.length)list=hit;
       const texts={};
       const reader=async c=>texts[c]??=c==="eng"?nameText+" "+await read(strip(card,0,.04,1,.24,1500,false),11):(step("Reading the "+(lang==="any"?"Japanese":langName(lang))+" name",88),await read(strip(card,.12,.02,.68,.1,1300,false),6,c)+" "+await read(strip(card,0,.02,1,.2,1500,false),11,c));
@@ -561,7 +587,7 @@ async function openCard(ref,startKey){
     const keep=dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop;
     dlg.style.setProperty("--type",TINT[c.types?.[0]]||"#DDD8CB");
     dlg.innerHTML=`<div class="dlg"><div class="stage"><button class="round" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      <div class="big ${/^(holo|reverse)/.test(v.key)?"holo":""}">${safeImg(c.image)?`<img alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:""}</div></div>
+      <div class="big ${/^(holo|reverse)/.test(v.key)?"holo":""}" data-shop="${c.shop?img(c.shop,"high"):""}">${safeImg(c.image)?`<img alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:""}</div></div>
     <div class="info"><h2 id="dlgName">${esc(c.name)}</h2><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
     <p class="price">${esc(show(v))}</p><p class="muted">${v.price_eur==null&&v.price_usd==null?"Neither shop lists a price for this version.":"Average market price"}${own?`. You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
@@ -647,11 +673,11 @@ function drawPages(){
   for(let p=0;p<Math.max(1,Math.ceil(list.length/9));p++){
     h+='<div class="sheet9">';
     for(let k=0;k<9;k++){const i=list[p*9+k];
-      h+=i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${esc(`${i.name}, ${i.variant_label}, ${show(i)}, quantity ${i.qty}`)}"><div class="art">${esc(i.name)}${i.image?`<img loading="lazy" alt="" src="${img(i.image)}">`:""}${readRef(i.card_id)[0]!=="en"?`<span class="lg">${esc(LANGS[readRef(i.card_id)[0]][1].toUpperCase())}</span>`:""}${i.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(show(i))}</b><span class="muted">${esc(i.name)}</span></div></button>`
+      h+=i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${esc(`${i.name}, ${i.variant_label}, ${show(i)}, quantity ${i.qty}`)}"><div class="art" ${safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${esc(i.name)}${i.image?`<img loading="lazy" alt="" src="${img(i.image)}">`:""}${readRef(i.card_id)[0]!=="en"?`<span class="lg">${esc(LANGS[readRef(i.card_id)[0]][1].toUpperCase())}</span>`:""}${i.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(show(i))}</b><span class="muted">${esc(i.name)}</span></div></button>`
       :`<div class="pocket empty"><div class="art">${!items.length&&k===4?"Your first card":""}</div></div>`}
     h+="</div>";
   }
-  $("pages").innerHTML=h;
+  $("pages").innerHTML=h;fillArt();
 }
 
 /* ---------- account ---------- */
