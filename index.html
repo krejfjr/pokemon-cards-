@@ -99,6 +99,9 @@ form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
 .pocket{display:block;width:100%;min-width:0;border:0;background:none;padding:0;text-align:left}
 .pocket .art{position:relative;aspect-ratio:600/825;border-radius:4.600%/3.400%;overflow:hidden;background:var(--wash);color:var(--soft);display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.250;padding:8px}
 .pocket img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sorter{display:inline-flex;background:var(--wash);border-radius:99px;margin-top:12px;padding:0 16px}
+.results .cost{font-size:16px;font-weight:700;color:var(--ink);margin-top:3px}.results .cost.nil{font-weight:500;color:var(--soft)}
+#more{min-height:1px}
 .pocket .cap{padding-top:9px;line-height:1.250}
 .pocket .cap b,.pocket .cap span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pocket .cap b{font-weight:700}
@@ -598,15 +601,77 @@ async function rankByName(list,read){
   }
   return out;
 }
-const found=on=>{document.documentElement.toggleAttribute("data-found",on)};
-function clearResults(){$("results").innerHTML="";$("q").value="";shot=null;note("");found(false)}
-function choose(list,title){
-  found(list.length>0);
-  $("results").innerHTML=list.length?`<div class="found"><h2>${esc(title)}</h2><button class="link" id="clear">Clear</button></div><div class="results">${list.slice(0,60).map(c=>`
+/* ---------- prices for search results ---------- */
+/* The search itself comes without prices, so they come from a list of all cards that is rebuilt once a day */
+const PRICES=SUPABASE_URL+"/storage/v1/object/public/site/prices.json",priceBox={};
+const readPrices=async t=>{const r=await fetch(PRICES+"?t="+t);const p=r.ok&&await r.json();if(!p?.w||!p.e||!p.at)throw new Error("prices");return p};
+async function newPrices(){
+  const r=await fetch(SUPABASE_URL+"/functions/v1/refresh-prices",{method:"POST",headers:{apikey:SUPABASE_KEY}});if(!r.ok)throw new Error("prices");
+  const p=await readPrices(Date.now());priceBox.d=Promise.resolve(p);return p;
+}
+async function getPrices(){
+  const p=await memo(priceBox,"d",()=>readPrices(Math.floor(Date.now()/36e5)).catch(newPrices));
+  if(Date.now()-p.at>20*36e5&&!priceBox.busy){priceBox.busy=true;newPrices().catch(()=>{}).finally(()=>setTimeout(()=>priceBox.busy=false,6e5))}
+  return p;
+}
+/* euros, 0 when no shop lists it, undefined when the list doesn't know the card */
+function listed(p,c){
+  const id=c.lang==="ko"?c.ja:c.id;if(!id)return 0;
+  const i=id.lastIndexOf("-");return(isWest(c.lang)?p.w:p.e)[id.slice(0,i)]?.[id.slice(i+1)];
+}
+const ORDER={match:"Best match",high:"Highest price",low:"Lowest price"};
+const byPrice=(low,f=x=>x)=>(a,b)=>{const x=value(f(a),"EUR"),y=value(f(b),"EUR");return x==null||y==null?(x==null)-(y==null):low?x-y:y-x};
+let hits=null; /* the results on screen: every match, the order and how many are drawn */
+const cost=c=>`<span class="cost ${c.cost&&c.cost.price_eur==null&&c.cost.price_usd==null?"nil":""}">${c.cost?esc(show(c.cost)):"&nbsp;"}</span>`;
+const pocket=c=>`
     <button class="pocket" data-card="${esc(c.ref)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${c.lang!=="en"?`<span class="lg">${esc(LANGS[c.lang][1].toUpperCase())}</span>`:""}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">${picNote(c.image,c.lang)}`:""}</div>
-    <div class="cap"><b>${esc(c.name)}</b><span class="muted">${esc(c.localId)}, ${esc(c.set||"Promo")}</span></div></button>`).join("")}</div>${list.length>60?`<p class="muted" style="margin-top:14px">Showing 60 of ${list.length}. Add the card number to narrow it down.</p>`:""}`:"";
-  if(list.length)$("clear").onclick=()=>{clearResults();scrollTo(0,0)};
-  fillArt();
+    <div class="cap"><b>${esc(c.name)}</b><span class="muted">${esc(c.localId)}, ${esc(c.set||"Promo")}</span>${cost(c)}</div></button>`;
+function moreHits(){
+  const h=hits,box=$("results").querySelector(".results");if(!h||!box)return;
+  const next=h.now.slice(h.n,h.n+60);if(!next.length)return;
+  box.insertAdjacentHTML("beforeend",next.map(pocket).join(""));h.n+=next.length;fillArt();
+  const end=$("more");if(end){seen.unobserve(end);if(h.n<h.now.length)seen.observe(end)}
+}
+/* the next cards are added a good bit before the end of the page is reached */
+const seen=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))moreHits()},{rootMargin:"1400px 0px"});
+function orderHits(){
+  const h=hits;if(!h)return;
+  h.now=h.by==="match"?h.all:[...h.all].sort(byPrice(h.by==="low",c=>c.cost||{}));
+  h.n=0;$("results").querySelector(".results").innerHTML="";moreHits();
+}
+function drawCosts(){
+  const box=hits&&$("results").querySelector(".results");if(!box)return;
+  [...box.children].forEach((el,i)=>{const o=el.querySelector(".cost");if(o)o.outerHTML=cost(hits.now[i])});
+}
+async function priceHits(h){
+  h.list=await(h.known=getPrices().then(p=>{for(const c of h.all){const e=listed(p,c);if(e!==undefined)c.cost={price_eur:e||null,price_usd:null}}return true}).catch(()=>false));
+  if(hits===h)drawCosts();
+  /* brand-new sets and cards with only a US price are looked up one by one */
+  const left=h.all.filter(c=>!c.cost).slice(0,150);
+  const run=async()=>{for(let c;hits===h&&(c=left.shift());){
+    try{const x=await loadCard(c.ref),v=x&&variants(x).find(v=>v.price_eur!=null||v.price_usd!=null);c.cost={price_eur:v?.price_eur??null,price_usd:v?.price_usd??null}}catch{continue}
+    const i=h.now.indexOf(c),el=hits===h&&i>=0&&i<h.n&&$("results").querySelector(".results")?.children[i]?.querySelector(".cost");if(el)el.outerHTML=cost(c)}};
+  const late=left.length>0;await Promise.all([run(),run(),run(),run(),run(),run()]);
+  /* put the late ones in their place, unless someone is already scrolling through the list */
+  if(late&&hits===h&&h.by!=="match"&&$("results").getBoundingClientRect().top>-200)orderHits();
+}
+const found=on=>{document.documentElement.toggleAttribute("data-found",on)};
+function clearResults(){hits=null;$("results").innerHTML="";$("q").value="";shot=null;note("");found(false)}
+function choose(list,title){
+  found(list.length>0);hits=null;
+  if(!list.length){$("results").innerHTML="";return}
+  const h=hits={all:list,now:list,by:"match",n:0};
+  $("results").innerHTML=`<div class="found"><h2>${esc(title)}</h2><button class="link" id="clear">Clear</button></div>${list.length>1?`<label class="pick sorter">${ICON.sort}<span aria-hidden="true">${ORDER.match}</span><select id="order" aria-label="Sort the cards by">${Object.entries(ORDER).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select></label>`:""}<div class="results"></div><div id="more"></div>`;
+  $("clear").onclick=()=>{clearResults();scrollTo(0,0)};
+  moreHits();priceHits(h);
+  if($("order"))$("order").onchange=async e=>{
+    h.by=e.target.value;e.target.previousElementSibling.textContent=ORDER[h.by];
+    if(h.by!=="match"){
+      const ok=await h.known;if(hits!==h)return;
+      if(!ok){toast("The price list didn’t load. Try again in a minute.");h.by="match";const o=$("order");o.value="match";o.previousElementSibling.textContent=ORDER.match}
+    }
+    orderHits();
+  };
 }
 function note(m,bad,photo){
   $("scanNote").innerHTML=m?`<div class="note ${bad?"bad":""}" role="${bad?"alert":"status"}">${esc(m)}${photo?`<button class="btn small" id="notePhoto">Choose a photo</button>`:""}</div>`:"";
@@ -614,7 +679,7 @@ function note(m,bad,photo){
 }
 
 $("searchForm").onsubmit=async e=>{
-  e.preventDefault();const q=$("q").value.trim();if(!q)return;shot=null;
+  e.preventDefault();const q=$("q").value.trim();if(!q)return;shot=null;hits=null;
   $("q").blur();note("");$("results").innerHTML='<p class="muted" style="margin-top:22px">Searching…</p>';
   try{
     const n=parseNumber(q.toUpperCase().normalize("NFKC"));
@@ -622,7 +687,7 @@ $("searchForm").onsubmit=async e=>{
     let list=n?await byNumber(n):await byName(name);
     if(n&&name){const m=(lang==="any"&&n?[...list,...(await Promise.all(["fr","de","es","it","pt-br"].map(l=>translate(list.filter(c=>c.lang==="en"),l)))).flat()]:list).filter(c=>matchScore(c.name,name)>.6).sort((a,b)=>matchScore(b.name,name)-matchScore(a.name,name));const seen=new Set();list=m.length?m.filter(c=>!seen.has(c.id)&&seen.add(c.id)):list}
     if(!list.length){$("results").innerHTML="";note("No card matches that. Check the spelling, or type the number from the bottom corner.",true);return}
-    choose(list,list.length===1?"1 card found":list.length+" cards found");
+    choose(list,list.length===1?"1 card found":list.length.toLocaleString("en-GB")+" cards found");
   }catch(err){$("results").innerHTML="";note(err.message==="Failed to fetch"||err.message==="Load failed"?"Couldn’t reach the card database. Check your connection.":err.message,true)}
 };
 
@@ -927,9 +992,9 @@ function drawBinder(){
   $("find").oninput=e=>{filter=e.target.value;drawPages()};$("binScan").onclick=camOn;
   drawPages();
 }
-const SORTS={value:"Top value",new:"Newest",name:"A to Z"};
+const SORTS={value:"Highest price",low:"Lowest price",new:"Newest",name:"A to Z"};
 function drawPages(){
-  const f=plain(filter),by={value:(a,b)=>(value(b)??-1)-(value(a)??-1),new:(a,b)=>new Date(b.added_at)-new Date(a.added_at),name:(a,b)=>a.name.localeCompare(b.name)}[sort];
+  const f=plain(filter),by={value:byPrice(false),low:byPrice(true),new:(a,b)=>new Date(b.added_at)-new Date(a.added_at),name:(a,b)=>a.name.localeCompare(b.name)}[sort];
   const list=items.filter(i=>!f||plain(i.name+" "+i.set_name+" "+i.number).includes(f)).sort(by);shown=list;
   if(items.length&&!list.length){$("pages").innerHTML='<p class="muted" style="margin-top:20px">Nothing in your binder matches that.</p>';return}
   let h="";
@@ -1080,7 +1145,7 @@ function go(v){
 const showLang=()=>{document.querySelectorAll(".langsel").forEach(x=>x.value=lang);document.querySelector(".langnow").textContent=lang==="any"?"Any":LANGS[lang][1].toUpperCase();document.querySelector(".langlong").textContent=lang==="any"?"Any language":langName(lang)};
 document.querySelectorAll(".langsel").forEach(x=>{x.innerHTML='<option value="any">Any language</option>'+Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");x.onchange=()=>{lang=x.value;store.set("np_lang",lang);showLang()}});showLang();
 const drawCur=()=>{$("cur").value=cur;$("curNow").textContent={GBP:"£",EUR:"€",USD:"$"}[cur]};
-$("cur").onchange=e=>{cur=e.target.value;store.set("np_cur",cur);drawCur();render()};drawCur();
+$("cur").onchange=e=>{cur=e.target.value;store.set("np_cur",cur);drawCur();render();drawCosts()};drawCur();
 go(invite?"account":"scan");loadRates();loadFan();
 </script>
 </body>
