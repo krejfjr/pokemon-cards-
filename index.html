@@ -864,11 +864,12 @@ const here=()=>location.origin+location.pathname;
 const AUTH={invalid_credentials:"That email and password don’t match. Check both and try again.",email_not_confirmed:"Confirm your email first. The link is in your inbox.",user_banned:"This account has been blocked by the site owner.",
   email_address_not_authorized:"Reset emails aren’t set up on this site yet, so a link can’t be sent to that address.",over_email_send_rate_limit:"Too many emails were sent. Try again in an hour.",over_request_rate_limit:"Too many tries. Wait a few minutes and try again.",same_password:"That’s already your password. Choose a different one.",weak_password:"Use a longer password that’s harder to guess."};
 const SIGNUP={exists:"That email already has an account. Sign in instead.",email:"Check your email address.",password:"Use a password with 8 to 72 characters.",slow:"Too many new accounts were made from here. Try again in an hour.",reserved:"That email can only sign up through its invite link."};
+const dropInvite=()=>{invite=null;try{sessionStorage.removeItem("np_invite")}catch{}};
 async function signUp(email,password){
   const r=await fetch(SUPABASE_URL+"/functions/v1/sign-up",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY},body:JSON.stringify({email,password,...(invite?{code:invite}:{})})});
   const b=await r.json().catch(()=>({}));
   if(b.ok)return;
-  if(b.error==="exists")mode="in";
+  if(b.error==="exists"){mode="in";dropInvite()}
   throw new Error(SIGNUP[b.error]||"The account wasn’t created. Try again in a minute.");
 }
 /* The same form is used on the account page and in the sheet that opens when someone saves a card */
@@ -891,7 +892,7 @@ function authForm(el,sheet){
     const password=f.p.value;
     if(mode==="up")await signUp(email,password);
     const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
-    if(mode==="up"&&invite){invite=null;try{sessionStorage.removeItem("np_invite")}catch{}}
+    dropInvite();
     authMsg="";
   });
 }
