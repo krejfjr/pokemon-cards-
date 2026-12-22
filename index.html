@@ -201,13 +201,18 @@ dialog:focus{outline:none}
 .dlg>.round{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));background:var(--ink);z-index:3}
 .big{--x:50%;--y:50%;position:relative;width:min(60vw,38dvh,320px);aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;touch-action:pan-y pinch-zoom;transition:transform .18s;box-shadow:0 24px 38px -14px rgba(0,0,0,.6);background:rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-weight:600;padding:0}
 .big img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
-.big.holo::after{content:"";position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.24;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.75),transparent 42%),repeating-linear-gradient(112deg,#f5a 0 6%,#fd6 12%,#7f9 18%,#6cf 24%,#a7f 30%,#f5a 36%);background-size:100% 100%,260% 260%;background-position:0 0,var(--x) var(--y);pointer-events:none}
+:is(.big,.side).holo::after{content:"";position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.24;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.75),transparent 42%),repeating-linear-gradient(112deg,#f5a 0 6%,#fd6 12%,#7f9 18%,#6cf 24%,#a7f 30%,#f5a 36%);background-size:100% 100%,260% 260%;background-position:0 0,var(--x) var(--y);pointer-events:none}
 /* cards opened from the binder sit in a row that slides under the finger */
 .reel{position:relative;transform:translateX(var(--dx,0px))}
-.side{position:absolute;top:0;width:100%;height:100%;border:0;padding:8px;border-radius:5.600%/4.070%;overflow:hidden;background:rgba(255,255,255,.4);display:grid;place-items:center;font-weight:600;transform:scale(.86);opacity:.6;box-shadow:0 14px 24px -12px rgba(0,0,0,.45)}
+.side{position:absolute;top:0;width:100%;height:100%;border:0;padding:8px;border-radius:5.600%/4.070%;overflow:hidden;background:rgba(255,255,255,.4);display:grid;place-items:center;font-weight:600;transform:scale(.86);opacity:.6;box-shadow:0 24px 38px -14px rgba(0,0,0,.6)}
+/* kept as steady layers, so nothing is redrawn when a swipe starts or ends */
+.reel,.big,.side{will-change:transform,opacity}
+.big,.side{--x:50%;--y:50%;isolation:isolate}
 .side img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 .prev{right:calc(100% + 16px);transform-origin:right center}
 .next{left:calc(100% + 16px);transform-origin:left center}
+.prev2{right:calc(200% + 32px);transform-origin:right center}
+.next2{left:calc(200% + 32px);transform-origin:left center}
 .to-next .next,.to-prev .prev{transform:scale(calc(.86 + .14*var(--p)));opacity:calc(.6 + .4*var(--p))}
 .to-next .big{transform-origin:right center}.to-prev .big{transform-origin:left center}
 .to-next .big,.to-prev .big{transition:none;transform:scale(calc(1 - .14*var(--p)));opacity:calc(1 - .4*var(--p))}
@@ -222,8 +227,9 @@ dialog:focus{outline:none}
 .head .price{flex:none;margin:0;font-size:clamp(28px,7.800vw,38px);letter-spacing:-.03em;white-space:nowrap}
 .head .price.nil{font-size:18px;font-weight:600;letter-spacing:0;color:var(--soft)}
 .info>:not(.buy){transition:opacity .16s}.leaving .info>:not(.buy){opacity:.2}
+.arrive .info>:not(.buy){animation:arrive .2s ease-out}
+@keyframes arrive{from{opacity:.2}}
 .buy .btn.take{background:var(--wash);color:var(--bad)}
-.remark{margin-top:12px;max-width:44ch;text-align:center;font-size:15px;line-height:1.350;font-weight:500}
 .own{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
 .own button{border:0;border-radius:99px;min-height:44px;padding:0 13px;font-weight:700;font-size:14.5px;background:rgba(255,255,255,.78);display:flex;align-items:center;gap:6px}
 .own svg{width:18px;height:18px}
@@ -251,7 +257,7 @@ dialog:focus{outline:none}
 
 /* Pull the details down and the card fills the screen. --solo runs from 0 (details showing) to 1 (card only). */
 @property --solo{syntax:"<number>";inherits:true;initial-value:0}
-.grab,.peek{display:none}
+.grab,.peek,.tick{display:none}
 @media(max-width:819.98px){
  #dlg{--solo:0;--w0:min(60vw,38dvh,320px);--w1:min(100vw - 24px,(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.7273,560px);
   --drop:calc(max((100dvh - var(--w1)*1.375)/2,72px + env(safe-area-inset-top)) - 16px - env(safe-area-inset-top))}
@@ -260,17 +266,23 @@ dialog:focus{outline:none}
  .reel{margin:calc(var(--drop)*var(--solo)) -20px 0}
  /* the stage grows with the card, the margin takes that growth back so the details only follow the finger */
  .stage{margin-bottom:calc((var(--drop) + (var(--w1) - var(--w0))*1.375)*var(--solo)*-1)}
- .remark,.own{opacity:calc(1 - var(--solo)*2.5)}
+ .own{opacity:calc(1 - var(--solo)*2.5)}
  .info{top:calc(var(--d,60dvh)*var(--solo));padding-top:26px}
  .buy{transform:translateY(calc(var(--d,60dvh)*var(--solo)))}
  .grab,.peek{display:block;border:0;padding:0;cursor:pointer}
  .grab{position:absolute;top:0;left:50%;width:140px;height:26px;margin-left:-70px;background:none}
  .grab::before,.peek::before{content:"";position:absolute;top:10px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:#CFCBC0}
  .peek{position:fixed;inset:auto 0 0;height:calc(28px + env(safe-area-inset-bottom));background:#fff;border-radius:22px 22px 0 0;transform:translateY(calc((1 - var(--solo))*100%));visibility:hidden}
+ /* see TICK */
+ .tick{display:block;position:absolute;top:var(--t,60dvh);left:0;z-index:2;width:100%;height:var(--th,80px);margin:0;opacity:0;writing-mode:vertical-lr;cursor:pointer}
+ #dlg .tick{touch-action:none}
+ .tick.low{position:fixed;top:auto;bottom:0;height:calc(28px + env(safe-area-inset-bottom));pointer-events:none}
+ #dlg.solo .tick.top{pointer-events:none}
+ #dlg.solo .tick.low{pointer-events:auto}
  #dlg.solo{overflow:hidden}
  #dlg.solo .stage,#dlg.solo .stage *,.peek{touch-action:pinch-zoom}
  #dlg.solo .peek{visibility:visible}
- #dlg.solo :is(.info,.own,.remark){visibility:hidden;transition:visibility 0s .3s}
+ #dlg.solo :is(.info,.own){visibility:hidden;transition:visibility 0s .3s}
 }
 
 /* sign-up sheet */
@@ -871,8 +883,9 @@ let deck=null,place=-1,moving=false,drag=null,swallow=false,visit=0,warm={},show
 const same=(a,b)=>a.card_id===b.card_id&&a.variant_key===b.variant_key;
 const getCard=ref=>memo(warm,ref,()=>loadCard(ref));
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const shiny=k=>/^(holo|reverse)/.test(k);
 const side=d=>{const n=deck?.[place+d];if(!n)return"";const ph=safePhoto(n.photo),src=ph||(safeImg(n.image)?img(n.image,"high"):"");
-  return `<button class="side ${d<0?"prev":"next"}" data-move="${d}" aria-label="${d<0?"Previous":"Next"} card, ${esc(fullName(readRef(n.card_id)[0],n.name))}">${esc(n.name)}${src?`<img alt="" draggable="false" src="${src}">`:""}</button>`};
+  return `<button class="side ${d<0?"prev":"next"}${Math.abs(d)>1?"2":""} ${!ph&&shiny(n.variant_key)&&safeImg(n.image)?"holo":""}" ${Math.abs(d)>1?`tabindex="-1" aria-hidden="true"`:`data-move="${d}"`} aria-label="${d<0?"Previous":"Next"} card, ${esc(fullName(readRef(n.card_id)[0],n.name))}">${esc(n.name)}${src?`<img alt="" draggable="false" src="${src}">`:""}</button>`};
 /* dx is how far the row has moved, in pixels */
 function slide(dx,glide){
   const el=dlg.querySelector(".reel");if(!el)return;
@@ -892,23 +905,31 @@ async function move(d,rest){
   if(rest){dlg.close();return}
   slide(0,true);dlg.querySelector(".leaving")?.classList.remove("leaving");
 }
+/* Haptics. Android can vibrate on request. An iPhone only ticks when a finger itself drags or taps a real switch,
+   so there an invisible one lies over the top of the details and over the strip that brings them back. */
+const TICK=c=>"switch" in HTMLInputElement.prototype&&matchMedia("(pointer:coarse)").matches?`<input type="checkbox" switch class="tick ${c}" data-solo ${c==="low"?"checked":""} tabindex="-1" aria-hidden="true">`:"";
+const buzz=()=>{try{navigator.vibrate?.(10)}catch{}};
+let quiet=false; /* the last gesture changed nothing, so it shouldn't tick */
 /* solo: only the card shows, the details are pulled down out of view */
 let solo=false;
 const phone=()=>!matchMedia("(min-width:820px)").matches;
 const pull=(f,ease)=>{dlg.classList.toggle("ease",!!ease);dlg.style.setProperty("--solo",f)};
 /* how far the details have to travel to leave the screen */
-const travel=()=>{const st=dlg.querySelector(".stage"),d=Math.max(120,innerHeight-st.offsetHeight-(parseFloat(getComputedStyle(st).marginBottom)||0));dlg.style.setProperty("--d",d+"px");return d};
+const travel=()=>{const st=dlg.querySelector(".stage"),t=st.offsetHeight+(parseFloat(getComputedStyle(st).marginBottom)||0),d=Math.max(120,innerHeight-t);
+  dlg.style.setProperty("--d",d+"px");dlg.style.setProperty("--t",t+"px");dlg.style.setProperty("--th",(dlg.querySelector(".info>:is(.chips,.market,.shops,.link)")?.offsetTop||90)+"px");return d};
+const sizes=new ResizeObserver(()=>{if(dlg.open&&!drag&&!solo&&phone())travel()});
 function setSolo(on,ease=true){solo=on;dlg.classList.toggle("solo",on);pull(on?1:0,ease);if(on&&dlg.open&&dlg.querySelector(".info").contains(document.activeElement))dlg.focus({preventScroll:true})}
 dlg.addEventListener("close",()=>{setSolo(false,false);visit++;deck=null;place=-1;moving=false;drag=null;warm={}});
 dlg.addEventListener("pointerdown",e=>{
   if(!e.isPrimary){if(drag?.on==="y")setSolo(drag.solo);else if(drag?.on)slide(0,true);drag=null;return}
-  const stage=!!e.target.closest(".stage,.peek"),many=deck?.length>1;
+  const tick=e.target.closest(".tick");quiet=false;if(tick)tick.checked=tick.matches(".low");
+  const stage=!!e.target.closest(".stage,.peek,.low"),many=deck?.length>1;
   if(moving||e.button||e.target.closest("[data-close]")||(e.pointerType==="mouse"&&!stage)||(stage&&!many&&!solo))return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:"",dx:0,dy:0,stage,solo,side:many&&!e.target.closest(".chips,.buy"),down:!stage&&phone()&&dlg.scrollTop<=0};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:"",dx:0,dy:0,stage,solo,top:tick?.matches(".top"),past:false,side:many&&!e.target.closest(".chips,.buy"),down:!stage&&phone()&&dlg.scrollTop<=0};
 });
 /* Safari starts scrolling when a swipe is a little slanted, unless the touch is claimed here */
 dlg.addEventListener("touchmove",e=>{
-  if(!drag||e.touches.length!==1||!e.cancelable)return;
+  if(!drag||e.touches.length!==1||!e.cancelable||e.target.matches(".tick"))return; /* the switch claims its own touches */
   const t=e.touches[0],dx=t.clientX-drag.x,dy=t.clientY-drag.y;
   if(drag.on||drag.stage||drag.solo||(drag.down&&dy>0&&dy>Math.abs(dx)))e.preventDefault();
 },{passive:false});
@@ -923,29 +944,35 @@ dlg.addEventListener("pointermove",e=>{
       if(ax<8&&ay<8)return;
       if(drag.down&&dy>0&&ay>ax)drag.on="y";
       else if(drag.side&&ax>=ay*1.2)drag.on="x";
+      else if(drag.top){drag.on="s";drag.from=dlg.scrollTop} /* the switch blocks normal scrolling, so scroll by hand */
       else{drag=null;return}
     }
     dlg.querySelector(".big").style.transform="";try{dlg.setPointerCapture(e.pointerId)}catch{}
     if(drag.on==="y"){drag.far=travel();drag.y0=e.clientY;dlg.classList.remove("solo")}
   }
-  if(drag.on==="y"){drag.dy=e.clientY-drag.y0;pull(Math.min(1,Math.max(0,(drag.solo?1:0)+drag.dy/drag.far)));return}
+  if(drag.on==="s"){const now=performance.now();drag.v=(e.clientY-(drag.ly??drag.y))/Math.max(1,now-(drag.lt??drag.t));drag.ly=e.clientY;drag.lt=now;dlg.scrollTop=drag.from-dy;return}
+  if(drag.on==="y"){drag.dy=e.clientY-drag.y0;const past=(drag.solo?-drag.dy:drag.dy)>Math.min(drag.far*.25,32);if(past!==drag.past){drag.past=past;buzz()}pull(Math.min(1,Math.max(0,(drag.solo?1:0)+drag.dy/drag.far)));return}
   drag.dx=deck[place+(dx<0?1:-1)]?dx:dx*.22; /* no card on that side: it gives a little and springs back */
   slide(drag.dx);
 });
 const drop=e=>{
-  if(!drag||e.pointerId!==drag.id)return;const{on,dx,dy,t,far:way,solo:was}=drag;drag=null;if(!on)return;
+  if(!drag||e.pointerId!==drag.id)return;const{on,dx,dy,t,v,past,far:way,solo:was}=drag;drag=null;if(!on)return;
   swallow=true;setTimeout(()=>swallow=false,60);
   const ms=performance.now()-t;
-  if(on==="y"){const m=was?-dy:dy;setSolo(e.type==="pointerup"&&(m>Math.min(way*.25,32)||(m>20&&m/ms>.3))?!was:was);return}
+  quiet=true;
+  if(on==="s"){if(Math.abs(v)>.3)dlg.scrollBy({top:-v*180,behavior:calm()?"auto":"smooth"});return}
+  if(on==="y"){const m=was?-dy:dy,go=e.type==="pointerup"&&(past||(m>20&&m/ms>.3));quiet=!go;if(go&&!past)buzz();setSolo(go?!was:was);return}
   const d=dx<0?1:-1,far=Math.abs(dx)>dlg.querySelector(".reel").offsetWidth*.3,quick=Math.abs(dx)>24&&Math.abs(dx)/ms>.35;
   if(e.type==="pointerup"&&deck[place+d]&&(far||quick))move(d);else slide(0,true);
 };
 dlg.addEventListener("pointerup",drop);dlg.addEventListener("pointercancel",drop);
+/* taking the switch away as the finger lifts keeps it from ticking */
+dlg.addEventListener("touchend",e=>{if(quiet&&e.target.matches(".tick")){const n=e.target.cloneNode();e.target.replaceWith(n)}},true);
 dlg.addEventListener("click",e=>{
-  if(swallow){e.stopPropagation();e.preventDefault();return}
+  if(swallow||drag?.on){e.stopPropagation();e.preventDefault();return}
   const b=e.target.closest("[data-move]");if(b)move(+b.dataset.move);
   /* a tap on the card does the same as pulling the details down or up */
-  else if(phone()&&!moving&&e.target.closest(".big,[data-solo]")){if(!solo)travel();setSolo(!solo)}
+  else if(phone()&&!moving&&e.target.closest(".big,[data-solo]")){if(!solo)travel();buzz();setSolo(!solo)}
 },true);
 dlg.addEventListener("dragstart",e=>e.preventDefault());
 dlg.addEventListener("keydown",e=>{if(deck&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();move(e.key==="ArrowRight"?1:-1)}});
@@ -957,22 +984,26 @@ async function openCard(ref,startKey,list=null){
   const since=performance.now(),many=deck?.length>1;
   const scan=shot;let mine; /* a photo picked on this page: a string, null for "use the original", or undefined */
   const vs=variants(c);let sel=Math.max(0,startKey?vs.findIndex(v=>v.key===startKey):vs.findIndex(v=>v.price_eur!=null||v.price_usd!=null)),qty=1;
+  let arrive=many&&dlg.open;
   const draw=()=>{
     const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=mine===null?null:safePhoto(mine)||safePhoto(own?.photo),f=foreign(c.image,c.lang),l=langName(c.lang).replace(/ \(.+/,"");
+    const had=new Map([...dlg.querySelectorAll(".reel img")].filter(i=>i.complete&&i.naturalWidth).map(i=>[i.src,i]));
     const keep=dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop,none=v.price_eur==null&&v.price_usd==null;
     const remark=photo?"":!safeImg(c.image)?"No picture of this card yet":isClose(c.image)?"Similar card, we don’t have a picture of yours":f?`The picture is in ${f}, your card is ${l}`:"";
-    dlg.innerHTML=`<div class="dlg ${many?"deck":""}"><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="stage">
-      <div class="reel">${side(-1)}<div class="big ${!photo&&/^(holo|reverse)/.test(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>${side(1)}</div>
-      ${remark?`<p class="remark">${esc(remark)}</p>`:""}
+    dlg.innerHTML=`<div class="dlg ${many?"deck":""} ${arrive?"arrive":""}"><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="stage">
+      <div class="reel">${side(-2)}${side(-1)}<div class="big ${!photo&&shiny(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>${side(1)}${side(2)}</div>
       <div class="own">${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
-    <button class="peek" data-solo="" aria-label="Show price and details"></button>
+    <button class="peek" data-solo="" aria-label="Show price and details"></button>${TICK("top")}${TICK("low")}
     <div class="info"><button class="grab" data-solo="1" aria-label="Show only the card"></button><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
+    ${remark?`<p class="muted remark">${esc(remark)}</p>`:""}
     <p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
     ${v.cm?`<a class="btn soft wide market" href="https://www.cardmarket.com/en/Pokemon/Products?idProduct=${v.cm}" target="_blank" rel="noopener noreferrer">Buy on Cardmarket<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5 6 18"/></svg><span class="sr">, opens in a new tab</span></a>${!isWest(c.lang)&&c.lang!=="ja"?`<p class="muted market-note">This opens the Japanese version, so check the language before you buy.</p>`:""}`:""}
     ${none?"":`<dl class="shops"><div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
     ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
     <div class="buy"><div>${own&&deck?`<button class="btn take" id="rem">Remove${own.qty>1?" one":""}</button><button class="btn sun" id="add">Add another</button>`:`<div class="step"><button data-q="-1" aria-label="One fewer">−</button><output>${qty}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn sun" id="add">Add to binder</button>`}</div>${user?"":"<p>You’ll need an account to save cards. It’s free.</p>"}</div></div></div>`;
+    dlg.querySelectorAll(".reel img").forEach(i=>{const o=had.get(i.src);if(o){had.delete(i.src);o.alt=i.alt;i.replaceWith(o)}});
+    sizes.disconnect();for(const q of[".stage",".head"])sizes.observe(dlg.querySelector(q));
     dlg.scrollTop=top;const ch=dlg.querySelector(".chips");if(ch)ch.scrollLeft=keep;
     const big=dlg.querySelector(".big");
     big.onpointermove=e=>{if(moving||drag?.on||(many&&e.pointerType!=="mouse"))return;const r=big.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;big.style.setProperty("--x",x*100+"%");big.style.setProperty("--y",y*100+"%");if(!matchMedia("(prefers-reduced-motion:reduce)").matches)big.style.transform=`perspective(700px) rotateY(${(x-.5)*22}deg) rotateX(${(.5-y)*22}deg)`};
@@ -1005,7 +1036,7 @@ async function openCard(ref,startKey,list=null){
       if(here)move(deck[place+1]?1:-1,rest);else{place=rest.indexOf(deck[place]);deck=rest;draw()}
     };
   };
-  draw();if(!dlg.open){dlg.showModal();dlg.focus({preventScroll:true})}dlg.scrollTop=0;
+  draw();arrive=false;if(!dlg.open){dlg.showModal();dlg.focus({preventScroll:true})}dlg.scrollTop=0;
   for(const d of[1,-1]){const n=deck?.[place+d];if(n)getCard(n.card_id).catch(()=>{})}
   return true;
 }
