@@ -2,6 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4mC2EtsC3PkWtHFRPJzl8iA4HfZFNL4KoOa4U2JprGc=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
 <meta name="description" content="Scan a Pokémon card, see what it is worth and keep your collection in an online binder.">
@@ -11,10 +13,11 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Ninepocket">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--sun:#FFCB2B;--ink:#17171A;--paper:#fff;--wash:#F4F4F6;--line:#E7E7EA;--edge:#D9D9DE;--soft:#5C5C63;--bad:#B4232C;--dock:84px;--f:"Instrument Sans",system-ui,sans-serif}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--sun:#FFCB2B;--ink:#17171A;--paper:#fff;--wash:#F4F4F6;--line:#E7E7EA;--edge:#D9D9DE;--soft:#5C5C63;--bad:#B4232C;--dock:84px;--ease:cubic-bezier(.22,.8,.3,1);--f:"Instrument Sans",system-ui,sans-serif}
 *{box-sizing:border-box;touch-action:manipulation} /* no zoom on double tap, pinch still works */
 html{-webkit-text-size-adjust:100%;background:var(--paper)}
 body{margin:0;min-height:100dvh;color:var(--ink);background:var(--paper);font:400 17px/1.45 var(--f);padding-bottom:calc(var(--dock) + 20px + env(safe-area-inset-bottom))}
@@ -23,6 +26,7 @@ h1,h2,p{margin:0}
 h1{font-weight:600;font-size:clamp(25px,7.7vw,52px);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
 h2{font-weight:600;font-size:24px;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
 button,input,select{font:inherit;color:inherit}
+a,summary,label{-webkit-tap-highlight-color:transparent}
 button{-webkit-user-select:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:disabled{opacity:.5;cursor:default}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -60,10 +64,23 @@ header .wrap{display:flex;align-items:center;gap:4px;min-height:64px;padding-rig
 .btn.small{min-height:46px;padding:0 18px;font-size:16px}
 .btn.wide{width:100%}
 .btn svg{width:22px;height:22px;stroke-width:2.200}
+.btn.danger{background:var(--bad);color:#fff}
+.btn,.link,.chip,.round,.icons button,.tools button,.bar1 button,.step button,.mini button,.back,.own button{transition:transform .16s var(--ease),background-color .16s,color .16s,opacity .16s,box-shadow .16s}
+:is(.chip,.round,.icons button,.tools button,.step button,.mini button,.go):active{transform:scale(.92)}
+.link:active,.back:active,.own button:active{opacity:.55}
+/* a button that is working keeps its size and shows a ring instead of its words */
+[aria-busy=true]{color:transparent!important;position:relative;opacity:1!important}
+[aria-busy=true] svg{visibility:hidden}
+[aria-busy=true]::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;border:2.500px solid var(--ink);border-right-color:transparent;animation:spin .7s linear infinite}
+.btn:not(.sun,.soft)[aria-busy=true]::after{border-color:#fff;border-right-color:transparent}
+form.auth .btn[aria-busy=true]::after{border-color:var(--ink);border-right-color:transparent}
+@keyframes spin{to{transform:rotate(1turn)}}
 .link{background:none;border:0;padding:12px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.500px}
 .link.bad{color:var(--bad)}
 .field{display:block;width:100%;min-height:54px;padding:0 20px;border:1px solid var(--edge);border-radius:99px;background:#fff;font-size:17px}
 form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
+.combo,.field{transition:border-color .16s,box-shadow .16s}
+.field:focus{outline:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .combo{display:flex;align-items:center;min-height:54px;border:1px solid var(--edge);border-radius:99px;padding:3px 4px}
 .combo input{flex:1;min-width:0;height:44px;border:0;background:none;padding:0 12px;font-size:17px;outline:none;border-radius:99px;appearance:none}
 .combo:has(input:focus-visible){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -107,6 +124,17 @@ form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
 .pocket{display:block;width:100%;min-width:0;border:0;background:none;padding:0;text-align:left}
 .pocket .art{position:relative;aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;background:var(--wash);color:var(--soft);display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.250;padding:8px}
 .pocket img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+:is(.pocket,.strip button,.row,.cands button) .art{transition:transform .2s var(--ease),box-shadow .2s}
+:is(.pocket,.strip button,.cands button):active .art{transform:scale(.955)}
+.row,.setrow{transition:background-color .16s}button.row:active,.setrow:active{background:var(--wash)}
+/* pictures fade in when they arrive, and are simply there when they were loaded before */
+.art img:not(.on){opacity:0!important}.art img.new{animation:show .28s ease-out}
+@keyframes show{from{opacity:0}}
+/* grey shapes that stand in for what is still loading */
+.sk{border:0;border-radius:8px;background:linear-gradient(100deg,#F1F1F4 38%,#E4E4E9 50%,#F1F1F4 62%) 0 0/300% 100%;animation:sk 1.500s linear infinite;color:transparent}
+.sk.pic{aspect-ratio:600/825;border-radius:5.600%/4.070%}
+.sk.tx1{height:15px;width:72%;margin-top:10px}.sk.tx2{height:12px;width:48%;margin-top:7px}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
 .sorter{display:inline-flex;margin-top:2px;padding:0;color:var(--soft)}
 .results .cost{font-size:16px;font-weight:600;color:var(--ink);margin-top:3px}.results .cost.nil{font-weight:500;color:var(--soft)}
 #more{min-height:1px}
@@ -199,6 +227,8 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
 .frame{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(80vw,52dvh);aspect-ratio:63/88;border-radius:16px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);outline:3px solid var(--sun)}
 .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:16px;background:#000}
 .frame .spot{position:absolute;left:4%;right:4%;bottom:2%;height:9%;border:2px dashed rgba(255,255,255,.85);border-radius:8px}
+.frame{transition:outline-color .2s,outline-width .2s}
+.frame.hit{outline:6px solid #3FCB7C}
 .frame.busy::after{content:"";position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(transparent,rgba(255,203,43,.7));border-bottom:3px solid var(--sun);animation:sweep 1.300s ease-in-out infinite alternate}
 @keyframes sweep{to{top:78%}}
 .camtop{position:absolute;inset:env(safe-area-inset-top) 0 auto;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px}
@@ -209,14 +239,35 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
 .cambot{position:absolute;inset:auto 0 calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center}
 .fromphoto{border:0;background:none;color:#fff;font-weight:600;font-size:14px;display:grid;justify-items:center;gap:5px;padding:6px}
 #snap{width:78px;height:78px;border-radius:50%;border:5px solid #000;background:var(--sun);box-shadow:0 0 0 4px var(--sun)}
-#snap:active{transform:scale(.94)}
+#snap{transition:transform .14s var(--ease)}#snap:active{transform:scale(.9)}
 .reading{position:absolute;inset:auto 24px calc(48px + env(safe-area-inset-bottom));text-align:center;font-weight:600;font-size:19px}
 .bar{height:7px;max-width:240px;margin:14px auto 0;background:rgba(255,255,255,.22);border-radius:9px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px;transition:width .25s}
+.bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px;transition:width .4s var(--ease)}
+
+/* How dialogs come and go. After closing they stay on screen for a moment as .out, no longer in the way of anything */
+@keyframes in-fade{from{opacity:0}}@keyframes out-fade{to{opacity:0}}
+@keyframes in-up{from{transform:translateY(100%)}}@keyframes out-down{to{transform:translateY(100%)}}
+@keyframes in-pop{from{opacity:0;transform:scale(.96)}}@keyframes out-pop{to{opacity:0;transform:scale(.97)}}
+dialog.out{display:block;position:fixed;inset:0;z-index:60;pointer-events:none;animation:out-fade .2s ease-out forwards}
+dialog[open]::backdrop{animation:in-fade .24s ease-out}
+#cam[open]{animation:in-fade .2s ease-out}
+:is(#join,#sheet)[open]{animation:in-up .34s var(--ease)}
+:is(#join,#sheet).out{animation:out-down .24s cubic-bezier(.4,0,.9,.6) forwards;box-shadow:0 0 0 200vmax rgba(23,23,26,0)}
+.still,.still::backdrop{animation:none!important}
+@media(pointer:coarse){html:has(dialog[open]){overflow:hidden}}
+/* the strip at the top of a sheet that pulls it down */
+.hand{position:absolute;z-index:1;top:0;left:0;right:76px;height:40px;touch-action:none;cursor:grab}
+.hand::after{content:"";position:absolute;top:9px;left:calc(50% + 17px);width:38px;height:5px;border-radius:9px;background:var(--edge)}
+#ask{width:min(360px,100vw - 40px);margin:auto;padding:24px;border:0;border-radius:26px;background:#fff;text-align:center}
+#ask::backdrop{background:rgba(23,23,26,.45)}
+#ask[open]{animation:in-pop .22s var(--ease)}#ask.out{animation:out-pop .16s ease-out forwards;margin:auto}
+#ask h2{font-size:22px}#ask p{color:var(--soft);margin-top:8px;font-size:16px}
+#ask .pair{margin-top:20px}#ask .btn{min-height:50px;padding:0 10px;font-size:16px;white-space:normal;line-height:1.150}
 
 /* card page */
 #dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:auto;overscroll-behavior:contain}
 #dlg::backdrop,#join::backdrop,#sheet::backdrop{background:rgba(23,23,26,.45)}
+.fly .stage{overflow:visible!important;z-index:2}
 .stage{position:sticky;top:0;overflow:hidden;padding:calc(16px + env(safe-area-inset-top)) 20px 16px;display:grid;justify-items:center}
 .dlg{position:relative}
 .dlg>.round{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));background:rgba(255,255,255,.92);color:var(--ink);z-index:3}
@@ -249,7 +300,7 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
 .head .price{flex:none;margin:0;font-size:clamp(25px,6.900vw,34px);letter-spacing:-.03em;white-space:nowrap}
 .head .price.nil{font-size:18px;font-weight:600;letter-spacing:0;color:var(--soft)}
 .info>:not(.buy){transition:opacity .16s}.leaving .info>:not(.buy){opacity:.2}
-.arrive .info>:not(.buy){animation:arrive .2s ease-out}
+.arrive .info>:not(.buy){animation:arrive .24s ease-out}
 @keyframes arrive{from{opacity:.2}}
 .buy .btn.take{background:none;box-shadow:inset 0 0 0 1px var(--edge);color:var(--bad)}
 .own{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
@@ -266,8 +317,9 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
 .fold summary::-webkit-details-marker{display:none}
 .fold summary span{flex:none}
 .fold summary em{flex:1;min-width:0;font-style:normal;color:var(--soft);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fold summary svg{flex:none;width:19px;height:19px;color:var(--soft);transition:transform .2s}
-.fold[open] summary svg{transform:rotate(180deg)}
+.fold summary svg{flex:none;width:19px;height:19px;color:var(--soft);transition:transform .24s var(--ease)}
+.fold summary:active{opacity:.6}
+.fold[open]:not(.shut) summary svg{transform:rotate(180deg)}
 .fold .in{padding:2px 0 20px;font-size:16px;line-height:1.450}
 .fold .in p+p{margin-top:8px}
 .fold .in .link{margin-top:12px;min-height:44px}
@@ -305,6 +357,7 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
 /* Pull the details down and the card fills the screen. --solo runs from 0 (details showing) to 1 (card only). */
 @property --solo{syntax:"<number>";inherits:true;initial-value:0}
 .grab,.peek,.tick{display:none}
+.topbar{display:none}
 @media(max-width:819.98px){
  #dlg{--solo:0;--w0:min(60vw,38dvh,320px);--w1:min(100vw - 24px,(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.7273,560px);
   --drop:calc(max((100dvh - var(--w1)*1.375)/2,72px + env(safe-area-inset-top)) - 16px - env(safe-area-inset-top))}
@@ -332,6 +385,14 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
  .tick.low{position:fixed;top:auto;bottom:0;height:calc(28px + env(safe-area-inset-bottom));pointer-events:none}
  #dlg.solo .tick.top{pointer-events:none}
  #dlg.solo .tick.low{pointer-events:auto}
+ /* name and price stay in reach while reading further down */
+ .topbar{display:flex;align-items:center;justify-content:center;gap:9px;position:fixed;z-index:2;inset:0 0 auto;height:calc(70px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 66px 0;background:#fff;box-shadow:0 1px 0 var(--line);font-size:17px;font-weight:600;opacity:0;transform:translateY(-10px);visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .18s}
+ .topbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topbar b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+ #dlg.past .topbar{opacity:1;transform:none;visibility:visible;transition:opacity .18s,transform .18s}
+ html.mv #dlg::backdrop{background:none}
+ html.mv:has(#dlg[open]) :is(header,main),html.mv:has(#dlg[open]) :is(header,main) *{visibility:visible}
+ html.mv:has(#dlg[open]) :is(header,main) [hidden]{visibility:hidden}
+ #dlg.land{animation:none}
  #dlg.solo{overflow:hidden}
  #dlg.solo .stage,#dlg.solo .stage *,.peek{touch-action:pinch-zoom}
  #dlg.solo .peek{visibility:visible}
@@ -343,18 +404,21 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
 .joinin{position:relative;padding:24px 20px calc(24px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto}
 .joinin .round{position:absolute;right:16px;top:16px;background:var(--wash);color:var(--ink)}
 .joinin>svg{width:46px;height:46px;stroke:none}
-.joinin h2{font-size:30px;margin:12px 40px 6px 0}
+.joinin h2{font-size:30px;margin:12px 52px 6px 0}
 
 /* binder tabs and everything behind them */
 .tabs{display:flex;gap:clamp(14px,4.1vw,26px);overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;border:0;min-height:44px;padding:0;font-weight:500;font-size:15px;color:var(--soft);background:none}
+.tabs{position:relative}
+.tabs button{flex:none;border:0;min-height:44px;padding:0;font-weight:500;font-size:15px;color:var(--soft);background:none;transition:color .2s}
+.tabs .mark{position:absolute;left:0;bottom:3px;height:2.500px;border-radius:9px;background:var(--ink)}
 #tabbox .tabs{gap:22px}
 .tabs [aria-pressed=true]{color:var(--ink);font-weight:600}
 #tabbox{padding-top:6px}
 .lede{font-size:clamp(28px,7.600vw,42px);padding-top:18px}
 .lede+.worth{margin:10px 0 10px -2px}
 .delta{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:10px 0 0;font-weight:500;text-align:left}
+@media(max-width:359px){.delta{flex-direction:column;align-items:flex-start;gap:0}.joinin h2{font-size:26px}}
 .delta svg,.chg svg{width:14px;height:14px;stroke-width:3.400;flex:none}
 .up svg{color:#0B7A3E}.down svg{color:var(--bad)}
 .rows{margin-top:10px;border-top:1px solid var(--line)}
@@ -372,17 +436,18 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
 .chart text{font:500 12.500px var(--f);fill:var(--soft)}
 .chart .tipbox{position:absolute;top:-8px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:5px 10px;font-size:14px;line-height:1.250;white-space:nowrap;pointer-events:none;text-align:center}
 .chart .tipbox b{display:block;font-size:16px}
-.range{display:flex;gap:20px;margin-top:14px}
-.range button,.seg button{border:0;min-height:44px;padding:0;background:none;font-weight:500;color:var(--soft)}
-.range [aria-pressed=true],.seg [aria-pressed=true]{color:var(--ink);font-weight:600}
-.seg{display:inline-flex;gap:20px;margin-top:14px}
+/* a pill that slides to the chosen part */
+.seg,.range{position:relative;display:inline-flex;margin-top:14px;padding:3px;border-radius:99px;background:var(--wash)}
+.seg button,.range button{position:relative;z-index:1;border:0;min-height:40px;padding:0 17px;border-radius:99px;background:none;font-weight:500;font-size:16px;color:var(--soft);transition:color .2s}
+:is(.seg,.range) [aria-pressed=true]{color:var(--ink)}
+:is(.seg,.range) .mark{position:absolute;left:0;top:3px;bottom:3px;border-radius:99px;background:#fff;box-shadow:0 1px 4px rgba(23,23,26,.16)}
 .nums{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
 .nums td,.nums th{padding:7px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:500}.nums td:last-child,.nums th:last-child{text-align:right}
 details.more summary{cursor:pointer;padding:12px 0;font-weight:600}
 .pl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0}
 .pl div{min-width:0}.pl dt{font-size:14px;color:var(--soft)}.pl dd{margin:0;font-weight:600;font-size:clamp(20px,5.800vw,28px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;background:var(--sun);border-radius:9px;min-width:0}
+.meter i{transition:width .5s var(--ease);display:block;height:100%;background:var(--sun);border-radius:9px;min-width:0}
 .setrow{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 0;text-align:left}
 .setrow>span{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .setrow b{min-width:0;overflow-wrap:anywhere}.setrow em{flex:none;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
@@ -405,19 +470,22 @@ details.more summary{cursor:pointer;padding:12px 0;font-weight:600}
 .verdict{border-radius:18px;background:var(--wash);padding:16px 18px;margin-top:16px}
 .verdict b{display:block;font-size:21px;letter-spacing:-.02em;line-height:1.200}.verdict span{color:var(--soft);font-size:15px}
 .dlg>.heart{right:auto;left:12px}
-.heart[aria-pressed=true] svg{fill:var(--sun);stroke:var(--ink)}
+.heart svg{transition:fill .16s}.heart[aria-pressed=true] svg{fill:var(--sun);stroke:var(--ink)}
 .paid{margin-top:14px}
 .paid form{display:flex;gap:8px;align-items:center}
 .paid .field{min-width:0;flex:1;min-height:50px}
 .checks{display:grid;gap:4px;margin-top:14px}
-.checks label{display:flex;align-items:center;gap:12px;min-height:44px}.checks input{width:22px;height:22px;accent-color:var(--ink)}
+.checks label{display:flex;align-items:center;gap:12px;min-height:44px}.checks label{justify-content:space-between;flex-direction:row-reverse;min-height:50px;cursor:pointer}
+.checks input{appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border-radius:99px;background:#C9C9D0;cursor:pointer;transition:background-color .22s}
+.checks input::before{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(23,23,26,.28);transition:transform .22s var(--ease)}
+.checks input:checked{background:var(--ink)}.checks input:checked::before{transform:translateX(20px)}
 .sharelink{margin-top:16px;padding:13px 15px;border-radius:14px;background:var(--wash);font-size:15px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #tray{position:absolute;left:0;right:0;top:calc(46% + min(56vw,36dvh) + 6px);display:flex;gap:8px;overflow-x:auto;padding:4px 20px;scrollbar-width:none}
 #tray span{position:relative;flex:none;height:62px;aspect-ratio:63/88;border-radius:6px;overflow:hidden;background:#333}
 #tray img{width:100%;height:100%;object-fit:cover;display:block}
 #tray i{position:absolute;inset:auto 0 0;height:5px;background:#8A867B}#tray .ok i{background:#3FCB7C}#tray .ask i{background:var(--sun)}#tray .none i{background:#FF6B73}
-#many[aria-pressed=true] .round{background:var(--sun);color:var(--ink)}
+#many .round{transition:background-color .18s,color .18s}#many[aria-pressed=true] .round{background:var(--sun);color:var(--ink)}
 .cands{display:flex;gap:9px;overflow-x:auto;margin:0 -20px;padding:4px 20px 14px;border-bottom:1px solid var(--line)}
 .cands button{flex:none;width:86px;border:0;background:none;padding:0;text-align:left;font-size:12.500px;line-height:1.250}
 .cands .art{position:relative;display:grid;place-items:center;text-align:center;padding:5px;aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;background:var(--wash);color:var(--soft);margin-bottom:4px}
@@ -427,9 +495,15 @@ details.more summary{cursor:pointer;padding:12px 0;font-weight:600}
 .var{position:relative;display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:3px;min-height:30px}
 .var select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}
 
+#toast[popover]:popover-open{display:flex;align-items:center;gap:6px;animation:toast-in .3s var(--ease)}
+#toast.bye{opacity:0;transform:translate(-50%,8px);transition:opacity .16s,transform .16s}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,18px) scale(.96)}}
+#toast button{flex:none;border:0;background:none;color:var(--sun);font-weight:600;min-height:44px;margin:-13px -12px -13px 4px;padding:0 12px}
 #toast{position:fixed;inset:auto auto calc(var(--dock) + 18px + env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);margin:0;border:0;background:var(--ink);color:#fff;font-weight:600;padding:13px 20px;border-radius:99px;width:max-content;max-width:calc(100vw - 40px);text-align:center}
 footer{font-size:13.500px;line-height:1.500;padding-top:40px;max-width:1040px}
 footer p{max-width:66ch}
+footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
+.plain{margin-top:10px;display:grid;gap:14px;font-size:16px}.plain b{display:block}.plain p{color:var(--soft)}
 
 @media(min-width:820px){
  :root{--dock:0px}
@@ -438,6 +512,9 @@ footer p{max-width:66ch}
  .brand{order:0}.bar1{order:1;position:static;box-shadow:none;display:flex;height:auto;padding:0;gap:4px}
  .bar1 button{min-width:0;height:44px;padding:0 16px}.bar1 #camOn{order:3;height:46px;padding:0 20px;font-size:16px;margin:0 8px}
  .tools{order:3}
+ #dlg[open]{animation:in-pop .24s var(--ease)}#dlg.out{animation:out-pop .16s ease-out forwards;margin:auto}
+ #join[open],#sheet[open]{animation:in-pop .24s var(--ease)}#join.out,#sheet.out{animation:out-pop .16s ease-out forwards;margin:auto}
+ .hand{display:none}
  .hero{padding-top:24px;text-align:center}.hero h1{font-size:52px}
  .fan{max-width:900px;margin-left:auto;margin-right:auto;-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000);mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000)}
  .act{margin:0 auto}
@@ -457,8 +534,16 @@ footer p{max-width:66ch}
  .dlg>.heart{right:66px;left:auto}
  .trade{grid-template-columns:1fr 1fr;align-items:start}
 }
+@media(hover:hover) and (pointer:fine){
+ .btn:hover:not(:disabled),.bar1 #camOn:hover{filter:brightness(.955)}.btn:not(.sun,.soft,.danger):hover{filter:none;background:#33333A}form.auth .btn:hover{background:var(--sun)!important;filter:brightness(.955)}
+ :is(.tools button,.icons button,.own button,.back):hover{background:var(--wash)}
+ :is(.tabs button,.seg button,.range button,.bar1 button):hover{color:var(--ink)}
+ .pocket:hover .art,.strip button:hover .art{transform:translateY(-3px);box-shadow:0 12px 20px -12px rgba(23,23,26,.4)}
+ button.row:hover,.setrow:hover{background:#FAFAFB}
+ .chip:hover{border-color:var(--soft)}
+}
 @media(max-width:350px){.combo input{font-size:16px;padding:0 4px 0 9px}.combo .pick{padding:0 9px 0 11px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:0s!important}}
+@media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.sk{background:#EDEDF0}}
 </style>
 </head>
 <body>
@@ -473,13 +558,13 @@ footer p{max-width:66ch}
   <div class="hero wrap">
     <h1>What’s your<br>card worth?</h1>
     <div class="fan" id="fan" role="group" aria-label="Well-known cards">
-      <button data-card="base1-2" data-name="Blastoise, Base Set" aria-label="Blastoise, Base Set"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/base/base1/2/high.webp"></span></button>
-      <button data-card="sv03.5-199" data-name="Charizard ex, 151" aria-label="Charizard ex, 151"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/sv/sv03.5/199/high.webp"></span></button>
-      <button data-card="base1-58" data-name="Pikachu, Base Set" aria-label="Pikachu, Base Set"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/base/base1/58/high.webp"></span></button>
-      <button data-card="base1-4" data-name="Charizard, Base Set" aria-label="Charizard, Base Set"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/base/base1/4/high.webp"></span></button>
-      <button data-card="swsh7-215" data-name="Umbreon VMAX, Evolving Skies" aria-label="Umbreon VMAX, Evolving Skies"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/swsh/swsh7/215/high.webp"></span></button>
-      <button data-card="base1-10" data-name="Mewtwo, Base Set" aria-label="Mewtwo, Base Set"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/base/base1/10/high.webp"></span></button>
-      <button data-card="base1-15" data-name="Venusaur, Base Set" aria-label="Venusaur, Base Set"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/base/base1/15/high.webp"></span></button>
+      <button data-card="base1-2" data-name="Blastoise, Base Set" aria-label="Blastoise, Base Set"><span class="face"><img alt="" decoding="async" loading="lazy" src="https://assets.tcgdex.net/en/base/base1/2/high.webp"></span></button>
+      <button data-card="sv03.5-199" data-name="Charizard ex, 151" aria-label="Charizard ex, 151"><span class="face"><img alt="" decoding="async" loading="lazy" src="https://assets.tcgdex.net/en/sv/sv03.5/199/high.webp"></span></button>
+      <button data-card="base1-58" data-name="Pikachu, Base Set" aria-label="Pikachu, Base Set"><span class="face"><img alt="" decoding="async" loading="lazy" src="https://assets.tcgdex.net/en/base/base1/58/high.webp"></span></button>
+      <button data-card="base1-4" data-name="Charizard, Base Set" aria-label="Charizard, Base Set"><span class="face"><img alt="" decoding="async" loading="lazy" src="https://assets.tcgdex.net/en/base/base1/4/high.webp"></span></button>
+      <button data-card="swsh7-215" data-name="Umbreon VMAX, Evolving Skies" aria-label="Umbreon VMAX, Evolving Skies"><span class="face"><img alt="" decoding="async" loading="lazy" src="https://assets.tcgdex.net/en/swsh/swsh7/215/high.webp"></span></button>
+      <button data-card="base1-10" data-name="Mewtwo, Base Set" aria-label="Mewtwo, Base Set"><span class="face"><img alt="" decoding="async" loading="lazy" src="https://assets.tcgdex.net/en/base/base1/10/high.webp"></span></button>
+      <button data-card="base1-15" data-name="Venusaur, Base Set" aria-label="Venusaur, Base Set"><span class="face"><img alt="" decoding="async" loading="lazy" src="https://assets.tcgdex.net/en/base/base1/15/high.webp"></span></button>
     </div>
     <div class="fancap" aria-hidden="true"><p><span id="fanName"></span><b id="fanCost"></b></p><div class="dots" id="dots"></div></div>
   </div>
@@ -493,7 +578,7 @@ footer p{max-width:66ch}
     <div id="scanNote"></div>
     <div class="free" id="freeLine"><p><b>Accounts are free.</b> Save your cards and track their value.</p><button class="btn small soft" data-go="account">Sign up</button></div>
   </div>
-  <div class="wrap" id="results" aria-live="polite"></div>
+  <div class="wrap" id="results"></div>
 </section>
 <section id="v-binder" class="wrap" hidden></section>
 <section id="v-share" class="wrap" hidden></section>
@@ -501,7 +586,7 @@ footer p{max-width:66ch}
   <div class="prefs" id="prefs"><label class="money"><span>Currency</span><span class="now" aria-hidden="true"><span id="curNow">£ Pounds</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span><select id="cur"><option value="GBP">£ Pounds</option><option value="EUR">€ Euros</option><option value="USD">$ US dollars</option></select></label>
   <button data-go="admin" id="navAdmin" hidden><span>Admin</span><svg viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></svg></button></div></section>
 <section id="v-admin" class="wrap" hidden></section>
-<footer class="wrap muted"><p>Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</p></footer>
+<footer class="wrap muted"><p>Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</p><button class="link" id="privacy">Privacy</button></footer>
 </main>
 
 <dialog autofocus tabindex="-1" id="cam" aria-label="Scan a card">
@@ -516,11 +601,15 @@ footer p{max-width:66ch}
 <dialog autofocus tabindex="-1" id="dlg" aria-labelledby="dlgName"></dialog>
 <dialog autofocus tabindex="-1" id="join" aria-labelledby="joinTitle"></dialog>
 <dialog autofocus tabindex="-1" id="sheet" aria-labelledby="sheetTitle"></dialog>
+<dialog autofocus tabindex="-1" id="ask" role="alertdialog" aria-labelledby="askTitle" aria-describedby="askText"></dialog>
 <div id="toast" popover="manual" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
+const BUILD="20261222-2222";
+/* nobody may put this site inside another page and trick people into tapping its buttons */
+if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
 const SUPABASE_URL="https://bzqhchbyvmrntvicycyv.supabase.co";
 const SUPABASE_KEY="sb_publishable_qZgqsBlAIxd3Q4Juziq6wA_-F9x-SgS";
@@ -532,12 +621,120 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null, items=store.get("np_guest",[]), view="scan", recovering=false, sort="value", filter="";
-let cur=store.get("np_cur","GBP"), rates=store.get("np_rates",null), loadError="";
+let cur=["GBP","EUR","USD"].find(c=>c===store.get("np_cur","GBP"))||"GBP", rates=store.get("np_rates",null), loadError="";
 
 const ICON={"me":"<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6\"/></svg>","x": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>", "photo": "<svg viewBox=\"0 0 24 24\"><rect x=\"3.500\" y=\"4.500\" width=\"17\" height=\"15\" rx=\"2\"/><path d=\"m4 17 5-5 4 4 3-3 4 4\"/><circle cx=\"15.500\" cy=\"9\" r=\"1\"/></svg>", "scan": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16\"/></svg>", "search": "<svg viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"6.500\"/><path d=\"m16 16 4.500 4.500\"/></svg>", "tick": "<svg viewBox=\"0 0 24 24\"><path d=\"m5 12.500 4.500 4.500L19 7.500\"/></svg>", "heart": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z\"/></svg>", "share": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 15V4M8 7.500 12 3.500l4 4M6 11.500H5v8.500h14v-8.500h-1\"/></svg>", "up": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 20V5M5.500 11.500 12 5l6.500 6.500\"/></svg>", "down": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 4v15M5.500 12.500 12 19l6.500-6.500\"/></svg>", "back": "<svg viewBox=\"0 0 24 24\"><path d=\"M14.500 5.500 8 12l6.500 6.500\"/></svg>", "plus": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg>", "sort": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 7h14M5 12h9M5 17h5\"/></svg>"};
 const LOGO="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#16140F\"/><rect x=\"9\" y=\"7.5\" width=\"8.5\" height=\"9.5\" rx=\"1.9\" fill=\"#fff\" fill-opacity=\"0.34\"/><rect x=\"9\" y=\"19.25\" width=\"8.5\" height=\"9.5\" rx=\"1.9\" fill=\"#fff\" fill-opacity=\"0.34\"/><rect x=\"9\" y=\"31\" width=\"8.5\" height=\"9.5\" rx=\"1.9\" fill=\"#fff\" fill-opacity=\"0.34\"/><rect x=\"19.75\" y=\"31\" width=\"8.5\" height=\"9.5\" rx=\"1.9\" fill=\"#fff\" fill-opacity=\"0.34\"/><rect x=\"30.5\" y=\"31\" width=\"8.5\" height=\"9.5\" rx=\"1.9\" fill=\"#fff\" fill-opacity=\"0.34\"/><g transform=\"rotate(11 30 19)\"><rect x=\"21.500\" y=\"7\" width=\"17\" height=\"23.500\" rx=\"3.200\" fill=\"#FFCB2B\" stroke=\"#16140F\" stroke-width=\"2.600\"/><path d=\"M30 13.200l1.750 3.750 4.050.5-3 2.800.8 4.050-3.600-2-3.600 2 .8-4.050-3-2.800 4.050-.5z\" fill=\"#16140F\"/></g></svg>";
+
+/* ---------- movement ---------- */
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,EASE="cubic-bezier(.22,.8,.3,1)";
+const buzz=()=>{try{navigator.vibrate?.(10)}catch{}};
+const pop=el=>{if(el&&!calm())el.animate([{transform:"scale(.8)"},{transform:"scale(1.18)",offset:.45},{transform:"none"}],{duration:320,easing:"ease-out"})};
+const busy=(b,on)=>{b.disabled=on;on?b.setAttribute("aria-busy","true"):b.removeAttribute("aria-busy")};
+const skCards=(n,box="results")=>`<div class="${box}" aria-hidden="true">${`<div><div class="sk pic"></div><div class="sk tx1"></div><div class="sk tx2"></div></div>`.repeat(n)}</div><p class="sr" role="status">Loading…</p>`;
+const skRows=n=>`<div class="rows" aria-hidden="true">${'<div class="row"><span class="sk pic"></span><span class="tx"><span class="sk tx1" style="display:block;margin:0"></span><span class="sk tx2" style="display:block"></span></span></div>'.repeat(n)}</div><p class="sr" role="status">Loading…</p>`;
+
+/* What a dialog shows is swapped around the message at the bottom, which has to live inside the dialog to be tappable */
+function fill(d,html){for(const c of[...d.childNodes])if(c.id!=="toast")c.remove();d.insertAdjacentHTML("afterbegin",html)}
 let toastT;
-function toast(m){const t=$("toast");t.textContent=m;try{t.hidePopover()}catch{}t.showPopover?.();clearTimeout(toastT);toastT=setTimeout(()=>{try{t.hidePopover()}catch{}},3200)}
+function toast(m,act){
+  const t=$("toast"),host=topDialog()||document.body;clearTimeout(toastT);
+  try{t.hidePopover()}catch{}
+  t.classList.remove("bye","still");if(t.parentNode!==host)host.append(t);
+  t.textContent=m;
+  if(act){const b=document.createElement("button");b.textContent=act.t;b.onclick=()=>{hideToast();act.f()};t.append(b)}
+  t.showPopover?.();toastT=setTimeout(hideToast,act?6000:3200);
+}
+function hideToast(){clearTimeout(toastT);const t=$("toast");t.classList.add("bye");toastT=setTimeout(()=>{try{t.hidePopover()}catch{}t.classList.remove("bye")},calm()?0:170)}
+/* a message shown just before its dialog closes moves on to the page */
+function rehome(d){const t=$("toast");if(t.parentNode!==d)return;const on=t.matches(":popover-open");(topDialog()||document.body).append(t);if(on){t.classList.add("still");t.showPopover?.()}}
+
+/* ---------- dialogs and the back button ---------- */
+/* While something is open, the browser holds one extra step, so going back closes it instead of leaving the site */
+const DIALOGS=["ask","cam","join","sheet","dlg"].map($);
+const topDialog=()=>DIALOGS.find(d=>d.open);
+let guard=false,unguard=0,noFade=false;
+/* going back takes a moment, so whatever comes next waits for it */
+let popping=false,hold=0;const queue=[];
+const hist=f=>{popping?queue.push(f):f()};
+const popped=()=>{clearTimeout(hold);popping=false;while(queue.length&&!popping)queue.shift()()};
+const stepBack=()=>hist(()=>{popping=true;hold=setTimeout(popped,700);history.back()});
+function opened(){clearTimeout(unguard);if(!guard){guard=true;hist(()=>history.pushState({...history.state,guard:1},""))}}
+function closed(d){rehome(d);if(topDialog()||!guard)return;clearTimeout(unguard);unguard=setTimeout(()=>{if(guard&&!topDialog()){guard=false;stepBack()}},80)}
+for(const d of DIALOGS){
+  const show=d.showModal.bind(d),shut=d.close.bind(d);
+  d.showModal=()=>{clearTimeout(d.t);d.gone?.();d.classList.remove("out");d.classList.toggle("still",noFade);show();opened()};
+  d.close=()=>{
+    if(!d.open)return;const own=!noFade&&!calm()&&d.leave?.();shut();clearTimeout(d.t);
+    const end=()=>{d.classList.remove("out");d.style.transform="";d.gone?.()};
+    if(noFade||calm())end();else{d.classList.add("out");d.t=setTimeout(end,own||240)}
+    closed(d);
+  };
+  d.addEventListener("cancel",e=>{if(e.target===d&&!e.defaultPrevented){e.preventDefault();goBack(d)}});
+  d.addEventListener("close",()=>closed(d));
+}
+function goBack(d){
+  if(d.id==="cam")leaveCam();else if(d.id==="sheet")shutSheet();else if(d.id==="ask")answer(false);
+  else if(d.id==="dlg"&&trail.length)$("trail")?.click();else d.close();
+}
+/* the site's own question box */
+let answered=null;
+const answer=v=>{const f=answered;answered=null;$("ask").close();f?.(v)};
+function ask(title,text,yes,bad){
+  return new Promise(ok=>{
+    answered=ok;fill($("ask"),`<h2 id="askTitle">${esc(title)}</h2><p id="askText">${esc(text)}</p><div class="pair"><button class="btn soft" id="askNo">Cancel</button><button class="btn ${bad?"danger":""}" id="askYes">${esc(yes)}</button></div>`);
+    $("askNo").onclick=()=>answer(false);$("askYes").onclick=()=>answer(true);$("ask").showModal();$("ask").focus();
+  });
+}
+$("ask").addEventListener("click",e=>{if(e.target===$("ask")&&outside($("ask"),e))answer(false)});
+
+/* ---------- small movements that look after themselves ---------- */
+/* pictures: remember what was loaded, so only new ones fade in */
+const known=new Set();
+document.addEventListener("load",e=>{const t=e.target;if(t.tagName!=="IMG"||!t.closest(".art"))return;known.add(t.src);if(!t.classList.contains("on"))t.classList.add("on","new")},true);
+/* tabs and switches: the marker slides from where it was, even though the row itself is drawn again */
+const marks={};
+function placeMarks(jump){
+  document.querySelectorAll(".tabs,.seg,.range").forEach(box=>{
+    const on=box.querySelector("[aria-pressed=true]");if(!on||!on.offsetWidth)return;
+    const k=box.getAttribute("aria-label"),x=on.offsetLeft,w=on.offsetWidth,was=marks[k];let m=box.querySelector(".mark");
+    if(!m){m=document.createElement("i");m.className="mark";box.append(m)}
+    const at=(x,w)=>({transform:`translateX(${x}px)`,width:w+"px"});Object.assign(m.style,at(x,w));marks[k]={x,w};
+    if(was&&jump!==true&&was.x!==x&&!calm())m.animate([at(was.x,was.w),at(x,w)],{duration:300,easing:EASE});
+  });
+}
+new MutationObserver(list=>{
+  let rows=false;
+  for(const m of list)for(const n of m.addedNodes){
+    if(n.nodeType!==1)continue;
+    for(const i of n.matches(".art img")?[n]:n.querySelectorAll(".art img"))if(known.has(i.src)||(i.complete&&i.naturalWidth))i.classList.add("on");
+    rows||=n.matches(".tabs,.seg,.range")||!!n.querySelector(".tabs,.seg,.range");
+  }
+  if(rows)placeMarks();
+}).observe(document.body,{childList:true,subtree:true});
+document.fonts?.ready.then(()=>placeMarks(true));addEventListener("resize",()=>placeMarks(true));
+/* rows that open: the height follows instead of jumping */
+document.addEventListener("click",e=>{
+  const sum=e.target.closest("summary");if(!sum||e.defaultPrevented||calm())return;e.preventDefault();
+  const d=sum.parentElement,open=!d.open||d.classList.contains("shut"),h0=d.offsetHeight;d.fold?.cancel();
+  if(open){d.classList.remove("shut");d.open=true}else d.classList.add("shut");
+  const cs=getComputedStyle(d),h1=open?d.offsetHeight:sum.offsetHeight+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
+  d.style.overflow="hidden";const a=d.fold=d.animate([{height:h0+"px"},{height:h1+"px"}],{duration:Math.min(340,200+Math.abs(h1-h0)*.35),easing:EASE});
+  const end=()=>{if(d.fold!==a)return;d.fold=null;d.style.overflow="";if(!open){d.open=false;d.classList.remove("shut")}};a.onfinish=end;a.oncancel=()=>{if(d.fold===a)end()};
+});
+/* letting go of the bar also counts as a click on the sheet, so look at where it was */
+const outside=(d,e)=>{const r=d.getBoundingClientRect();return e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right};
+/* sheets can be pulled down by the bar at their top */
+for(const d of[$("join"),$("sheet")]){
+  let g=null;
+  d.addEventListener("pointerdown",e=>{if(e.target.closest(".hand")&&e.isPrimary){g={y:e.clientY,t:performance.now(),dy:0};try{d.setPointerCapture(e.pointerId)}catch{}}});
+  d.addEventListener("mousedown",e=>{if(e.target.closest(".hand"))e.preventDefault()}); /* no text gets marked while pulling */
+  d.addEventListener("pointermove",e=>{if(g){g.dy=Math.max(0,e.clientY-g.y);d.style.transform=`translateY(${g.dy}px)`}});
+  const up=()=>{if(!g)return;const{dy,t}=g;g=null;
+    if(dy>110||(dy>24&&dy/(performance.now()-t)>.55)){goBack(d);if(!d.open)return}
+    if(!calm())d.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:240,easing:EASE});d.style.transform=""};
+  d.addEventListener("pointerup",up);d.addEventListener("pointercancel",up);
+}
 
 /* ---------- money ---------- */
 async function loadRates(){
@@ -572,7 +769,7 @@ let lang=store.get("np_lang","any");if(lang!=="any"&&!LANGS[lang])lang="any";
 const makeRef=(l,id)=>l==="en"?id:l+":"+id;
 const readRef=r=>{const i=r.indexOf(":");return i>0&&LANGS[r.slice(0,i)]?[r.slice(0,i),r.slice(i+1)]:["en",r]};
 async function api(path,l="en"){
-  const r=await fetch(API+l+path);
+  let r;try{r=await fetch(API+l+path,{signal:AbortSignal.timeout?.(20000)})}catch{throw new Error("Couldn’t reach the card database. Check your connection.")}
   if(r.status===404)return null;
   if(!r.ok)throw new Error("The card database didn’t respond. Try again in a minute.");
   return r.json();
@@ -889,13 +1086,14 @@ async function priceHits(h){
   /* put the late ones in their place, unless someone is already scrolling through the list */
   if(late&&hits===h&&h.by!=="match"&&$("results").getBoundingClientRect().top>-200)orderHits();
 }
+let searchNo=0;
 const found=on=>{document.documentElement.toggleAttribute("data-found",on)};
-function clearResults(){hits=null;$("results").innerHTML="";$("q").value="";shot=null;note("");found(false)}
+function clearResults(){searchNo++;hits=null;$("results").innerHTML="";$("q").value="";shot=null;note("");found(false)}
 function choose(list,title){
   found(list.length>0);hits=null;
   if(!list.length){$("results").innerHTML="";return}
   const h=hits={all:list,now:list,by:"match",n:0};
-  $("results").innerHTML=`<div class="found"><h2>${esc(title)}</h2><button class="link" id="clear">Clear</button></div>${list.length>1?`<label class="pick sorter">${ICON.sort}<span aria-hidden="true">${ORDER.match}</span><select id="order" aria-label="Sort the cards by">${Object.entries(ORDER).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select></label>`:""}<div class="results"></div><div id="more"></div>`;
+  $("results").innerHTML=`<div class="found"><h2 role="status">${esc(title)}</h2><button class="link" id="clear">Clear</button></div>${list.length>1?`<label class="pick sorter">${ICON.sort}<span aria-hidden="true">${ORDER.match}</span><select id="order" aria-label="Sort the cards by">${Object.entries(ORDER).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select></label>`:""}<div class="results"></div><div id="more"></div>`;
   $("clear").onclick=()=>{clearResults();scrollTo(0,0)};
   moreHits();priceHits(h);
   if($("order"))$("order").onchange=async e=>{
@@ -913,14 +1111,14 @@ function note(m,bad,photo){
 }
 
 $("searchForm").onsubmit=async e=>{
-  e.preventDefault();const q=$("q").value.trim();if(!q)return;shot=null;hits=null;
-  $("q").blur();note("");$("results").innerHTML='<p class="muted" style="margin-top:22px">Searching…</p>';
+  e.preventDefault();const q=$("q").value.trim();if(!q)return;shot=null;hits=null;const my=++searchNo;
+  $("q").blur();note("");found(true);$("results").innerHTML='<div style="height:66px"></div>'+skCards(4);
   try{
-    const list=await lookup(q);
-    if(!list.length){$("results").innerHTML="";note("No card matches that. Check the spelling, or type the number from the bottom corner.",true);return}
+    const list=await lookup(q);if(my!==searchNo)return;
+    if(!list.length){$("results").innerHTML="";found(false);note("No card matches that. Check the spelling, or type the number from the bottom corner.",true);return}
     if(lang!=="any"&&!list.some(c=>c.lang===lang)&&!(isWest(lang)&&list[0].lang==="en"))note(`No ${langName(lang)} card matches that, so this is what the other languages have.`);
     choose(list,list.length===1?"1 card found":list.length.toLocaleString("en-GB")+" cards found");
-  }catch(err){$("results").innerHTML="";note(err.message==="Failed to fetch"||err.message==="Load failed"?"Couldn’t reach the card database. Check your connection.":err.message,true)}
+  }catch(err){if(my!==searchNo)return;$("results").innerHTML="";found(false);note(err.message==="Failed to fetch"||err.message==="Load failed"?"Couldn’t reach the card database. Check your connection.":err.message,true)}
 };
 /* when the chosen language has no such card, look in all of them */
 async function lookup(q){const l=await lookIn(q,lang);return l.length||lang==="any"?l:lookIn(q,"any")}
@@ -949,15 +1147,18 @@ async function camOn(many){
   }catch(e){if(my!==camSeq)return;camOff();go("scan");note(e.name==="NotAllowedError"?"Camera access is blocked. Allow it in your browser settings, or use a photo.":"The camera didn’t open. You can use a photo instead.",true,true)}
 }
 function camOff(){
-  camSeq++;stream?.getTracks().forEach(t=>t.stop());stream=null;$("video").srcObject=null;$("video").hidden=true;$("still").hidden=true;if(cam.open)cam.close();
+  camSeq++;stream?.getTracks().forEach(t=>t.stop());stream=null;if(cam.open)cam.close();
 }
+/* the picture stays until the camera has faded out */
+cam.gone=()=>{if(!stream){$("video").srcObject=null;$("video").hidden=true}$("still").hidden=true};
+/* the camera is let go while the site is in the background, and picks up again afterwards */
+document.addEventListener("visibilitychange",()=>{if(!cam.open||scanning)return;if(document.hidden){camSeq++;stream?.getTracks().forEach(t=>t.stop());stream=null;$("video").srcObject=null}else if(!stream)camOn(batch.on)});
 cam.addEventListener("close",()=>{if(stream)leaveCam()});
-cam.addEventListener("cancel",e=>{if(scanning)e.preventDefault()});
 const workers={};
 function getWorker(code="eng"){
   return memo(workers,code,async()=>{
     try{
-      if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement("script");s.src=TESS;s.onload=ok;s.onerror=()=>{s.remove();no(new Error("load"))};document.head.append(s)});
+      if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement("script");s.src=TESS;s.integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";s.crossOrigin="anonymous";s.onload=ok;s.onerror=()=>{s.remove();no(new Error("load"))};document.head.append(s)});
       return worker=await Tesseract.createWorker(code,1);
     }catch{throw new Error("The card reader didn’t download. Check your connection and try again.")}
   });
@@ -977,7 +1178,7 @@ const step=(t,p)=>{$("busyText").textContent=t;$("busyBar").style.width=p+"%"};
 async function readFull(canvas,psm,code){const w=await getWorker(code);await w.setParameters({tessedit_pageseg_mode:String(psm)});return(await w.recognize(canvas)).data}
 const read=async(...a)=>(await readFull(...a)).text;
 
-let scanning=false;
+let scanning=false,job=0;
 /* What is on this photo? list has the best match first, sure says whether it needs a second look */
 async function identify(card,say=()=>{}){
     await getWorker();
@@ -1056,22 +1257,27 @@ async function byPrinted(top,rest){
   return{list:[],sure:false};
 }
 async function scan(card){
-  if(scanning)return;scanning=true;
-  clearResults();shot=shrink(card);$("busy").hidden=false;$("camBar").hidden=true;$("camOff").hidden=true;$("spot").hidden=true;$("finder").classList.add("busy");$("camTip").textContent="";$("camLang").hidden=true;
+  if(scanning)return;scanning=true;const my=++job,live=()=>{if(my!==job)throw{stopped:true}},say=(t,p)=>{live();step(t,p)};
+  if(view!=="scan")go("scan");clearResults();shot=shrink(card);$("busy").hidden=false;$("camBar").hidden=true;$("spot").hidden=true;$("finder").classList.add("busy");$("camTip").textContent="";$("camLang").hidden=true;
   try{
     step(worker?"Reading the number":"Getting the card reader ready (first time only)",12);
-    const{num,list,sure}=await identify(card,step);
-    if(sure){choose(list.slice(0,12),num?`Read as ${num.no}/${num.total??""}`.replace(/\/$/,""):"Read by its name");camOff();await openCard(list[0].ref,null)}
-    else if(num){note(lang==="any"?"Pick the one that matches your card. Setting the card’s language makes this quicker.":"Pick the one that matches your card.");choose(list,"Which one is it?")}
+    const{num,list,sure}=await identify(card,say);live();
+    if(sure){
+      choose(list.slice(0,12),num?`Read as ${num.no}/${num.total??""}`.replace(/\/$/,""):"Read by its name");
+      getCard(list[0].ref).catch(()=>{});step("Found it",100);$("finder").classList.remove("busy");$("finder").classList.add("hit");buzz();await new Promise(f=>setTimeout(f,calm()?0:380));live();
+      endScan();camOff();scrollTo(0,0);origin=null;await openCard(list[0].ref,null);return;
+    }
+    if(num){note(lang==="any"?"Pick the one that matches your card. Setting the card’s language makes this quicker.":"Pick the one that matches your card.");choose(list,"Which one is it?")}
     else if(list.length){note("The number wasn’t readable, so these are matched by name. Pick yours.");choose(list,"Which one is it?")}
     else note("Couldn’t read this card. Try brighter light without glare, fill the frame, or type its number above.",true);
-  }catch(e){note(e.message==="Failed to fetch"||e.message==="Load failed"?"Couldn’t reach the card database. Check your connection.":e.message,true)}
-  finally{scanning=false;$("busy").hidden=true;$("camOff").hidden=false;$("camLang").hidden=false;$("finder").classList.remove("busy");camOff();if(view!=="scan")go("scan");scrollTo(0,0)}
+  }catch(e){if(my!==job)return;note(e.message==="Failed to fetch"||e.message==="Load failed"?"Couldn’t reach the card database. Check your connection.":e.message,true)}
+  if(my!==job)return;endScan();camOff();scrollTo(0,0);
 }
+function endScan(){scanning=false;$("busy").hidden=true;$("camLang").hidden=false;$("finder").classList.remove("busy","hit")}
 $("camOn").onclick=()=>camOn();$("camOff").onclick=()=>leaveCam();
 $("many").onclick=()=>{if(batch.list.length){leaveCam();return}batch.on=!batch.on;store.set("np_many",batch.on);if(!batch.on){batch.into=null;$("camTip").textContent="Fit the card inside the frame"}showMany()};
 /* photos that are still waiting are never lost when the camera closes */
-function leaveCam(){camOff();if(batch.list.length)review();else batch.into=null}
+function leaveCam(){if(scanning){job++;shot=null;endScan()}camOff();if(batch.list.length)review();else{batch.into=null;batch.on=store.get("np_many",false)}}
 $("pick2").onclick=()=>$("file").click();
 $("snap").onclick=()=>{
   /* cut out exactly what is inside the frame on screen */
@@ -1087,15 +1293,15 @@ $("file").onchange=async e=>{
   const fs=[...e.target.files],f=fs[0];e.target.value="";if(!f)return;
   if(batch.on||fs.length>1){for(const x of fs)try{addShot(await loadPhoto(x))}catch{toast("One of the files isn’t a photo this browser can open.")}if(batch.list.length)leaveCam();return}
   let c;try{c=await loadPhoto(f)}catch{camOff();note("That file isn’t a photo this browser can open.",true);return}
-  camOff();
-  $("still").src=c.toDataURL("image/jpeg",.85);$("still").hidden=false;cam.showModal();cam.focus();await scan(c);
+  camOff();cam.gone();
+  if(!cam.open)cam.showModal();$("still").src=c.toDataURL("image/jpeg",.85);$("still").hidden=false;cam.focus();await scan(c);
 };
 
 /* ---------- home page cards ---------- */
 const fanCards={},fan=$("fan");let fanAt=1+Math.floor(Math.random()*(fan.children.length-2));
 $("dots").innerHTML="<i></i>".repeat(fan.children.length);
 function fanText(){const b=fan.children[fanAt],v=fanCards[b.dataset.card];$("fanName").textContent=b.dataset.name;$("fanCost").textContent=v?show(v):"";[...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===fanAt))}
-const fanTo=(i,smooth)=>{const b=fan.children[i];fan.scrollTo({left:b.offsetLeft+b.offsetWidth/2-fan.clientWidth/2,behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"instant"})};
+const fanTo=(i,smooth)=>{const b=fan.children[i];fan.scrollTo({left:b.offsetLeft+b.offsetWidth/2-fan.clientWidth/2,behavior:smooth&&!calm()?"smooth":"instant"})};
 /* sizes follow the finger: 0 in the middle of the row, 1 for the cards next to it */
 function fanMove(){if(!fan.clientWidth)return;const mid=fan.scrollLeft+fan.clientWidth/2;let at=0,min=1e9;
   [...fan.children].forEach((b,i)=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid)/b.offsetWidth;b.style.setProperty("--k",Math.min(1,d).toFixed(3));b.style.zIndex=9-Math.round(d);if(d<min){min=d;at=i}});
@@ -1111,10 +1317,54 @@ async function loadFan(){await Promise.all([...fan.children].map(async b=>{try{c
 const dlg=$("dlg");
 dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-close]"))dlg.close()});
 /* Cards opened from the binder form a deck. Swipe, tap the card at the side or press an arrow key to move through it. */
-let deck=null,place=-1,moving=false,drag=null,swallow=false,visit=0,warm={},shown=[];
+let deck=null,place=-1,moving=false,drag=null,swallow=false,visit=0,warm={},shown=[],openNo=0;
 const same=(a,b)=>a.card_id===b.card_id&&a.variant_key===b.variant_key;
-const getCard=ref=>memo(warm,ref,()=>loadCard(ref));
-const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* cards that were looked at stay ready for ten minutes */
+const getCard=ref=>{
+  const w=warm[ref];if(w&&Date.now()-w.at<6e5)return w.p;
+  if(Object.keys(warm).length>200)warm={};
+  const n=warm[ref]={at:Date.now(),p:loadCard(ref)};n.p.then(c=>{if(c)n.v=c;else delete warm[ref]},()=>{if(warm[ref]===n)delete warm[ref]});return n.p;
+};
+const ready=ref=>{const w=warm[ref];return w&&Date.now()-w.at<6e5?w.v:null};
+/* The card grows out of the picture that was tapped and shrinks back into it. flight is the part of that still under way. */
+let origin=null,flight=null;const FLY=340,root=document.documentElement;
+const onScreen=el=>{if(!el?.isConnected)return null;const r=el.getBoundingClientRect();return r.width>20&&r.bottom>60&&r.top<innerHeight-60&&r.right>12&&r.left<innerWidth-12?r:null};
+function takeOff(){
+  if(calm()||!phone()||noFade)return;
+  const from=onScreen(origin),me=flight={from,at:performance.now()};root.classList.add("mv");
+  dlg.animate([{backgroundColor:"rgba(255,255,255,0)"},{backgroundColor:"#fff"}],{duration:200,easing:"ease-out"});cruise();
+  setTimeout(()=>{if(flight===me)touchDown()},FLY+20);
+}
+const touchDown=()=>{flight=null;root.classList.remove("mv");dlg.querySelector(".fly")?.classList.remove("fly")};
+function cruise(){
+  if(!flight)return;const t=performance.now()-flight.at,big=dlg.querySelector(".big"),f=flight.from,z=big.getBoundingClientRect();dlg.firstElementChild.classList.add("fly");
+  const run=(el,a,ms=FLY)=>{if(el&&t<ms)el.animate([a,{}],{duration:ms,easing:EASE}).currentTime=t};
+  run(big,f?{transformOrigin:"0 0",transform:`translate(${f.left-z.left}px,${f.top-z.top}px) scale(${f.width/z.width},${f.height/z.height})`}:{opacity:0,transform:"translateY(34px) scale(.94)"});
+  run(dlg.querySelector(".info"),{opacity:0},260);dlg.querySelectorAll(".info>:not(.buy)").forEach(e=>run(e,{transform:"translateY(26px)"}));run(dlg.querySelector(".buy"),{transform:"translateY(100%)"});
+  dlg.querySelectorAll(".own,.side,.dlg>.round").forEach(e=>run(e,{opacity:0}));
+}
+dlg.leave=()=>{
+  if(flight)touchDown();if(!phone())return 0;
+  const big=dlg.querySelector(".big"),{ref,key}=dlg.dataset;
+  const spots=solo||dlg.scrollTop>40||!big?[]:[...$("v-"+view).querySelectorAll("[data-card]")].filter(b=>b.dataset.card===ref&&(!key||!b.dataset.key||b.dataset.key===key)&&(b.parentNode!==fan||b===fan.children[fanAt])).map(b=>b.querySelector(".art,.face"));
+  const spot=spots.find(e=>{const q=onScreen(e);return q&&q.top<innerHeight-130}),to=spot&&onScreen(spot);if(!to)return 0;
+  const z=big.getBoundingClientRect(),o={duration:270,easing:"cubic-bezier(.3,.7,.3,1)",fill:"forwards"};
+  dlg.classList.add("land");dlg.firstElementChild.classList.add("fly");spot.style.visibility="hidden";dlg.spot=spot;
+  dlg.animate([{backgroundColor:"#fff"},{backgroundColor:"rgba(255,255,255,0)"}],{...o,duration:200});
+  big.animate([{},{transformOrigin:"0 0",transform:`translate(${to.left-z.left}px,${to.top-z.top}px) scale(${to.width/z.width},${to.height/z.height})`}],o);
+  dlg.querySelectorAll(".info,.own,.side,.dlg>.round,.topbar").forEach(e=>e.animate([{},{opacity:0}],{...o,duration:130}));
+  return 272;
+};
+dlg.gone=()=>{
+  if(dlg.classList.contains("land")){dlg.getAnimations({subtree:true}).forEach(a=>a.cancel());dlg.classList.remove("land")}
+  if(dlg.spot){dlg.spot.style.visibility="";dlg.spot=null}dlg.classList.remove("past");setSolo(false,false);
+};
+/* shown while a card is still on its way: the picture is already here, the rest is grey shapes */
+function preview(name){
+  const src=origin?.querySelector("img")?.currentSrc||"";
+  fill(dlg,`<div class="dlg"><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="stage"><div class="reel"><div class="big">${src?`<img decoding="sync" alt="" src="${esc(src)}">`:""}</div></div><div class="own" style="min-height:44px"></div></div>
+    <div class="info" role="status"><span class="sr">Loading ${esc(name||"the card")}</span><div class="sk" style="height:32px;width:58%"></div><div class="sk" style="height:16px;width:44%;margin-top:14px"></div><div class="sk" style="height:16px;width:34%;margin-top:9px"></div><div class="sk" style="height:56px;margin-top:26px;border-radius:16px"></div><div class="sk" style="height:16px;margin-top:30px"></div><div class="sk" style="height:16px;margin-top:22px"></div></div></div>`);
+}
 const shiny=k=>/^(holo|reverse)/.test(k);
 const side=d=>{const n=deck?.[place+d];if(!n)return"";const ph=safePhoto(n.photo),src=ph||(safeImg(n.image)?img(n.image,"high"):"");
   return `<button class="side ${d<0?"prev":"next"}${Math.abs(d)>1?"2":""} ${!ph&&shiny(n.variant_key)&&safeImg(n.image)?"holo":""}" ${Math.abs(d)>1?`tabindex="-1" aria-hidden="true"`:`data-move="${d}"`} aria-label="${d<0?"Previous":"Next"} card, ${esc(fullName(readRef(n.card_id)[0],n.name))}">${esc(n.name)}${src?`<img alt="" draggable="false" src="${src}">`:""}</button>`};
@@ -1140,7 +1390,6 @@ async function move(d,rest){
 /* Haptics. Android can vibrate on request. An iPhone only ticks when a finger itself drags or taps a real switch,
    so there an invisible one lies over the top of the details and over the strip that brings them back. */
 const TICK=c=>"switch" in HTMLInputElement.prototype&&matchMedia("(pointer:coarse)").matches?`<input type="checkbox" switch class="tick ${c}" data-solo ${c==="low"?"checked":""} tabindex="-1" aria-hidden="true">`:"";
-const buzz=()=>{try{navigator.vibrate?.(10)}catch{}};
 let quiet=false; /* the last gesture changed nothing, so it shouldn't tick */
 /* the colour older Safari and Android give the bar with the clock */
 const tint=()=>{document.querySelector('meta[name="theme-color"]').content="#FFFFFF"};
@@ -1153,7 +1402,8 @@ const travel=()=>{const st=dlg.querySelector(".stage"),t=st.offsetHeight+(parseF
   dlg.style.setProperty("--d",d+"px");dlg.style.setProperty("--t",t+"px");dlg.style.setProperty("--th",(dlg.querySelector(".info>:is(.chips,.market,.shops,.paid,.link)")?.offsetTop||90)+"px");return d};
 const sizes=new ResizeObserver(()=>{if(dlg.open&&!drag&&!solo&&phone())travel()});
 function setSolo(on,ease=true){solo=on;dlg.classList.toggle("solo",on);pull(on?1:0,ease);if(on&&dlg.open&&dlg.querySelector(".info").contains(document.activeElement))dlg.focus({preventScroll:true})}
-dlg.addEventListener("close",()=>{tint();setSolo(false,false);visit++;deck=null;place=-1;moving=false;drag=null;warm={}});
+dlg.addEventListener("close",()=>{tint();if(dlg.open)return;visit++;openNo++;deck=null;place=-1;moving=false;drag=null});
+dlg.addEventListener("scroll",()=>{const h=dlg.querySelector(".head");dlg.classList.toggle("past",!!h&&phone()&&!solo&&h.getBoundingClientRect().bottom<64)},{passive:true});
 dlg.addEventListener("pointerdown",e=>{
   if(!e.isPrimary){if(drag?.on==="y")setSolo(drag.solo);else if(drag?.on)slide(0,true);drag=null;return}
   const tick=e.target.closest(".tick");quiet=false;if(tick)tick.checked=tick.matches(".low");
@@ -1212,21 +1462,26 @@ dlg.addEventListener("dragstart",e=>e.preventDefault());
 dlg.addEventListener("keydown",e=>{if(deck&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();move(e.key==="ArrowRight"?1:-1)}});
 
 async function openCard(ref,startKey,list=null){
-  if(!dlg.open)trail=[];
-  let c;try{c=await getCard(ref)}catch(e){toast("Couldn’t load that card. Try again.");return}
-  if(!c){toast("That card isn’t in the database.");return}
+  const my=++openNo,first=!dlg.open,fail=m=>{if(my!==openNo)return;if(first)dlg.close();toast(m)};
+  let c=ready(ref);if(first){trail=[];setSolo(false,false)}
+  if(!c){
+    if(first){dlg.dataset.ref=ref;dlg.dataset.key=startKey||"";preview(origin?.closest("button")?.querySelector(".nm")?.textContent);dlg.showModal();tint();dlg.focus({preventScroll:true});dlg.scrollTop=0;takeOff()}
+    try{c=await getCard(ref)}catch{fail("Couldn’t load that card. Check your connection and try again.");return}
+    if(my!==openNo)return;if(!c){fail("That card isn’t in the database.");return}
+  }
   deck=list;place=list?list.findIndex(i=>i.card_id===ref&&i.variant_key===startKey):-1;
   const since=performance.now(),many=deck?.length>1;
   const scan=shot;let mine; /* a photo picked on this page: a string, null for "use the original", or undefined */
   const vs=variants(c);let sel=Math.max(0,startKey?vs.findIndex(v=>v.key===startKey):vs.findIndex(v=>v.price_eur!=null||v.price_usd!=null)),qty=1;
-  let arrive=many&&dlg.open;const openFacts=new Set(),kept={},back=trail[trail.length-1];
-  let fresh=true;
+  let arrive=dlg.open;const openFacts=new Set(),kept={},back=trail[trail.length-1];
+  let fresh=true;const lowSrc=origin?.querySelector?.("img")?.currentSrc||"";
   const draw=()=>{
     const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=mine===null?null:safePhoto(mine)||safePhoto(own?.photo),f=foreign(c.image,c.lang),l=langName(c.lang).replace(/ \(.+/,"");
     const had=new Map([...dlg.querySelectorAll(".reel img")].filter(i=>i.complete&&i.naturalWidth).map(i=>[i.src,i]));
     const keep=!fresh&&dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop,none=v.price_eur==null&&v.price_usd==null;
     const remark=photo?"":!safeImg(c.image)?"No picture of this card yet":isClose(c.image)?"Similar card, we don’t have a picture of yours":f?`The picture is in ${f}, your card is ${l}`:"";
-    dlg.innerHTML=`<div class="dlg ${many?"deck":""} ${arrive?"arrive":""}"><button class="round heart" id="wish" aria-pressed="${!!wished(c.ref)}" aria-label="On your wishlist">${ICON.heart}</button><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="stage">
+    dlg.dataset.ref=c.ref;dlg.dataset.key=v.key;const cost0=dlg.querySelector(".head .price")?.textContent;
+    fill(dlg,`<div class="dlg ${many?"deck":""} ${arrive?"arrive":""}"><button class="round heart" id="wish" aria-pressed="${!!wished(c.ref)}" aria-label="On your wishlist">${ICON.heart}</button><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="topbar" aria-hidden="true"><span>${esc(c.name)}</span><b>${none?"":esc(show(v))}</b></div><div class="stage">
       <div class="reel">${side(-2)}${side(-1)}<div class="big ${!photo&&shiny(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>${side(1)}${side(2)}</div>
       <div class="own">${back?`<button id="trail">${ICON.back}Back to ${esc(back.name)}</button>`:""}${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
     <button class="peek" data-solo="" aria-label="Show price and details"></button>${TICK("top")}${TICK("low")}
@@ -1239,7 +1494,9 @@ async function openCard(ref,startKey,list=null){
     ${own&&user?`<div class="paid" id="paid">${own.paid==null?'<button class="link" id="paidAdd">Add what you paid</button>':`<button class="link" id="paidAdd">You paid ${esc(fmt(+own.paid,own.paid_cur))}${own.qty>1?" each":""}</button>${value(own)!=null&&paidOf(own)!=null?`<br>${chg((value(own)-paidOf(own))*own.qty,paidOf(own)>0?value(own)/paidOf(own)-1:null)}`:""}`}</div>`:""}
     ${facts(c,vs,openFacts)}
     ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
-    <div class="buy"><div>${own&&deck?`<button class="btn take" id="rem">Remove${own.qty>1?" one":""}</button><button class="btn sun" id="add">Add another</button>`:`<div class="step"><button data-q="-1" aria-label="One fewer">−</button><output>${qty}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn sun" id="add">Add to binder</button>`}</div>${user?"":"<p>You’ll need an account to save cards. It’s free.</p>"}</div></div></div>`;
+    <div class="buy"><div>${own&&deck?`<button class="btn take" id="rem">Remove${own.qty>1?" one":""}</button><button class="btn sun" id="add">Add another</button>`:`<div class="step"><button data-q="-1" aria-label="One fewer">−</button><output>${qty}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn sun" id="add">Add to binder</button>`}</div>${user?"":"<p>You’ll need an account to save cards. It’s free.</p>"}</div></div></div>`);
+    if(fresh&&first&&lowSrc&&safeImg(c.image)&&!photo)dlg.querySelector(".big").style.background=`url("${lowSrc}") 0 0/100% 100%`;
+    if(!fresh&&cost0!==show(v)&&!calm())dlg.querySelector(".head .price").animate([{opacity:0,transform:"translateY(8px)"},{}],{duration:220,easing:EASE});
     dlg.querySelectorAll(".reel img").forEach(i=>{const o=had.get(i.src);if(o){had.delete(i.src);o.alt=i.alt;i.replaceWith(o)}});
     sizes.disconnect();for(const q of[".stage",".head"])sizes.observe(dlg.querySelector(q));
     dlg.scrollTop=top;const ch=dlg.querySelector(".chips");if(ch){ch.scrollLeft=keep;if(fresh&&sel){const b=ch.children[sel];ch.scrollLeft=b.offsetLeft-(ch.clientWidth-b.offsetWidth)/2}}fresh=false;
@@ -1261,12 +1518,12 @@ async function openCard(ref,startKey,list=null){
     $("add").onclick=async()=>{
       const o=entry(c,v,photo);
       if(!user){pending={o,qty};dlg.close();openJoin();return}
-      $("add").disabled=true;
-      try{await addItem(o,qty);render();toast("Added to your binder");if(deck)draw();else dlg.close()}
-      catch(e){toast(full(e)||"That didn’t save. Check your connection and try again.");$("add").disabled=false}};
+      busy($("add"),true);
+      try{await addItem(o,qty);buzz();render();toast("Added to your binder");if(deck)draw();else dlg.close()}
+      catch(e){toast(full(e)||"That didn’t save. Check your connection and try again.");if($("add"))busy($("add"),false)}};
     $("wish").onclick=async()=>{
       const b=$("wish"),w=wished(c.ref);if(!user){pending={o:entry(c,v),wish:true};dlg.close();openJoin();return}
-      b.disabled=true;try{if(w)await dropWish(w);else await addWish(entry(c,v));buzz();toast(w?"Taken off your wishlist":"On your wishlist");if(view==="binder"&&tab==="wish")drawBinder()}catch(e){toast(/wishlist full/.test(e?.message)?"Your wishlist is full. It holds 1,000 cards.":"That didn’t save. Try again.")}
+      b.disabled=true;b.setAttribute("aria-pressed",!w);if(!w)pop(b.firstElementChild);try{if(w)await dropWish(w);else await addWish(entry(c,v));buzz();toast(w?"Taken off your wishlist":"On your wishlist");if(view==="binder"&&tab==="wish")drawBinder()}catch(e){toast(/wishlist full/.test(e?.message)?"Your wishlist is full. It holds 1,000 cards.":"That didn’t save. Try again.")}
       b.disabled=false;b.setAttribute("aria-pressed",!!wished(c.ref));
     };
     if($("paidAdd"))$("paidAdd").onclick=()=>{
@@ -1279,8 +1536,8 @@ async function openCard(ref,startKey,list=null){
     };
     if(own)$("rem").onclick=async()=>{
       if(moving||(deck&&performance.now()-since<600))return; /* a double tap must not take the next card too */
-      $("rem").disabled=true;const id=visit;
-      try{await changeQty(own,own.qty-1);render();toast("Removed from your binder")}catch{toast("That didn’t save. Try again.");if(id===visit)draw();return}
+      busy($("rem"),true);const id=visit,was={...own};
+      try{await changeQty(own,own.qty-1);render();toast("Removed from your binder",{t:"Undo",f:()=>putBack(was)})}catch{toast("That didn’t save. Try again.");if(id===visit)draw();return}
       if(id!==visit)return;
       if(!deck||items.some(i=>same(i,own))){draw();return}
       /* the last copy is gone, so go on to the next card */
@@ -1289,7 +1546,7 @@ async function openCard(ref,startKey,list=null){
       if(here)move(deck[place+1]?1:-1,rest);else{place=rest.indexOf(deck[place]);deck=rest;draw()}
     };
   };
-  draw();arrive=false;if(!dlg.open){dlg.showModal();tint();dlg.focus({preventScroll:true})}dlg.scrollTop=0;
+  draw();arrive=false;dlg.scrollTop=0;if(dlg.open)cruise();else{dlg.showModal();tint();dlg.focus({preventScroll:true});dlg.scrollTop=0;takeOff()}
   for(const d of[1,-1]){const n=deck?.[place+d];if(n)getCard(n.card_id).catch(()=>{})}
   return true;
 }
@@ -1345,7 +1602,7 @@ function rarity(c){
   return{label:secret?"Secret rare":r,body:p};
 }
 const longDay=d=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-const goneBy=d=>{const n=Math.floor((Date.now()-new Date(d+"T00:00:00"))/864e5),m=Math.floor(n/30.44),y=Math.floor(n/365.25);return n<1?"":n<60?`${plural(n,"day")} ago`:y<2?`${m} months ago`:`${y} years ago`};
+const goneBy=d=>{const n=Math.floor((Date.now()-new Date(d+"T00:00:00"))/864e5),y=Math.floor(n/365.25);return n<1?"":n<60?`${plural(n,"day")} ago`:y<2?`${Math.round(n/30.44)} months ago`:`${y} years ago`};
 async function released(c){
   const l=c.lang==="ko"?"ja":c.lang,id=c.lang==="ko"?c.jaSet:c.set?.id;if(!id)return null;
   const s=await getSet(id,l).catch(()=>null),d=s?.releaseDate||(await getSet(id,isWest(l)?"en":"ja").catch(()=>null))?.releaseDate;
@@ -1371,18 +1628,18 @@ const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/
 const fold=(k,label,val,body,open)=>`<details class="fold" data-fold="${k}" ${open?"open":""}><summary><span>${label}</span><em>${val}</em>${CHEV}</summary><div class="in">${body}</div></details>`;
 /* the rows for one card. open remembers what was opened when the page is drawn again */
 function facts(c,vs,open){
-  const t=tipsFor(c,vs),r=rarity(c),[l,id]=refSet(c.ref),have=ownedBySet().get(l+"|"+id)||new Set(),g=progress(have,c.set),wait='<p class="muted">Loading…</p>',o=k=>open.has(k);
+  const t=tipsFor(c,vs),r=rarity(c),[l,id]=refSet(c.ref),have=ownedBySet().get(l+"|"+id)||new Set(),g=progress(have,c.set),wait='<p class="sk tx1" style="margin-top:4px">Loading</p>',strip=`<div class="strip" aria-hidden="true">${'<div style="flex:none;width:96px"><div class="sk pic"></div><div class="sk tx1" style="margin-top:11px"></div><div class="sk tx2"></div></div>'.repeat(4)}</div><div style="height:56px"></div>`,o=k=>open.has(k);
   const twins=vs.filter(v=>v.cm&&v.price_eur!=null&&vs.some(x=>x!==v&&x.cm===v.cm&&x.price_eur===v.price_eur));
   const count=g.off?`${g.n} of ${g.off}`:plural(have.size,"card");
   return`<div class="folds"><h3>About this card</h3>${t.length?fold("ver","Which version is mine?",plural(vs.length,"version"),`<dl class="tips">${t.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>${vs.length>1?"<p>Then pick yours in the row under the name to see its price.</p>":""}${twins.length?'<p class="muted">Cardmarket sells some of these versions as one product, so they show the same price here. The real prices can be very different.</p>':""}`,o("ver")):""}${
     r?fold("rare","Rarity",esc(r.label),r.body.map(x=>`<p>${esc(x)}</p>`).join(""),o("rare")):""}${
-    c.illustrator?fold("art","Artist",esc(c.illustrator),wait,o("art")):""}${
+    c.illustrator?fold("art","Artist",esc(c.illustrator),strip,o("art")):""}${
     fold("age","Came out","",wait,o("age"))}${
     fold("set","Your set progress",count,`<div class="meter"><i style="width:${g.off?Math.min(100,g.n/g.off*100):0}%"></i></div><p style="margin-top:12px">You have ${g.off?`${g.n} of the ${g.off} cards`:plural(have.size,"card")} from ${esc(c.set?.name||"this set")}${g.off&&g.extra?`, plus ${g.extra} special ${g.extra===1?"card":"cards"}`:""}.</p><button class="link" data-set="${esc(l+"|"+id)}">See the whole set</button>`,o("set"))}${
-    fold("same",c.dexId?.length?"Other cards of this Pokémon":"Other prints of this card","",wait,o("same"))}</div>`;
+    fold("same",c.dexId?.length?"Other cards of this Pokémon":"Other prints of this card","",strip,o("same"))}</div>`;
 }
 let trail=[],factSeq=0;
-dlg.addEventListener("close",()=>{trail=[];factSeq++});
+dlg.addEventListener("close",()=>{if(!dlg.open){trail=[];factSeq++}});
 /* fills the rows that need the internet. kept holds what was loaded before, so nothing loads twice */
 function wireFacts(c,open,kept,here){
   const my=++factSeq,box=dlg.querySelector(".folds"),row=k=>box.querySelector(`[data-fold=${k}]`);
@@ -1397,20 +1654,27 @@ function wireFacts(c,open,kept,here){
       const list=await related(c,k==="art"?"art":"same");if(my!==factSeq)return;
       const el=document.createElement("div");
       el.innerHTML=list.length?`<div class="strip">${list.slice(0,24).map((x,i)=>`<button data-more="${i}" aria-label="${esc(fullName(x.lang,x.name)+", "+(x.set||"Promo")+", "+show(x.cost||{}))}"><div class="art" ${safeImg(x.image)?"":`data-fill="${esc(x.ref)}"`}>${esc(x.name)}${safeImg(x.image)?`<img loading="lazy" alt="" src="${img(x.image)}">${picNote(x.image,x.lang)}`:""}</div><b>${esc(show(x.cost||{}))}</b><small>${esc(x.set||"Promo")}</small></button>`).join("")}</div>${list.length>1?`<button class="link" data-all>See all ${list.length.toLocaleString("en-GB")}</button>`:""}`:`<p class="muted">${k==="art"?"No other cards by this artist in the database.":"There are no others in the database."}</p>`;
-      el.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{trail.push(here());shot=null;openCard(list[+b.dataset.more].ref)});
+      el.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{trail.push(here());shot=null;origin=null;openCard(list[+b.dataset.more].ref)});
       const all=el.querySelector("[data-all]");if(all)all.onclick=()=>{const t=k==="art"?`Art by ${c.illustrator}`:c.dexId?.length?"Cards of this Pokémon":c.name;dlg.close();go("scan");clearResults();choose(list,t);scrollTo(0,0)};
       kept[k]=[...el.childNodes];into.replaceChildren(...kept[k]);fillArt();
     }catch{if(my===factSeq)into.innerHTML='<p class="muted">This didn’t load. Close the row and open it again.</p>'}
   };
   box.querySelectorAll("details").forEach(d=>{const k=d.dataset.fold,slow=k==="art"||k==="same";if(slow&&d.open)load(k);
-    d.addEventListener("toggle",()=>{const was=open.has(k);if(d.open===was)return;d.open?open.add(k):open.delete(k);const see=()=>{if(d.open&&d.isConnected)d.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"})};if(d.open&&slow)load(k).then(see);see()})});
-  box.querySelector("[data-set]").onclick=()=>{dlg.close();go("binder");tab="sets"};
+    d.addEventListener("toggle",()=>{const was=open.has(k);if(d.open===was)return;d.open?open.add(k):open.delete(k);const see=()=>{if(d.open&&d.isConnected)d.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"})};if(d.open&&slow)load(k).then(see);setTimeout(see,calm()?0:350)})});
+  box.querySelector("[data-set]").onclick=()=>dlg.close();
 }
-const full=e=>/binder full/.test(e?.message)?"Your binder is full. It holds 5,000 different cards.":/photos full/.test(e?.message)?"You’ve reached the limit of 400 photos.":"";
+async function putBack(was){
+  try{
+    const now=items.find(i=>same(i,was)),{id,user_id,qty,...o}=was;
+    if(now)await changeQty(now,now.qty+1);else{for(const k in o)if(o[k]===undefined)delete o[k];await addItem(o,1)}
+    render();toast("It’s back in your binder");
+  }catch{toast("That didn’t work. Scan the card again to add it.")}
+}
+const full=e=>/storage full/.test(e?.message)?"There’s no room for more photos on the site right now. The card can be saved without one.":/binder full/.test(e?.message)?"Your binder is full. It holds 5,000 different cards.":/photos full/.test(e?.message)?"You’ve reached the limit of 400 photos.":"";
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-card]");if(b){if(!b.closest("#results"))shot=null;openCard(b.dataset.card,b.dataset.key,b.closest("[data-deck]")?[...shown]:null);return}
+  const b=e.target.closest("[data-card]");if(b){origin=b.querySelector(".art,.face");if(!b.closest("#results"))shot=null;openCard(b.dataset.card,b.dataset.key,b.closest("[data-deck]")?[...shown]:null);return}
   const k=e.target.closest("[data-tab]");if(k){setTab(k.dataset.tab);return}
-  const st=e.target.closest("[data-set]");if(st){const[l,id]=st.dataset.set.split("|");setOpen={l,id,f:"all"};drawBinder();scrollTo(0,0);return}
+  const st=e.target.closest("[data-set]");if(st){const[l,id]=st.dataset.set.split("|");openSet(l,id);return}
   const lk=e.target.closest("[data-look]");if(lk){lookFor(lk.dataset.look);return}
   const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="scan"&&view==="scan")clearResults();go(g.dataset.go)}
 });
@@ -1427,8 +1691,10 @@ const done=o=>{const w=user&&wished(o.card_id);if(w)dropWish(w).catch(()=>{})};
 async function addItem(o,qty){
   const own=items.find(i=>i.card_id===o.card_id&&i.variant_key===o.variant_key);
   if(own){await patch(own,{qty:Math.min(9999,own.qty+qty),price_eur:o.price_eur,price_usd:o.price_usd,priced_at:o.priced_at,...(o.cm_id?{cm_id:o.cm_id,cm_rev:o.cm_rev,was_eur:o.was_eur}:{}),...(o.photo?{photo:o.photo}:{})});done(o);return}
-  if(user){const{data,error}=await sb.from(T).insert({...o,qty}).select().single();if(error)throw error;items.push(data);done(o)}
-  else{items.push({...o,qty,id:Date.now()+"-"+Math.random().toString(36).slice(2),added_at:new Date().toISOString()});saveGuest(items[items.length-1])}
+  if(user){const{data,error}=await sb.from(T).insert({...o,qty}).select().single();if(error?.code==="23505"){ /* added on another device in the meantime */
+      const x=await sb.from(T).select(COLS).eq("card_id",o.card_id).eq("variant_key",o.variant_key).single();if(x.error)throw x.error;items.push(x.data);return addItem(o,qty)}
+    if(error)throw error;items.push(data);done(o)}
+  else{items.push({...o,qty,id:Date.now()+"-"+Math.random().toString(36).slice(2),added_at:o.added_at||new Date().toISOString()});saveGuest(items[items.length-1])}
 }
 async function patch(it,f,from=T){
   if(user){const{error}=await sb.from(from).update(f).eq("id",it.id);if(error)throw error}
@@ -1471,7 +1737,7 @@ async function refreshPrices(){
   const run=async()=>{for(let x;(x=old.shift());){const[it,from]=x;if(user?.id!==owner)return;
     try{const c=await loadCard(it.card_id);const v=c&&variants(c).find(x=>x.key===it.variant_key);
       if(v&&user?.id===owner&&(items.includes(it)||wishes.includes(it))){const{price_eur,price_usd,priced_at,cm_id,cm_rev,was_eur}=entry(c,v);await patch(it,{price_eur,price_usd,priced_at,cm_id,cm_rev,was_eur},from);changed=true}}catch{}}};
-  await Promise.all([run(),run(),run(),run()]);refreshing=false;if(changed&&view==="binder"&&["cards","value","wish"].includes(tab)&&!sheet.open)drawBinder();
+  await Promise.all([run(),run(),run(),run()]);refreshing=false;if(changed&&view==="binder"&&["cards","value","wish"].includes(tab)&&!sheet.open)softBinder();
 }
 function drawCards(el){
   if(!items.length){
@@ -1507,7 +1773,20 @@ const RATE=c=>c==="EUR"?1:rates?.[c];
 const conv=(n,from,to=cur)=>n==null?null:from===to?+n:RATE(from)&&RATE(to)?n/RATE(from)*RATE(to):null;
 const money=n=>n==null?"…":fmt(n,cur);
 const refSet=ref=>{const[l,id]=readRef(ref),i=id.lastIndexOf("-");return[l,id.slice(0,i),id.slice(i+1)]};
-const setTab=t=>{tab=t;if(t!=="sets")setOpen=null;if(view!=="binder")go("binder");else{drawBinder();scrollTo(0,0)}};
+/* the new page comes in from the side its tab is on */
+const setTab=t=>{
+  const k=Object.keys(TABS),dir=Math.sign(k.indexOf(t)-k.indexOf(tab)),again=t===tab&&!setOpen;tab=t;setOpen=null;if(view!=="binder"){go("binder");return}
+  if(again){scrollTo({top:0,behavior:calm()?"auto":"smooth"});return}
+  stamp();drawBinder();scrollTo(0,0);if(!calm())$("tabbox")?.animate([{opacity:0,transform:`translateX(${dir*22}px)`},{}],{duration:240,easing:EASE});
+};
+function openSet(l,id){
+  const o={l,id,f:"all"};
+  if(view!=="binder"){tab="sets";setOpen=o;go("binder")}else{leaveMark();o.step=tab==="sets"&&!setOpen;tab="sets";setOpen=o;newStep();drawBinder();scrollTo(0,0);slideIn(1)}
+}
+const slideIn=d=>{if(!calm())$("tabbox")?.animate([{opacity:0,transform:`translateX(${d*28}px)`},{}],{duration:260,easing:EASE})};
+function shutSet(){if(setOpen?.step&&!popping){history.back();return}setOpen=null;stamp();drawBinder();scrollTo(0,0);slideIn(-1)}
+/* drawing again must not take a text field away from someone who is typing */
+function softBinder(){const a=document.activeElement;if(a?.tagName==="INPUT"&&$("v-binder").contains(a)){if(a.id==="find")drawPages();return}drawBinder()}
 function drawBinder(){
   const el=$("v-binder");
   if(loadError){el.innerHTML=`<div class="panelpage"><h1>Your binder</h1><p class="note bad" role="alert">${esc(loadError)}</p><button class="btn" id="retry" style="margin-top:16px">Load again</button></div>`;$("retry").onclick=()=>enter();return}
@@ -1515,6 +1794,7 @@ function drawBinder(){
   el.innerHTML=`<div class="tabs" role="group" aria-label="Your binder">${Object.entries(TABS).map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join("")}</div><div id="tabbox"></div>`;
   const bar=el.querySelector(".tabs"),on=bar.querySelector("[aria-pressed=true]");bar.scrollLeft=x;
   if(on.offsetLeft<bar.scrollLeft+20||on.offsetLeft+on.offsetWidth>bar.scrollLeft+bar.clientWidth-20)bar.scrollLeft=on.offsetLeft-bar.clientWidth/2+on.offsetWidth/2;
+  if(loading){$("tabbox").innerHTML=tab==="cards"?`<div class="sk" style="height:50px;width:56%;margin:22px 0 40px"></div>${skCards(9,"sheet9")}`:`<div class="sk" style="height:34px;width:60%;margin:22px 0 26px"></div>${skRows(5)}`;return}
   ({cards:drawCards,value:drawValue,wish:drawWishes,sets:drawSets,dex:drawDex,trade:drawTrade})[tab]($("tabbox"));
 }
 const needAccount=(h,p)=>`<h1 class="lede">${h}</h1><div class="note">${p}<button class="btn small" data-go="account">Create a free account</button></div>`;
@@ -1555,8 +1835,8 @@ function drawChart(total){
   box.innerHTML=`${age>30?`<div class="range" role="group" aria-label="Time shown">${[[30,"30 days"],[90,"90 days"],[0,"All"]].map(([n,l])=>`<button data-span="${n}" aria-pressed="${n===span}">${l}</button>`).join("")}</div>`:""}
     <div class="chart" role="img" aria-label="Value from ${d(t0)}, ${esc(money(p[0].v))}, to today, ${esc(money(total))}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
     ${[hi,(hi+lo)/2,lo].map(v=>`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E7E7EA"/><text x="0" y="${Y(v)+4}">${esc(lab(v))}</text>`).join("")}
-    <path d="${line}L${X(t1).toFixed(1)} ${H-B}L${X(t0).toFixed(1)} ${H-B}Z" fill="#FFCB2B" fill-opacity=".28"/><path d="${line}" fill="none" stroke="#16140F" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${X(t1)}" cy="${Y(p[p.length-1].v)}" r="5" fill="#16140F" stroke="#fff" stroke-width="2"/><g class="hair" hidden><line y1="${T}" y2="${H-B}" stroke="#5C5C63"/><circle r="5" fill="#16140F" stroke="#fff" stroke-width="2"/></g>
+    <path d="${line}L${X(t1).toFixed(1)} ${H-B}L${X(t0).toFixed(1)} ${H-B}Z" fill="#FFCB2B" fill-opacity=".28"/><path d="${line}" fill="none" stroke="#17171A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${X(t1)}" cy="${Y(p[p.length-1].v)}" r="5" fill="#17171A" stroke="#fff" stroke-width="2"/><g class="hair" hidden><line y1="${T}" y2="${H-B}" stroke="#5C5C63"/><circle r="5" fill="#17171A" stroke="#fff" stroke-width="2"/></g>
     <text x="${L}" y="${H-4}">${d(t0)}</text><text x="${W}" y="${H-4}" text-anchor="end">Today</text></svg><div class="tipbox" hidden></div></div>
     <details class="more"><summary>Show the numbers</summary><table class="nums"><tr><th>Day</th><th>Value</th></tr>${[...p].reverse().map(x=>`<tr><td>${d(x.t)}</td><td>${esc(money(x.v))}</td></tr>`).join("")}</table></details>`;
   box.querySelectorAll("[data-span]").forEach(b=>b.onclick=()=>{span=+b.dataset.span;drawChart(total)});
@@ -1607,10 +1887,10 @@ const newestKo=a=>[...a].sort((x,y)=>era(x.id)-era(y.id)||/^[A-Za-z]+\d/.test(y.
 async function drawSets(box){
   if(setOpen)return drawSet(box);
   setLang??=lang!=="any"?lang:[...ownedBySet().keys()][0]?.split("|")[0]||"en";
-  box.innerHTML=`<h1 class="lede">Set progress</h1><div id="mySets"><p class="muted" style="margin-top:10px">Loading…</p></div>
+  box.innerHTML=`<h1 class="lede">Set progress</h1><div id="mySets">${skRows(2)}</div>
     <div class="block"><h2>All sets</h2><div class="combo" style="margin-top:12px"><label class="pick"><span aria-hidden="true" id="setLangNow">${LANGS[setLang][1].toUpperCase()}</span><select id="setLang" aria-label="Language of the sets">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===setLang?"selected":""}>${v[0]}</option>`).join("")}</select></label><input id="setFind" type="search" placeholder="Find a set" aria-label="Find a set" value="${esc(setFind)}"></div><div id="allSets" class="rows"></div></div>`;
   const have=ownedBySet();
-  const all=async()=>{const l=setLang,el=$("allSets");el.innerHTML='<p class="muted" style="margin-top:12px">Loading…</p>';
+  const all=async()=>{const l=setLang,el=$("allSets");el.innerHTML=skRows(6);
     try{const list=l==="ko"?newestKo(await getSets(l)):[...await getSets(l)].reverse();if(!el.isConnected||l!==setLang)return;
       const f=setFind.trim().toLowerCase(),hit=f?list.filter(s=>(s.name+" "+s.id).toLowerCase().includes(f)):list;
       el.innerHTML=hit.slice(0,setShow).map(s=>setRow(l,s,have.get(l+"|"+s.id)||new Set())).join("")+(hit.length>setShow?'<button class="btn small soft" id="setMore" style="margin-top:14px">Show more</button>':"")||'<p class="muted" style="margin-top:12px">No set matches that.</p>';
@@ -1628,9 +1908,9 @@ async function drawSets(box){
 async function drawSet(box){
   const o=setOpen,{l,id}=o;
   if(!o.cards){
-    box.innerHTML=`<button class="back" id="setBack">${ICON.back}All sets</button><p class="muted">Loading…</p>`;$("setBack").onclick=()=>{setOpen=null;drawBinder()};
+    box.innerHTML=`<button class="back" id="setBack">${ICON.back}All sets</button><div class="sk" style="height:32px;width:62%;margin:12px 0 40px"></div>${skCards(9,"sheet9")}`;$("setBack").onclick=shutSet;
     try{const[s,all]=await Promise.all([getSet(id,l),getSets(l).catch(()=>[])]);if(!s)throw 0;const m=all.find(x=>x.id===id);o.name=s.name||m?.name||id;o.meta=s.cardCount?s:m;o.cards=s.cards||[]}
-    catch{if(setOpen===o&&box.isConnected)box.lastElementChild.outerHTML='<p class="note bad" role="alert">This set didn’t load. Check your connection and try again.</p>';return}
+    catch{if(setOpen===o&&box.isConnected)box.innerHTML=box.firstElementChild.outerHTML+'<p class="note bad" role="alert">This set didn’t load. Check your connection and try again.</p>';return}
     getPrices().then(p=>{for(const c of o.cards){const e=listed(p,{...c,lang:l});if(e)c.eur=e}o.priced=true;if(setOpen===o&&view==="binder")drawBinder()}).catch(()=>{});
     if(setOpen!==o||!box.isConnected)return;
   }
@@ -1642,7 +1922,7 @@ async function drawSet(box){
     ${miss.length&&known.length?`<p class="muted" style="margin-top:10px">The ${miss.length} missing ${miss.length===1?"card costs":"cards cost"} about ${esc(money(conv(sum,"EUR")))}${known.length<miss.length?`, not counting ${miss.length-known.length} without a price`:""}.</p>`:g.off&&g.n>=g.off?'<p class="muted" style="margin-top:10px">You’ve completed this set.</p>':""}
     <div class="seg" role="group" aria-label="Cards shown">${[["all","All"],["miss","Missing"],["have","Yours"]].map(([k,t])=>`<button data-f="${k}" aria-pressed="${o.f===k}">${t}</button>`).join("")}</div>
     ${list.length?`<div class="sheet9" data-deck>${list.map((c,n)=>{const i=by[c.localId],x=shown[n],pr=i?show(i):c.eur?money(conv(c.eur,"EUR")):o.priced?"No price":"";return`<button class="pocket ${i?"":"lack"}" data-card="${esc(x.card_id)}" ${i?`data-key="${esc(i.variant_key)}"`:""} aria-label="${esc(`${c.localId}, ${fullName(l,c.name)}, ${i?"in your binder":"missing"}${pr?", "+pr:""}`)}"><div class="art" ${safePhoto(i?.photo)||safeImg(x.image)?"":`data-fill="${esc(x.card_id)}"`}>${esc(c.name)}${safePhoto(i?.photo)?`<img loading="lazy" alt="" src="${safePhoto(i.photo)}">`:safeImg(x.image)?`<img loading="lazy" alt="" src="${img(x.image)}">`:""}${i?.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(c.localId)}${pr?`, ${esc(pr)}`:""}</b><span class="nm">${named(l,c.name)}</span></div></button>`}).join("")}</div>`:`<p class="muted" style="margin-top:18px">${o.f==="miss"?"Nothing is missing.":"You don’t have a card from this set yet."}</p>`}`;
-  $("setBack").onclick=()=>{setOpen=null;drawBinder();scrollTo(0,0)};
+  $("setBack").onclick=shutSet;
   box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{o.f=b.dataset.f;drawBinder()});fillArt();
 }
 
@@ -1662,7 +1942,7 @@ function dexOf(en){
 async function drawDex(box){
   const head='<h1 class="lede">Your Pokédex</h1>';
   if(!dexMap||items.some(i=>{const[l]=readRef(i.card_id),k=nameLang(l,i.name);return NAMED.has(k)&&!names[k]})){
-    box.innerHTML=head+'<p class="muted" style="margin-top:10px">Loading…</p>';
+    box.innerHTML=head+skCards(12,"dex");
     try{await Promise.all([loadDex(),...new Set(items.map(i=>nameLang(readRef(i.card_id)[0],i.name)))].map(x=>typeof x==="string"?loadNames(x).catch(()=>{names[x]??={}}):x))}
     catch{if(box.isConnected)box.innerHTML=head+'<p class="note bad" role="alert">The Pokédex didn’t load. Check your connection and open this page again.</p>';return}
     if(!box.isConnected||tab!=="dex")return;
@@ -1700,23 +1980,26 @@ async function refreshTrade(){for(const i of[...trade.a,...trade.b]){if(Date.now
 /* ---------- the sheet that slides over the page ---------- */
 const sheet=$("sheet");
 function openSheet(title,html){
-  sheet.innerHTML=`<div class="joinin"><button class="round" id="sheetX" aria-label="Close">${ICON.x}</button><h2 id="sheetTitle" style="margin-top:4px">${title}</h2>${html}</div>`;
-  $("sheetX").onclick=shutSheet;if(!sheet.open)sheet.showModal();sheet.scrollTop=0;sheet.focus();
+  if(!sheet.open)sheet.showModal(); /* first, because opening clears what was in it */
+  fill(sheet,`<div class="joinin"><div class="hand"></div><button class="round" id="sheetX" aria-label="Close">${ICON.x}</button><h2 id="sheetTitle" style="margin-top:4px">${title}</h2>${html}</div>`);
+  $("sheetX").onclick=shutSheet;sheet.scrollTop=0;sheet.focus();
 }
 /* scanned cards aren't saved yet, so leaving them takes a second tap */
-const shutSheet=()=>{if(batch.review&&batch.list.length&&!confirm("Leave without adding these cards?"))return;sheet.close()};
-sheet.addEventListener("click",e=>{if(e.target===sheet)shutSheet()});
+const shutSheet=async()=>{if(batch.review&&batch.list.length&&!await ask("Leave without adding these cards?","They haven’t been saved yet.","Leave",true))return;sheet.close()};
+sheet.addEventListener("click",e=>{if(e.target===sheet&&outside(sheet,e))shutSheet()});
 sheet.addEventListener("cancel",e=>{if(e.target!==sheet)return;e.preventDefault();shutSheet()});
-sheet.addEventListener("close",()=>{sheet.innerHTML="";if(batch.review){batch.review=false;batch.list=[];batch.into=null}});
+sheet.gone=()=>{if(!sheet.open)fill(sheet,"")};
+sheet.addEventListener("close",()=>{if(!sheet.open&&batch.review){batch.review=false;batch.list=[];batch.into=null;batch.on=store.get("np_many",false)}});
+let pickNo=0;
 function pickFor(k){
   openSheet(k==="a"?"Which card do you give?":"Which card do you get?",`<form class="combo" id="pickForm" role="search" style="margin-top:14px"><input id="pickQ" type="search" placeholder="Name or number" aria-label="Card name or number" autocomplete="off" enterkeyhint="search"><button class="go" aria-label="Search all cards">${ICON.search}</button></form><button class="btn small soft wide" id="pickScan" style="margin-top:10px">${ICON.scan}Scan cards</button><div id="pickList"></div>`);
   const list=$("pickList"),take=async(b,o)=>{b.disabled=true;try{if(!o){const c=await loadCard(b.dataset.pick);if(!c)throw 0;o=entry(c,firstPriced(variants(c)))}}catch{toast("Couldn’t load that card. Try again.");b.disabled=false;return}toTrade(k,o);sheet.close();drawBinder()};
   const mine=()=>{const f=$("pickQ").value.trim().toLowerCase(),a=(k==="a"||f?[...items]:[]).sort(byPrice(false)).filter(i=>!f||(fullName(readRef(i.card_id)[0],i.name)+" "+i.number).toLowerCase().includes(f)).slice(0,60);
     list.innerHTML=a.length?`<p class="muted" style="margin-top:16px">From your binder</p><div class="rows">${a.map((i,n)=>`<button class="row" data-own="${n}">${pic(i)}<span class="tx"><b>${nameOf(i)}</b><small>${metaOf(i)}</small></span><span class="amt">${esc(show(i))}</span></button>`).join("")}</div>`:`<p class="muted" style="margin-top:16px">${f?"Not in your binder. Press search to look through all cards.":"Search for a card, or scan it."}</p>`;
     list.querySelectorAll("[data-own]").forEach(b=>b.onclick=()=>take(b,a[+b.dataset.own]));fillArt()};
-  mine();$("pickQ").oninput=mine;$("pickScan").onclick=()=>{sheet.close();batch.into=k;camOn(true)};
-  $("pickForm").onsubmit=async e=>{e.preventDefault();const q=$("pickQ").value.trim();if(!q)return;$("pickQ").blur();list.innerHTML='<p class="muted" style="margin-top:16px">Searching…</p>';
-    try{const found=(await lookup(q)).slice(0,80),p=await getPrices().catch(()=>null);if(!list.isConnected)return;
+  mine();$("pickQ").oninput=()=>{pickNo++;mine()};$("pickScan").onclick=()=>{sheet.close();batch.into=k;camOn(true)};
+  $("pickForm").onsubmit=async e=>{e.preventDefault();const q=$("pickQ").value.trim();if(!q)return;$("pickQ").blur();const my=++pickNo;list.innerHTML='<div style="height:14px"></div>'+skRows(5);
+    try{const found=(await lookup(q)).slice(0,80),p=await getPrices().catch(()=>null);if(!list.isConnected||my!==pickNo)return;
       list.innerHTML=found.length?`<div class="rows" style="margin-top:14px">${found.map(c=>{const eur=p&&listed(p,c);return`<button class="row" data-pick="${esc(c.ref)}">${pic({card_id:c.ref,image:c.image})}<span class="tx"><b>${named(c.lang,c.name)}</b><small>${esc([c.set||"Promo",c.localId].join(", "))}, ${esc(langName(c.lang))}</small></span><span class="amt">${eur?esc(show({price_eur:eur})):""}</span></button>`}).join("")}</div>`:'<p class="note bad" role="alert">No card matches that. Check the spelling, or type the number from the bottom corner.</p>';
       list.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>take(b));fillArt()}
     catch{if(list.isConnected)list.innerHTML='<p class="note bad" role="alert">Couldn’t reach the card database. Check your connection.</p>'}};
@@ -1762,20 +2045,22 @@ function drawReview(){
   $("revMore").onclick=()=>{batch.review=false;sheet.close();camOn(true)};
   $("revAdd").onclick=async()=>{
     const all=ok.map(b=>({o:entry(b.card,b.v),qty:b.qty}));
-    if(batch.into){for(const{o,qty}of all)for(let q=0;q<qty;q++)toTrade(batch.into,o);sheet.close();setTab("trade");return}
+    if(batch.into){for(const{o,qty}of all)for(let q=0;q<qty;q++)toTrade(batch.into,o);sheet.close();if(view==="binder"&&tab==="trade")drawBinder();else setTab("trade");return}
     if(!user){pending={all};sheet.close();openJoin();return}
-    $("revAdd").disabled=true;$("revAdd").textContent="Adding…";
-    const bad=await addAll(all);sheet.close();tab="cards";go("binder");toast(bad||`${n} ${n===1?"card":"cards"} added to your binder`);
+    busy($("revAdd"),true);const bad=await addAll(all);
+    if(bad){batch.list=batch.list.filter(b=>!ok.includes(b)||all[ok.indexOf(b)].left);ok.forEach((b,i)=>{if(all[i].left)b.qty=all[i].left});render();if(batch.list.length&&sheet.open){drawReview();toast(bad);return}}
+    batch.list=[];sheet.close();tab="cards";sort==="new"||(sort="value");go("binder");buzz();toast(bad||`${n} ${n===1?"card":"cards"} added to your binder`);
   };
   fillArt();
 }
-async function addAll(all){let done=0;for(const{o,qty}of all)try{await addItem(o,qty);done+=qty}catch(e){return full(e)||`Only ${done} saved. Check your connection and scan the rest again.`}return""}
+/* what could not be saved keeps its number in left */
+async function addAll(all){for(const x of all)x.left=x.qty;let done=0;for(const x of all)try{await addItem(x.o,x.qty);done+=x.qty;x.left=0}catch(e){return full(e)||`${done?`Only ${done} saved.`:"Nothing was saved."} Check your connection and try again.`}return""}
 
 /* ---------- sharing ---------- */
 const linkFor=t=>here()+"#b="+t;
 async function openShare(){
   if(!user){openJoin();return}
-  openSheet("Share your binder",'<p class="muted" style="margin-top:8px">Loading…</p>');
+  openSheet("Share your binder",'<div class="sk" style="height:16px;margin-top:16px"></div><div class="sk" style="height:16px;width:70%;margin-top:9px"></div><div class="sk" style="height:54px;border-radius:99px;margin-top:26px"></div><div class="sk" style="height:32px;margin-top:22px"></div><div class="sk" style="height:32px;margin-top:18px"></div><div style="height:90px"></div>');
   const{data,error}=await sb.from("shares").select("token,title,show_value,show_wishes").maybeSingle();if(!sheet.open)return;
   if(error){openSheet("Share your binder",'<p class="note bad" role="alert">This didn’t load. Check your connection and try again.</p>');return}
   drawShare(data);
@@ -1785,24 +2070,24 @@ function drawShare(s){
     ${s?`<p class="sharelink" id="shareLink">${esc(linkFor(s.token))}</p><div class="pair"><button class="btn small" id="shareGo">${ICON.share}${navigator.share?"Send link":"Copy link"}</button>${navigator.share?'<button class="btn small soft" id="shareCopy">Copy link</button>':`<a class="btn small soft" style="text-decoration:none" href="${esc(linkFor(s.token))}" target="_blank" rel="noopener">Open it</a>`}</div>`:""}
     <form class="auth" id="shareForm"><label><span>Name shown on it (optional)</span><input class="field" name="t" maxlength="30" value="${esc(s?.title||"")}" autocomplete="off"></label><div class="checks" style="margin-top:0"><label><input type="checkbox" name="v" ${s?.show_value===false?"":"checked"}>Show prices and the total</label><label><input type="checkbox" name="w" ${s?.show_wishes===false?"":"checked"}>Show my wishlist too</label></div><button class="btn ${s?"soft":""}">${s?"Save changes":"Create link"}</button></form>
     ${s?'<div class="swap"><button class="link" id="shareNew">Make a new link</button><button class="link bad" id="shareOff">Stop sharing</button></div>':""}`);
-  const save=async fresh=>{const f=$("shareForm"),v={title:f.t.value.trim(),show_value:f.v.checked,show_wishes:f.w.checked},{data,error}=await sb.rpc("share_on",{p_title:v.title,p_value:v.show_value,p_wishes:v.show_wishes,p_new:fresh});if(error){toast("That didn’t save. Try again.");return}drawShare({token:data,...v});toast(fresh?"The old link no longer works":s?"Changes saved":"Your link is ready")};
+  const save=async fresh=>{const f=$("shareForm"),b=f.querySelector(".btn");busy(b,true);const v={title:f.t.value.trim(),show_value:f.v.checked,show_wishes:f.w.checked},{data,error}=await sb.rpc("share_on",{p_title:v.title,p_value:v.show_value,p_wishes:v.show_wishes,p_new:fresh});busy(b,false);if(error){toast("That didn’t save. Try again.");return}drawShare({token:data,...v});toast(fresh?"The old link no longer works":s?"Changes saved":"Your link is ready")};
   $("shareForm").onsubmit=e=>{e.preventDefault();save(false)};if(!s)return;
   const copy=async()=>{try{await navigator.clipboard.writeText(linkFor(s.token));toast("Link copied")}catch{toast("Press and hold the link to copy it")}};
   $("shareGo").onclick=()=>navigator.share?navigator.share({title:s.title?`${s.title}’s Pokémon cards`:"My Pokémon cards",url:linkFor(s.token)}).catch(()=>{}):copy();
   if($("shareCopy"))$("shareCopy").onclick=copy;
-  $("shareNew").onclick=()=>{if(confirm("Make a new link? The one you’ve already sent will stop working."))save(true)};
+  $("shareNew").onclick=async()=>{if(await ask("Make a new link?","The one you’ve already sent will stop working.","New link"))save(true)};
   $("shareOff").onclick=async()=>{const{error}=await sb.rpc("share_off");if(error){toast("That didn’t work. Try again.");return}sheet.close();toast("Your binder is private again")};
 }
 let guestBook=null,gbTab="cards";
 const readLink=()=>location.hash.match(/^#b=([\w-]{10,60})$/)?.[1]||null;
-async function openShared(token){
-  guestBook={token};gbTab="cards";go("share");
+async function openShared(token,pop0){
+  guestBook={token};gbTab="cards";go("share",pop0);
   let d=null,bad=false;try{const r=await sb.rpc("shared_binder",{p_token:token});if(r.error)throw r.error;d=r.data}catch{bad=true}
   if(guestBook?.token!==token)return;guestBook={token,d,bad,ready:true};if(view==="share")drawShared();
 }
 function drawShared(){
   const el=$("v-share"),g=guestBook;if(!g){el.innerHTML="";return}
-  if(!g.ready){el.innerHTML='<h1 class="lede">Shared binder</h1><p class="muted" style="margin-top:10px">Loading…</p>';return}
+  if(!g.ready){el.innerHTML='<h1 class="lede">Shared binder</h1><div class="sk" style="height:50px;width:52%;margin:14px 0 30px"></div>'+skCards(9,"sheet9")+'';return}
   if(!g.d){el.innerHTML=`<h1 class="lede">${g.bad?"This didn’t load":"This link doesn’t work any more"}</h1><p class="note">${g.bad?"Check your connection and try again.":"The owner has stopped sharing this binder or made a new link."}</p>${g.bad?'<button class="btn small" id="gbAgain" style="margin-top:14px">Load again</button>':""}`;if(g.bad)$("gbAgain").onclick=()=>openShared(g.token);return}
   const{title,cards,wishes:w,value:priced,wishes_on}=g.d,n=cards.reduce((s,i)=>s+i.qty,0),list=gbTab==="wish"?w:[...cards].sort(priced?byPrice(false):(a,b)=>new Date(b.added_at)-new Date(a.added_at));shown=list;
   el.innerHTML=`<h1 class="lede">${title?esc(title)+"’s cards":"Shared binder"}</h1>${priced?`<p class="worth">${esc(money(cards.reduce((s,i)=>s+(value(i)||0)*i.qty,0)))}</p>`:""}<p class="muted">${n} ${n===1?"card":"cards"}</p>
@@ -1810,7 +2095,7 @@ function drawShared(){
     <div data-deck>${list.length?album(list,priced||gbTab==="wish"):'<p class="muted" style="margin-top:18px">There are no cards in here yet.</p>'}</div>${user?"":'<div class="note"><b>Want one like this?</b> Scan your own cards and see what they’re worth. It’s free.<button class="btn small" data-go="account">Create a free account</button></div>'}`;
   el.querySelectorAll("[data-gb]").forEach(b=>b.onclick=()=>{gbTab=b.dataset.gb;drawShared()});fillArt();
 }
-addEventListener("hashchange",()=>{const t=readLink();if(t)openShared(t)});
+addEventListener("hashchange",()=>{const t=readLink();if(t&&guestBook?.token!==t)openShared(t)});
 
 /* ---------- account ---------- */
 let mode="up",authMsg="",authBad=false,authEmail="",pending=null,isAdmin=false;
@@ -1833,7 +2118,7 @@ function authForm(el,sheet){
   const T=sheet?"h2":"h1",msg=authMsg?`<p class="note ${authBad?"bad":""}" role="${authBad?"alert":"status"}">${esc(authMsg)}</p>`:"";
   const title=mode==="in"?"Welcome back":mode==="reset"?"Reset your password":invite?"Set up your admin account":"Create a free account";
   const sub=mode==="up"?(invite?"Use your own email. This account can manage the whole site.":sheet&&pending?pendingText():""):mode==="in"&&sheet&&pending?pendingText():"";
-  el.innerHTML=`${sheet?`<button class="round" id="joinX" aria-label="Close">${ICON.x}</button>${LOGO}`:""}<${T} ${sheet?'id="joinTitle"':""}>${title}</${T}>${sub?`<p class="muted" ${sheet?"":'style="margin-top:8px"'}>${sub}</p>`:""}
+  el.innerHTML=`${sheet?`<div class="hand"></div><button class="round" id="joinX" aria-label="Close">${ICON.x}</button>${LOGO}`:""}<${T} ${sheet?'id="joinTitle"':""}>${title}</${T}>${sub?`<p class="muted" ${sheet?"":'style="margin-top:8px"'}>${sub}</p>`:""}
     ${mode==="up"&&!invite?`<ul class="ticks"><li>${ICON.tick}<span>Free to use, no payment details needed</span></li><li>${ICON.tick}<span>Your binder on every phone and computer</span></li><li>${ICON.tick}<span>Set progress, Pokédex, wishlist and value over time</span></li>${sheet?"":`<li>${ICON.tick}<span>Your own photos of your cards</span></li>`}</ul>`:""}${msg}
     <form class="auth"><label><span>Email</span><input class="field" type="email" name="e" required autocomplete="email" value="${esc(authEmail)}"></label>
     ${mode!=="reset"?`<label><span>Password</span><input class="field" type="password" name="p" required ${mode==="up"?'minlength="8" maxlength="72" placeholder="At least 8 characters"':""} autocomplete="${mode==="up"?"new-password":"current-password"}"></label>`:""}
@@ -1853,9 +2138,9 @@ function authForm(el,sheet){
   });
 }
 const join=$("join");
-function openJoin(){if(!sb){toast("Accounts didn’t load. Check your connection and refresh the page.");return}mode="up";authMsg="";join.innerHTML='<div class="joinin"></div>';authForm(join.firstElementChild,true);join.showModal()}
-join.addEventListener("click",e=>{if(e.target===join)join.close()});
-join.addEventListener("close",()=>{if(!user)pending=null});
+function openJoin(){if(!sb){toast("Accounts didn’t load. Check your connection and refresh the page.");return}mode="up";authMsg="";fill(join,'<div class="joinin"></div>');authForm(join.firstElementChild,true);join.showModal()}
+join.addEventListener("click",e=>{if(e.target===join&&outside(join,e))join.close()});
+join.addEventListener("close",()=>{if(!user&&!join.open)pending=null});
 function drawAccount(){
   $("v-account").append($("prefs"));const el=$("accBox");
   if(!sb){el.innerHTML='<div class="panelpage"><h1>Account</h1><p class="note bad">Accounts didn’t load. Check your connection and refresh the page.</p></div>';return}
@@ -1867,13 +2152,13 @@ function drawAccount(){
   p.innerHTML=`<h1>Your account</h1>${msg}<p style="margin-top:14px"><b>${esc(user.email)}</b>${isAdmin?' <span class="badge">Admin</span>':""}</p><p class="muted" style="margin-top:4px">Your binder is saved here. Sign in on any device to open it.</p>
     <div style="margin-top:26px"><button class="btn soft" id="out">Sign out</button></div>${isAdmin?"":'<div style="margin-top:26px"><button class="link bad" id="del">Delete account and binder</button></div>'}`;
   $("out").parentElement.before($("prefs"));
-  $("out").onclick=async()=>{const{error}=await sb.auth.signOut({scope:"local"});if(error)toast("Couldn’t sign out. Try again.")};
-  if(!isAdmin)$("del").onclick=async()=>{if(!confirm("Delete your account and every card in your binder? This can’t be undone."))return;
+  $("out").onclick=async()=>{busy($("out"),true);const{error}=await sb.auth.signOut({scope:"local"});if(error){busy($("out"),false);toast("Couldn’t sign out. Try again.")}};
+  if(!isAdmin)$("del").onclick=async()=>{if(!await ask("Delete your account?","Your account and every card in your binder will be gone. This can’t be undone.","Delete",true))return;
     const{error}=await sb.rpc("delete_my_account");if(error){toast("The account wasn’t deleted. Try again.");return}await sb.auth.signOut({scope:"local"});toast("Account deleted")};
 }
-function submit(fn){return async e=>{e.preventDefault();const f=e.target,b=f.querySelector("button"),t=b.textContent;b.disabled=true;b.textContent="One moment…";authBad=false;authMsg="";
+function submit(fn){return async e=>{e.preventDefault();const f=e.target,b=f.querySelector("button");busy(b,true);authBad=false;authMsg="";
   try{await fn(f)}catch(x){authBad=true;authMsg=AUTH[x.code]||(/fetch|load failed|network/i.test(x.message)?"Couldn’t reach the server. Check your connection.":x.message)}
-  b.disabled=false;b.textContent=t;
+  busy(b,false);
   if(authBad||authMsg){if(join.open)authForm(join.firstElementChild,true);else if(view==="account")drawAccount()}}}
 
 /* ---------- admin ---------- */
@@ -1892,9 +2177,9 @@ async function loadAdmin(more){
 }
 function drawAdmin(){
   const el=$("v-admin");if(!isAdmin){el.innerHTML="";return}
-  const o=adm.over,plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+  const o=adm.over;
   if(adm.err&&!o){el.innerHTML=`<div class="panelpage"><h1>Admin</h1><p class="note bad" role="alert">${esc(adm.err)}</p><button class="btn" id="admAgain" style="margin-top:16px">Load again</button></div>`;$("admAgain").onclick=()=>loadAdmin();return}
-  if(!o){el.innerHTML='<div class="panelpage"><h1>Admin</h1><p class="muted" style="margin-top:14px">Loading…</p></div>';return}
+  if(!o){el.innerHTML='<div class="panelpage"><h1>Admin</h1></div><div class="sk" style="height:64px;margin:18px 0 34px"></div>'+skRows(4);return}
   if(!$("admList")){
     el.innerHTML=`<div class="panelpage" style="max-width:none"><h1>Admin</h1></div><dl class="stats" id="admStats"></dl>
       <div class="block"><h2>Accounts</h2><form class="combo" id="admForm" role="search" style="margin-top:12px;max-width:560px"><input id="admQ" type="search" placeholder="Search by email" aria-label="Search accounts by email" enterkeyhint="search"><button class="go" aria-label="Search">${ICON.search}</button></form><div id="admList"></div></div>
@@ -1906,9 +2191,9 @@ function drawAdmin(){
   $("admList").innerHTML=(adm.rows.map(r=>`<details class="acct"><summary><b>${esc(r.email)}${r.admin?'<span class="badge">Admin</span>':""}${r.blocked?'<span class="badge bad">Blocked</span>':""}</b><span>Joined ${day(r.created_at)}, ${plural(+r.cards,"card")}</span><span class="v">${esc(fmt(worth(r.value_eur,r.value_usd),cur))}</span></summary>
     <div class="do"><p>Last signed in: ${day(r.last_sign_in_at)}</p>${r.admin?"<p>Admin accounts can’t be blocked or deleted here.</p>":`<button class="btn small soft" data-block="${esc(r.id)}">${r.blocked?"Unblock":"Block"}</button><button class="link bad" data-kill="${esc(r.id)}">Delete account</button>`}</div></details>`).join("")||`<p class="muted" style="margin-top:16px">${adm.q?"No account matches that.":"No accounts yet."}</p>`)+(adm.rows.length<adm.total?`<button class="btn small soft" id="admMore" style="margin-top:16px">Show more</button>`:"");
   if($("admMore"))$("admMore").onclick=()=>loadAdmin(true);
-  const act=async(b,fn,args,ok)=>{b.disabled=true;const{error}=await sb.rpc(fn,args);if(error){toast(error.code==="P0001"?error.message:"That didn’t work. Try again.");b.disabled=false;return}toast(ok);loadAdmin()};
-  el.querySelectorAll("[data-block]").forEach(b=>b.onclick=()=>{const r=adm.rows.find(x=>x.id===b.dataset.block);if(!r.blocked&&!confirm(`Block ${r.email}? They’ll be signed out and can’t use their account until you unblock it.`))return;act(b,"admin_set_blocked",{target:r.id,block:!r.blocked},r.blocked?"Account unblocked":"Account blocked")});
-  el.querySelectorAll("[data-kill]").forEach(b=>b.onclick=()=>{const r=adm.rows.find(x=>x.id===b.dataset.kill);if(confirm(`Delete ${r.email} and their ${plural(+r.cards,"card")}? This can’t be undone.`))act(b,"admin_delete_account",{target:r.id},"Account deleted")});
+  const act=async(b,fn,args,ok)=>{busy(b,true);const{error}=await sb.rpc(fn,args);if(error){toast(error.code==="P0001"?error.message:"That didn’t work. Try again.");busy(b,false);return}toast(ok);loadAdmin()};
+  el.querySelectorAll("[data-block]").forEach(b=>b.onclick=async()=>{const r=adm.rows.find(x=>x.id===b.dataset.block);if(!r.blocked&&!await ask("Block this account?",`${r.email} will be signed out and can’t use the account until you unblock it.`,"Block",true))return;act(b,"admin_set_blocked",{target:r.id,block:!r.blocked},r.blocked?"Account unblocked":"Account blocked")});
+  el.querySelectorAll("[data-kill]").forEach(b=>b.onclick=async()=>{const r=adm.rows.find(x=>x.id===b.dataset.kill);if(await ask("Delete this account?",`${r.email} and their ${plural(+r.cards,"card")} will be gone. This can’t be undone.`,"Delete",true))act(b,"admin_delete_account",{target:r.id},"Account deleted")});
   $("admTop").innerHTML=o.top.length?`<h2>Most saved cards</h2><div class="toplist">${o.top.map(c=>{const l=readRef(c.card_id)[0];return`<button class="pocket" data-card="${esc(c.card_id)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.card_id)}"`}>${esc(c.name)}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}</div><div class="cap"><b class="nm">${named(l,c.name)}</b><span class="muted">${plural(+c.owners,"person").replace("persons","people")}</span></div></button>`}).join("")}</div>`:"";
   fillArt();
 }
@@ -1918,11 +2203,18 @@ async function loadMore(my){
   const[w,d]=await Promise.all([sb.from(W).select("*").order("added_at").limit(1000),sb.from("value_days").select("day,eur,usd").order("day",{ascending:false}).limit(1000)]);
   if(my!==seq)return;if(!w.error)wishes=w.data;if(!d.error)days=d.data.reverse();
 }
-let seq=0;
+let seq=0,loading=false;
 async function enter(){
-  const my=++seq;loadError="";
-  try{const d=await loadCloud();if(my!==seq)return;items=d;await moveGuest();loadPhotos();await loadMore(my);if(my!==seq)return}
+  const my=++seq;loadError="";loading=true;if(view==="binder")drawBinder();const more=loadMore(my).catch(()=>{});
+  try{const d=await loadCloud();if(my!==seq)return;items=d}
   catch{if(my!==seq)return;loadError="Your binder didn’t load. Your cards are still saved."}
+  loading=false;
+  if(!loadError){
+    /* a card that can't be moved stays on this phone and must not hide the binder */
+    try{await moveGuest()}catch(e){toast(full(e)||"Some cards on this phone couldn’t be moved yet. They’re still saved here.")}
+    if(my!==seq)return;loadPhotos();if(!pending)render();
+  }
+  await more;if(my!==seq)return;
   if(pending&&!loadError){const p=pending;pending=null;try{if(p.all){const bad=await addAll(p.all);toast(bad||"Added to your binder")}else if(p.wish){await addWish(p.o);tab="wish";toast("On your wishlist")}else{await addItem(p.o,p.qty);toast("Added to your binder")}}catch(e){toast(full(e)||"You’re signed in, but the card didn’t save. Add it again.")}}
   render();
 }
@@ -1935,24 +2227,79 @@ if(sb)sb.auth.onAuthStateChange((ev,s)=>{
   /* Work is moved out of this callback because Supabase holds a lock while it runs */
   setTimeout(()=>{
     if(ev==="PASSWORD_RECOVERY"){recovering=true;go("account")}
-    const next=s?.user||null;if(next?.id===user?.id){if(next)user=next;return}
+    const next=s?.user||null,first=starting;starting=false;if(next?.id===user?.id){if(next)user=next;else if(first)render();return}
     user=next;authMsg="";authBad=false;adm={q:"",rows:[],total:0,over:null,err:""};$("v-admin").innerHTML="";wishes=[];days=[];tried.clear();if(sheet.open)sheet.close();
-    if(user){const saved=!!pending;items=[];if(join.open)join.close();checkAdmin();enter();if((view==="account"||saved)&&!recovering)go("binder")}
-    else{seq++;isAdmin=false;loadError="";mode="in";items=store.get("np_guest",[]);if(view==="admin")go("account");else render()}
+    if(user){const saved=!!pending;items=[];loading=true;if(join.open)join.close();checkAdmin();enter();if((view==="account"||saved)&&!recovering)go("binder")}
+    else{seq++;isAdmin=false;loading=false;loadError="";trade={a:[],b:[]};keepTrade();mode="in";items=store.get("np_guest",[]);if(view==="admin")go("account");else render()}
   },0);
 });
 
 /* ---------- pages ---------- */
-function render(){
-  drawFan();$("navAcc").innerHTML=user?ICON.me:"<span>Sign in</span>";user?$("navAcc").setAttribute("aria-label","Account"):$("navAcc").removeAttribute("aria-label");$("navAdmin").hidden=!isAdmin;$("freeLine").hidden=!!user;document.documentElement.dataset.home=user?"in":"out";
-  if(view==="binder"){drawBinder();refreshPrices();if(tab==="trade")refreshTrade()}if(view==="share")drawShared();if(view==="account")drawAccount();if(view==="admin")drawAdmin();
+/* someone who was signed in last time sees their own site at once, before the server has answered */
+let starting=false;try{starting=!!sb&&!!localStorage.getItem("sb-bzqhchbyvmrntvicycyv-auth-token")}catch{}
+function render(all){
+  const me=user||starting;
+  drawFan();$("navAcc").innerHTML=me?ICON.me:"<span>Sign in</span>";me?$("navAcc").setAttribute("aria-label","Account"):$("navAcc").removeAttribute("aria-label");$("navAdmin").hidden=!isAdmin;$("freeLine").hidden=!!me;root.dataset.home=me?"in":"out";
+  if(view==="binder"){if(starting)loading=true;all?drawBinder():softBinder();refreshPrices();if(tab==="trade")refreshTrade()}if(view==="share")drawShared();
+  /* a half filled in form is left alone */
+  if(view==="account"&&(all||user||recovering||![...$("accBox").querySelectorAll("form input")].some(i=>i.value)))drawAccount();
+  if(view==="admin")drawAdmin();
 }
-function go(v){
-  if(v!=="share"&&readLink()){history.replaceState(null,"",location.pathname+location.search);guestBook=null}
-  view=v;document.documentElement.dataset.view=v;tint();for(const k of["scan","binder","share","account","admin"])$("v-"+k).hidden=k!==v;
+/* Every page is a step the back button knows. y is how far down it was left. */
+const place0=()=>({v:view,t:tab,...(view==="binder"&&setOpen?{s:{l:setOpen.l,id:setOpen.id,step:setOpen.step}}:{})});
+const stamp=()=>{const st=place0();if(!guard)hist(()=>history.replaceState(st,""))};
+const leaveMark=()=>{const y=scrollY;if(!guard)hist(()=>history.replaceState({...history.state,y},""))};
+/* a new page. The step of a dialog that has just closed is used up for it. */
+function newStep(url=""){
+  const st=place0();
+  if(guard){clearTimeout(unguard);guard=false;hist(()=>history.replaceState(st,"",url))}else hist(()=>history.pushState(st,"",url));
+}
+let begun=false;try{history.scrollRestoration="manual"}catch{}
+function go(v,back){
+  const was=view,moved=begun&&v!==was,clean=location.pathname+location.search;
+  if(moved&&!back)leaveMark();
+  view=v;if(v!=="share")guestBook=null;if(was==="binder"&&v!=="binder"&&!back)setOpen=null;
+  if(!begun)history.replaceState(place0(),"");
+  else if(!back&&!topDialog()){
+    if(guard||moved)newStep(v==="share"?location.href:clean);else stamp();
+  }
+  root.dataset.view=v;tint();for(const k of["scan","binder","share","account","admin"])$("v-"+k).hidden=k!==v;
   document.querySelectorAll("nav [data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-  if(v!=="scan"&&stream)camOff();render();if(v==="admin")loadAdmin();scrollTo(0,0);
+  if(v!=="scan"&&stream)camOff();if(v==="admin")loadAdmin();render(true);
+  if(moved){scrollTo(0,back?.y||0);if(!calm()&&!noFade)$("v-"+v).animate([{opacity:0,transform:"translateY(10px)"},{}],{duration:240,easing:EASE})}
+  else if(begun&&!back)scrollTo({top:0,behavior:calm()?"auto":"smooth"});
+  begun=true;
 }
+addEventListener("popstate",e=>{
+  if(popping){if(!guard){const st=place0();queue.unshift(()=>history.replaceState(st,""))}popped();return}
+  const d=topDialog(),st=e.state;noFade=!!e.hasUAVisualTransition;
+  try{
+    if(d){guard=false;goBack(d);if(topDialog())opened();return}
+    if(st?.guard){guard=true;closed(dlg);return} /* going forward to something that was closed */
+    guard=false;if(!st)return;
+    if(readLink()){if(view!=="share")openShared(readLink(),{y:st.y});return}
+    const had=!!setOpen,same=st.v===view;tab=TABS[st.t]?st.t:tab;setOpen=st.v==="binder"&&st.s?{...st.s,f:"all"}:null;go(st.v,{y:st.y});
+    if(same){scrollTo(0,st.y||0);if(st.v==="binder"&&had!==!!setOpen&&!noFade)slideIn(setOpen?1:-1)}
+  }finally{noFade=false}
+});
+$("privacy").onclick=()=>openSheet("Privacy",`<div class="plain">
+  <div><b>With an account</b><p>The site saves your email, a scrambled version of your password, your cards and what you paid, your own card photos, your wishlist and what your binder was worth each day. It’s stored with Supabase in London.</p></div>
+  <div><b>Without an account</b><p>Your cards stay on this device.</p></div>
+  <div><b>Scanning</b><p>Cards are read on your phone. A photo is only sent to the site if you save it with a card.</p></div>
+  <div><b>Who can see it</b><p>The site owner can see your email, when you joined and last signed in, and how many cards you have and their value. Other people see your cards only if you share your link.</p></div>
+  <div><b>Other services</b><p>To work, the page loads from GitHub and gets card data and pictures from TCGdex and TCGplayer, exchange rates from Frankfurter and the card reader from jsDelivr. As with any website, they can see your internet address.</p></div>
+  <div><b>No ads, no tracking</b><p>Only what keeps you signed in and your settings are stored in your browser.</p></div>
+  <div><b>Deleting</b><p>“Delete account” on the account page removes everything straight away.</p></div></div>`);
+/* ---------- a newer version of the site ---------- */
+let looked=0;
+async function lookForNew(){
+  if(Date.now()-looked<6e5)return;looked=Date.now();
+  try{const{v}=await(await fetch("version.json?t="+Date.now(),{cache:"no-store"})).json();
+    if(!/^[\w.-]{4,40}$/.test(v)||v===BUILD||store.get("np_seen","")===v||topDialog())return;store.set("np_seen",v);
+    toast("There’s a newer version",{t:"Refresh",f:()=>location.replace(location.pathname+"?v="+v+location.hash)})}catch{}
+}
+setTimeout(lookForNew,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)lookForNew()});
+addEventListener("offline",()=>toast("You’re offline. Changes can’t be saved until you’re back."));
 const showLang=()=>{document.querySelectorAll(".langsel").forEach(x=>x.value=lang);document.querySelector(".langnow").textContent=lang==="any"?"Any":LANGS[lang][1].toUpperCase();document.querySelector(".langlong").textContent=lang==="any"?"Any language":langName(lang)};
 document.querySelectorAll(".langsel").forEach(x=>{x.innerHTML='<option value="any">Any language</option>'+Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");x.onchange=()=>{lang=x.value;store.set("np_lang",lang);showLang()}});showLang();
 const drawCur=()=>{$("cur").value=cur;$("curNow").textContent={GBP:"£ Pounds",EUR:"€ Euros",USD:"$ US dollars"}[cur]};
