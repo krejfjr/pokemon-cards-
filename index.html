@@ -38,7 +38,7 @@ header{padding-top:env(safe-area-inset-top)}
 header .wrap{display:flex;align-items:center;gap:4px;min-height:64px;padding-right:12px}
 .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;letter-spacing:-.02em;background:none;border:0;padding:6px 0;margin-right:auto}
 .brand svg{width:28px;height:28px;stroke:none;flex:none}
-.money{position:relative;display:grid;place-items:center;font-weight:500;font-size:18px;min-width:44px;height:44px;border-radius:99px}
+.money{position:relative}
 .money select,.pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .money:focus-within,.pick:focus-within{outline:3px solid #1F5BFF;outline-offset:2px}
 .tools{display:flex}
@@ -80,15 +80,21 @@ form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
 
 /* home: sized so the whole page fits between the header and the bar */
 #v-scan{display:flex;flex-direction:column}#v-scan>.wrap{width:100%}#v-scan[hidden]{display:none}
-.hero{text-align:center;padding-top:6px}
-.fan{display:grid;justify-items:center;margin-top:clamp(18px,4svh,40px)}
-.fan button{padding:0;border:0;background:none;display:grid;justify-items:center;gap:16px;max-width:100%}
-.fan .face{position:relative;display:block;width:clamp(124px,(100svh - 424px)*.727,min(70vw,280px));aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;background:var(--wash);box-shadow:0 18px 36px -14px rgba(23,23,26,.34);transition:transform .2s}
-.fan button:active .face{transform:scale(.98)}
+.hero{padding-top:10px}
+.hero h1{font-size:clamp(32px,min(11.300vw,6.300svh),68px);line-height:1.02;letter-spacing:-.045em}
+/* a row of cards to swipe: the middle one is full size, the others sit behind it */
+.fan{--w:clamp(118px,(100svh - 516px)*.727,min(60vw,252px));position:relative;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:clamp(2px,1.800svh,20px) -20px 0;padding:12px calc(50% - var(--w)*.35) 34px;overscroll-behavior-x:contain}
+.fan::-webkit-scrollbar{display:none}
+[data-home=in] .fan{--w:clamp(124px,(100svh - 452px)*.727,min(60vw,252px))}
+.fan button{position:relative;flex:none;width:calc(var(--w)*.7);padding:0;border:0;background:none;display:grid;justify-items:center;justify-content:center;scroll-snap-align:center}
+.fan .face{position:relative;display:block;width:var(--w);aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;background:var(--wash);box-shadow:0 14px 26px -12px rgba(23,23,26,.42);transform:scale(calc(1 - .16*var(--k,1)));will-change:transform}
 .fan img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
-.fan .cap{display:flex;align-items:baseline;gap:10px;font-size:17px;color:var(--soft)}
-.fan .tag{font-weight:600;font-size:20px;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums}
-.act{width:100%;padding-top:clamp(18px,4svh,40px);display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:560px}
+.fan:focus-visible{outline-offset:-3px}
+.fancap{display:grid;justify-items:center;gap:13px;text-align:center}
+.fancap p{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 10px;font-size:17px;color:var(--soft);min-height:28px}
+.fancap b{font-weight:600;font-size:20px;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:7px}.dots i{width:7px;height:7px;border-radius:9px;background:var(--edge);transition:width .2s,background .2s}.dots .on{width:18px;background:var(--ink)}
+.act{width:100%;padding-top:clamp(16px,3svh,30px);display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:560px}
 .free{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:16px;line-height:1.350;color:var(--soft)}
 .free p{flex:1}.free b{color:var(--ink)}
 [data-found] .hero{display:none}
@@ -147,6 +153,11 @@ form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
 .start .btn{margin-top:24px}.start .btn svg{stroke:currentColor}
 
 /* account and forms */
+.prefs{max-width:460px;margin-top:26px;border-bottom:1px solid var(--line)}
+.prefs>*{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:0;border:0;border-top:1px solid var(--line);background:none;font-size:17px;text-align:left}
+.prefs [hidden]{display:none}
+.prefs .now{display:flex;align-items:center;gap:6px;color:var(--soft)}
+.prefs svg{width:19px;height:19px;color:var(--soft)}
 .panelpage{max-width:460px;padding-top:12px}
 .panelpage h1{font-size:clamp(30px,8.200vw,44px)}
 .ticks{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:9px}
@@ -402,8 +413,9 @@ footer p{max-width:66ch}
  header .wrap{min-height:80px;padding-right:20px;gap:8px}
  .brand{order:0}.bar1{order:1;position:static;box-shadow:none;display:flex;height:auto;padding:0;gap:4px}
  .bar1 button{min-width:0;height:44px;padding:0 16px}.bar1 #camOn{order:3;height:46px;padding:0 20px;font-size:16px;margin:0 8px}
- .money{order:2}.tools{order:3}
- .hero{padding-top:24px}
+ .tools{order:3}
+ .hero{padding-top:24px;text-align:center}.hero h1{font-size:52px}
+ .fan{max-width:900px;margin-left:auto;margin-right:auto;-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000);mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000)}
  .act{margin:0 auto}
  .results{grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 18px}
  .toplist{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -428,16 +440,24 @@ footer p{max-width:66ch}
 <body>
 <header><div class="wrap">
   <button class="brand" data-go="scan" aria-label="Ninepocket home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#16140F"/><rect x="9" y="7.5" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="19.25" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="19.75" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="30.5" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><g transform="rotate(11 30 19)"><rect x="21.500" y="7" width="17" height="23.500" rx="3.200" fill="#FFCB2B" stroke="#16140F" stroke-width="2.600"/><path d="M30 13.200l1.750 3.750 4.050.5-3 2.800.8 4.050-3.600-2-3.600 2 .8-4.050-3-2.800 4.050-.5z" fill="#16140F"/></g></svg>Ninepocket</button>
-  <label class="money"><span class="sr">Currency</span><span id="curNow" aria-hidden="true">£</span><select id="cur"><option value="GBP">£ Pounds</option><option value="EUR">€ Euros</option><option value="USD">$ US dollars</option></select></label>
-  <nav class="tools" aria-label="Account"><button data-go="admin" id="navAdmin" aria-label="Admin" hidden><svg viewBox="0 0 24 24"><path d="M12 3.500 5 6v5.500c0 4.300 2.900 7.500 7 9 4.100-1.500 7-4.700 7-9V6z"/><path d="m9.200 12 2 2 3.600-3.800"/></svg></button><button data-go="account" id="navAcc"><span>Sign in</span></button></nav>
+  <nav class="tools" aria-label="Account"><button data-go="account" id="navAcc"><span>Sign in</span></button></nav>
   <nav class="bar1" aria-label="Main"><button data-go="scan">Home</button><button id="camOn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button><button data-go="binder">Binder</button></nav>
 </div></header>
 
 <main>
 <section id="v-scan">
   <div class="hero wrap">
-    <h1>What’s your card worth?</h1>
-    <div class="fan" id="fan"><button data-card="base1-4" aria-label="Charizard, Base Set"><span class="face"><img alt="" src="https://assets.tcgdex.net/en/base/base1/4/high.webp"></span><span class="cap">Charizard, Base Set<b class="tag" hidden></b></span></button></div>
+    <h1>What’s your<br>card worth?</h1>
+    <div class="fan" id="fan" role="group" aria-label="Well-known cards">
+      <button data-card="base1-2" data-name="Blastoise, Base Set" aria-label="Blastoise, Base Set"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/base/base1/2/high.webp"></span></button>
+      <button data-card="sv03.5-199" data-name="Charizard ex, 151" aria-label="Charizard ex, 151"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/sv/sv03.5/199/high.webp"></span></button>
+      <button data-card="base1-58" data-name="Pikachu, Base Set" aria-label="Pikachu, Base Set"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/base/base1/58/high.webp"></span></button>
+      <button data-card="base1-4" data-name="Charizard, Base Set" aria-label="Charizard, Base Set"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/base/base1/4/high.webp"></span></button>
+      <button data-card="swsh7-215" data-name="Umbreon VMAX, Evolving Skies" aria-label="Umbreon VMAX, Evolving Skies"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/swsh/swsh7/215/high.webp"></span></button>
+      <button data-card="base1-10" data-name="Mewtwo, Base Set" aria-label="Mewtwo, Base Set"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/base/base1/10/high.webp"></span></button>
+      <button data-card="base1-15" data-name="Venusaur, Base Set" aria-label="Venusaur, Base Set"><span class="face"><img alt="" decoding="async" src="https://assets.tcgdex.net/en/base/base1/15/high.webp"></span></button>
+    </div>
+    <div class="fancap" aria-hidden="true"><p><span id="fanName"></span><b id="fanCost"></b></p><div class="dots" id="dots"></div></div>
   </div>
   <div class="wrap act">
     <form class="combo" id="searchForm" role="search">
@@ -453,7 +473,9 @@ footer p{max-width:66ch}
 </section>
 <section id="v-binder" class="wrap" hidden></section>
 <section id="v-share" class="wrap" hidden></section>
-<section id="v-account" class="wrap" hidden></section>
+<section id="v-account" class="wrap" hidden><div id="accBox"></div>
+  <div class="prefs" id="prefs"><label class="money"><span>Currency</span><span class="now" aria-hidden="true"><span id="curNow">£ Pounds</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span><select id="cur"><option value="GBP">£ Pounds</option><option value="EUR">€ Euros</option><option value="USD">$ US dollars</option></select></label>
+  <button data-go="admin" id="navAdmin" hidden><span>Admin</span><svg viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></svg></button></div></section>
 <section id="v-admin" class="wrap" hidden></section>
 <footer class="wrap muted"><p>Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</p></footer>
 </main>
@@ -1045,9 +1067,20 @@ $("file").onchange=async e=>{
 };
 
 /* ---------- home page cards ---------- */
-const fanCards={};
-function drawFan(){document.querySelectorAll("#fan button").forEach(b=>{const v=fanCards[b.dataset.card],t=b.querySelector(".tag");if(v&&t){t.textContent=show(v);t.hidden=false}})}
-async function loadFan(){await Promise.all([...document.querySelectorAll("#fan button")].map(async b=>{try{const c=await api("/cards/"+b.dataset.card);const v=c&&variants(c).find(x=>x.price_eur!=null||x.price_usd!=null);if(v)fanCards[c.id]=v}catch{}}));drawFan()}
+const fanCards={},fan=$("fan");let fanAt=1+Math.floor(Math.random()*(fan.children.length-2));
+$("dots").innerHTML="<i></i>".repeat(fan.children.length);
+function fanText(){const b=fan.children[fanAt],v=fanCards[b.dataset.card];$("fanName").textContent=b.dataset.name;$("fanCost").textContent=v?show(v):"";[...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===fanAt))}
+const fanTo=(i,smooth)=>{const b=fan.children[i];fan.scrollTo({left:b.offsetLeft+b.offsetWidth/2-fan.clientWidth/2,behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"instant"})};
+/* sizes follow the finger: 0 in the middle of the row, 1 for the cards next to it */
+function fanMove(){if(!fan.clientWidth)return;const mid=fan.scrollLeft+fan.clientWidth/2;let at=0,min=1e9;
+  [...fan.children].forEach((b,i)=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid)/b.offsetWidth;b.style.setProperty("--k",Math.min(1,d).toFixed(3));b.style.zIndex=9-Math.round(d);if(d<min){min=d;at=i}});
+  if(at!==fanAt){fanAt=at;fanText()}}
+fan.addEventListener("scroll",fanMove,{passive:true});
+/* a tap on a card at the side brings it to the middle, a tap on the middle one opens it */
+fan.addEventListener("click",e=>{const i=[...fan.children].indexOf(e.target.closest("button"));if(i>=0&&i!==fanAt){e.stopPropagation();fanTo(i,true)}});
+{let w=0;new ResizeObserver(()=>{const n=fan.clientWidth+"/"+fan.children[0].offsetWidth;if(!fan.clientWidth){w=0;return}if(n===w)return;w=n;fanTo(fanAt);fanMove()}).observe(fan)}
+function drawFan(){[...fan.children].forEach(b=>{const v=fanCards[b.dataset.card];b.setAttribute("aria-label",b.dataset.name+(v?", "+show(v):""))});fanText()}
+async function loadFan(){await Promise.all([...fan.children].map(async b=>{try{const c=await api("/cards/"+b.dataset.card);const v=c&&variants(c).find(x=>x.price_eur!=null||x.price_usd!=null);if(v)fanCards[c.id]=v}catch{}}));drawFan()}
 
 /* ---------- card panel ---------- */
 const dlg=$("dlg");
@@ -1681,7 +1714,7 @@ function openJoin(){if(!sb){toast("Accounts didn’t load. Check your connection
 join.addEventListener("click",e=>{if(e.target===join)join.close()});
 join.addEventListener("close",()=>{if(!user)pending=null});
 function drawAccount(){
-  const el=$("v-account");
+  $("v-account").append($("prefs"));const el=$("accBox");
   if(!sb){el.innerHTML='<div class="panelpage"><h1>Account</h1><p class="note bad">Accounts didn’t load. Check your connection and refresh the page.</p></div>';return}
   el.innerHTML='<div class="panelpage"></div>';const p=el.firstElementChild,msg=authMsg?`<p class="note ${authBad?"bad":""}" role="${authBad?"alert":"status"}">${esc(authMsg)}</p>`:"";
   if(recovering){
@@ -1689,7 +1722,8 @@ function drawAccount(){
     p.querySelector("form").onsubmit=submit(async f=>{const{error}=await sb.auth.updateUser({password:f.p.value});if(error)throw error;recovering=false;authMsg="Password saved."});return}
   if(!user){authForm(p,false);return}
   p.innerHTML=`<h1>Your account</h1>${msg}<p style="margin-top:14px"><b>${esc(user.email)}</b>${isAdmin?' <span class="badge">Admin</span>':""}</p><p class="muted" style="margin-top:4px">Your binder is saved here. Sign in on any device to open it.</p>
-    <div style="margin-top:22px"><button class="btn soft" id="out">Sign out</button></div>${isAdmin?"":'<div style="margin-top:26px"><button class="link bad" id="del">Delete account and binder</button></div>'}`;
+    <div style="margin-top:26px"><button class="btn soft" id="out">Sign out</button></div>${isAdmin?"":'<div style="margin-top:26px"><button class="link bad" id="del">Delete account and binder</button></div>'}`;
+  $("out").parentElement.before($("prefs"));
   $("out").onclick=async()=>{const{error}=await sb.auth.signOut({scope:"local"});if(error)toast("Couldn’t sign out. Try again.")};
   if(!isAdmin)$("del").onclick=async()=>{if(!confirm("Delete your account and every card in your binder? This can’t be undone."))return;
     const{error}=await sb.rpc("delete_my_account");if(error){toast("The account wasn’t deleted. Try again.");return}await sb.auth.signOut({scope:"local"});toast("Account deleted")};
@@ -1767,7 +1801,7 @@ if(sb)sb.auth.onAuthStateChange((ev,s)=>{
 
 /* ---------- pages ---------- */
 function render(){
-  drawFan();$("navAcc").innerHTML=user?ICON.me:"<span>Sign in</span>";user?$("navAcc").setAttribute("aria-label","Account"):$("navAcc").removeAttribute("aria-label");$("navAdmin").hidden=!isAdmin;$("freeLine").hidden=!!user;
+  drawFan();$("navAcc").innerHTML=user?ICON.me:"<span>Sign in</span>";user?$("navAcc").setAttribute("aria-label","Account"):$("navAcc").removeAttribute("aria-label");$("navAdmin").hidden=!isAdmin;$("freeLine").hidden=!!user;document.documentElement.dataset.home=user?"in":"out";
   if(view==="binder"){drawBinder();refreshPrices();if(tab==="trade")refreshTrade()}if(view==="share")drawShared();if(view==="account")drawAccount();if(view==="admin")drawAdmin();
 }
 function go(v){
@@ -1778,7 +1812,7 @@ function go(v){
 }
 const showLang=()=>{document.querySelectorAll(".langsel").forEach(x=>x.value=lang);document.querySelector(".langnow").textContent=lang==="any"?"Any":LANGS[lang][1].toUpperCase();document.querySelector(".langlong").textContent=lang==="any"?"Any language":langName(lang)};
 document.querySelectorAll(".langsel").forEach(x=>{x.innerHTML='<option value="any">Any language</option>'+Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");x.onchange=()=>{lang=x.value;store.set("np_lang",lang);showLang()}});showLang();
-const drawCur=()=>{$("cur").value=cur;$("curNow").textContent={GBP:"£",EUR:"€",USD:"$"}[cur]};
+const drawCur=()=>{$("cur").value=cur;$("curNow").textContent={GBP:"£ Pounds",EUR:"€ Euros",USD:"$ US dollars"}[cur]};
 $("cur").onchange=e=>{cur=e.target.value;store.set("np_cur",cur);drawCur();render();drawCosts()};drawCur();
 if(readLink()&&sb)openShared(readLink());else go(invite?"account":"scan");loadRates();loadFan();
 </script>
