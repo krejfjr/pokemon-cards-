@@ -1363,6 +1363,9 @@ const setSize=s=>s?.cardCount?.official||s?.cardCount?.total||0;
 function ownedBySet(){const m=new Map();for(const i of items){const[l,id,no]=refSet(i.card_id),k=l+"|"+id;if(!m.has(k))m.set(k,new Set());m.get(k).add(no)}return m}
 const progress=(have,s)=>{const off=setSize(s),n=[...have].filter(x=>inMain(x,off)).length;return{off,n,extra:have.size-n}};
 const setRow=(l,s,have)=>{const g=progress(have,s);return`<button class="setrow" data-set="${esc(l+"|"+s.id)}"><span><b>${esc(s.name)}</b><em>${g.n} of ${g.off||"?"}</em></span><small>${esc(s.id)}, ${esc(langName(l))}${g.extra?`, plus ${g.extra} special`:""}</small><div class="meter"><i style="width:${g.off?Math.min(100,g.n/g.off*100):0}%"></i></div></button>`};
+/* our Korean list has no dates, but the codes follow the eras: M, SV, S, SM, XY, BW, DP */
+const era=id=>/^M/.test(id)?0:/^SV/i.test(id)?1:/^SM/i.test(id)?3:/^S/.test(id)?2:/^(xy|cp|x30|y30)/i.test(id)?4:/^bw/.test(id)?5:6;
+const newestKo=a=>[...a].sort((x,y)=>era(x.id)-era(y.id)||/^[A-Za-z]+\d/.test(y.id)-/^[A-Za-z]+\d/.test(x.id)||y.id.localeCompare(x.id,"en",{numeric:true}));
 async function drawSets(box){
   if(setOpen)return drawSet(box);
   setLang??=lang!=="any"?lang:[...ownedBySet().keys()][0]?.split("|")[0]||"en";
@@ -1370,7 +1373,7 @@ async function drawSets(box){
     <div class="block"><h2>All sets</h2><div class="combo" style="margin-top:12px"><label class="pick"><span aria-hidden="true" id="setLangNow">${LANGS[setLang][1].toUpperCase()}</span><select id="setLang" aria-label="Language of the sets">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===setLang?"selected":""}>${v[0]}</option>`).join("")}</select></label><input id="setFind" type="search" placeholder="Find a set" aria-label="Find a set" value="${esc(setFind)}"></div><div id="allSets" class="rows"></div></div>`;
   const have=ownedBySet();
   const all=async()=>{const l=setLang,el=$("allSets");el.innerHTML='<p class="muted" style="margin-top:12px">Loading…</p>';
-    try{const list=[...await getSets(l)].reverse();if(!el.isConnected||l!==setLang)return;
+    try{const list=l==="ko"?newestKo(await getSets(l)):[...await getSets(l)].reverse();if(!el.isConnected||l!==setLang)return;
       const f=setFind.trim().toLowerCase(),hit=f?list.filter(s=>(s.name+" "+s.id).toLowerCase().includes(f)):list;
       el.innerHTML=hit.slice(0,setShow).map(s=>setRow(l,s,have.get(l+"|"+s.id)||new Set())).join("")+(hit.length>setShow?'<button class="btn small soft" id="setMore" style="margin-top:14px">Show more</button>':"")||'<p class="muted" style="margin-top:12px">No set matches that.</p>';
       if($("setMore"))$("setMore").onclick=()=>{setShow+=60;all()}}
