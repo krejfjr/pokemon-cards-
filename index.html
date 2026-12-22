@@ -246,24 +246,24 @@ dialog:focus{outline:none}
 .step button{width:46px;height:56px;border:0;background:none;font-size:23px;font-weight:600}
 .step output{min-width:20px;text-align:center;font-weight:700;font-size:18px}
 
-/* Pull the details down and the card fills the screen. --f runs from 0 (details showing) to 1 (card only). */
-@property --f{syntax:"<number>";inherits:true;initial-value:0}
+/* Pull the details down and the card fills the screen. --solo runs from 0 (details showing) to 1 (card only). */
+@property --solo{syntax:"<number>";inherits:true;initial-value:0}
 .grab,.peek{display:none}
 @media(max-width:819.98px){
- #dlg{--f:0;--w0:min(60vw,38dvh,320px);--w1:min(100vw - 24px,(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.7273,560px);
+ #dlg{--solo:0;--w0:min(60vw,38dvh,320px);--w1:min(100vw - 24px,(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.7273,560px);
   --drop:calc(max((100dvh - var(--w1)*1.375)/2,72px + env(safe-area-inset-top)) - 16px - env(safe-area-inset-top))}
- #dlg.ease{transition:--f .32s cubic-bezier(.22,.8,.3,1)}
- .big{width:calc(var(--w0) + (var(--w1) - var(--w0))*var(--f));cursor:pointer}
- .reel{margin:calc(var(--drop)*var(--f)) -20px 0}
+ #dlg.ease{transition:--solo .32s cubic-bezier(.22,.8,.3,1)}
+ .big{width:calc(var(--w0) + (var(--w1) - var(--w0))*var(--solo));cursor:pointer}
+ .reel{margin:calc(var(--drop)*var(--solo)) -20px 0}
  /* the stage grows with the card, the margin takes that growth back so the details only follow the finger */
- .stage{margin-bottom:calc((var(--drop) + (var(--w1) - var(--w0))*1.375)*var(--f)*-1)}
- .remark,.own{opacity:calc(1 - var(--f)*2.5)}
- .info{top:calc(var(--d,60dvh)*var(--f));padding-top:26px}
- .buy{transform:translateY(calc(var(--d,60dvh)*var(--f)))}
+ .stage{margin-bottom:calc((var(--drop) + (var(--w1) - var(--w0))*1.375)*var(--solo)*-1)}
+ .remark,.own{opacity:calc(1 - var(--solo)*2.5)}
+ .info{top:calc(var(--d,60dvh)*var(--solo));padding-top:26px}
+ .buy{transform:translateY(calc(var(--d,60dvh)*var(--solo)))}
  .grab,.peek{display:block;border:0;padding:0;cursor:pointer}
  .grab{position:absolute;top:0;left:50%;width:140px;height:26px;margin-left:-70px;background:none}
  .grab::before,.peek::before{content:"";position:absolute;top:10px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:#CFCBC0}
- .peek{position:fixed;inset:auto 0 0;height:calc(28px + env(safe-area-inset-bottom));background:#fff;border-radius:22px 22px 0 0;transform:translateY(calc((1 - var(--f))*100%));visibility:hidden}
+ .peek{position:fixed;inset:auto 0 0;height:calc(28px + env(safe-area-inset-bottom));background:#fff;border-radius:22px 22px 0 0;transform:translateY(calc((1 - var(--solo))*100%));visibility:hidden}
  #dlg.solo{overflow:hidden}
  #dlg.solo .stage,#dlg.solo .stage *,.peek{touch-action:pinch-zoom}
  #dlg.solo .peek{visibility:visible}
@@ -892,7 +892,7 @@ async function move(d,rest){
 /* solo: only the card shows, the details are pulled down out of view */
 let solo=false;
 const phone=()=>!matchMedia("(min-width:820px)").matches;
-const pull=(f,ease)=>{dlg.classList.toggle("ease",!!ease);dlg.style.setProperty("--f",f)};
+const pull=(f,ease)=>{dlg.classList.toggle("ease",!!ease);dlg.style.setProperty("--solo",f)};
 /* how far the details have to travel to leave the screen */
 const travel=()=>{const st=dlg.querySelector(".stage"),d=Math.max(120,innerHeight-st.offsetHeight-(parseFloat(getComputedStyle(st).marginBottom)||0));dlg.style.setProperty("--d",d+"px");return d};
 function setSolo(on,ease=true){solo=on;dlg.classList.toggle("solo",on);pull(on?1:0,ease);if(on&&dlg.open&&dlg.querySelector(".info").contains(document.activeElement))dlg.focus({preventScroll:true})}
