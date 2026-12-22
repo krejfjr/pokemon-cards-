@@ -241,7 +241,7 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
 .glide,.glide .side,.glide .big{transition:transform .26s cubic-bezier(.22,.8,.3,1),opacity .26s}
 .gone .big{transform:scale(.6);opacity:0;transform-origin:center}
 .count{font-size:15px;color:var(--soft);margin-right:4px}
-.deck,.deck :not(.chips,.chips *){touch-action:pan-y pinch-zoom}
+.deck,.deck :not(.chips,.chips *,.strip,.strip *){touch-action:pan-y pinch-zoom}
 /* on the card itself a finger only ever moves sideways */
 .deck .stage,.deck .stage *{touch-action:pinch-zoom}
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
@@ -258,6 +258,30 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
 .info{position:relative;z-index:1;background:#fff;padding:20px 24px calc(130px + env(safe-area-inset-bottom));min-height:46dvh}
 .info h2{font-size:clamp(25px,6.900vw,34px)}
 .price{font-weight:600;font-size:clamp(48px,14vw,68px);line-height:1;letter-spacing:-.05em;margin:12px 0 4px -2px;font-variant-numeric:tabular-nums}
+/* closed rows with extra facts under the prices */
+.folds{flex:none;margin-top:30px;border-bottom:1px solid var(--line)}
+.folds h3{font-size:19px;font-weight:600;letter-spacing:-.02em;margin:0 0 6px}
+.fold{border-top:1px solid var(--line)}
+.fold summary{display:flex;align-items:center;gap:8px;min-height:54px;cursor:pointer;list-style:none;font-size:16px;border-radius:6px}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary span{flex:none}
+.fold summary em{flex:1;min-width:0;font-style:normal;color:var(--soft);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold summary svg{flex:none;width:19px;height:19px;color:var(--soft);transition:transform .2s}
+.fold[open] summary svg{transform:rotate(180deg)}
+.fold .in{padding:2px 0 20px;font-size:16px;line-height:1.450}
+.fold .in p+p{margin-top:8px}
+.fold .in .link{margin-top:12px;min-height:44px}
+.tips{margin:0;display:grid;gap:12px}.tips dt{font-weight:600}.tips dd{margin:1px 0 0;color:var(--soft)}
+.tips+p{margin-top:14px}
+.strip{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -24px;padding:2px 24px 0;overscroll-behavior-x:contain}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:none;width:96px;padding:0;border:0;background:none;text-align:left;font-size:12px}
+.strip b{display:block;margin-top:7px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.strip small{display:block;font-size:13px;line-height:1.300;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip .art{position:relative;display:grid;place-items:center;text-align:center;padding:5px;aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;background:var(--wash);color:var(--soft);line-height:1.250;overflow-wrap:anywhere}
+.strip .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.fold{scroll-margin:70px 0 150px}
+.strip .pn{font-size:9px;padding:2px 5px;bottom:4px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px -24px 0;padding:4px 24px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--edge);border-radius:16px;background:none;text-align:left;min-height:56px;line-height:1.250;padding:8px 15px}
@@ -604,7 +628,7 @@ async function loadCard(ref){
     const k=await koCard(ref.slice(3));if(!k)return null;
     const j=k.ja?await api("/cards/"+encodeURIComponent(k.ja),"ja"):null,shop=shopArt(j||{});
     const base={id:k.id,ref,lang:"ko",name:k.name,localId:k.localId,set:k.set,shop,image:j?.image||shop||picUrl(k.pic)||(j?await jaPic(k.ja):null)};
-    if(j)return{...j,...base,note:"Prices are for the Japanese version of this card. Korean copies often sell for a different amount."};
+    if(j)return{...j,...base,rare:j.rarity,sort:j.category,jaSet:j.set?.id,note:"Prices are for the Japanese version of this card. Korean copies often sell for a different amount."};
     return{...base,note:"There’s no price for this Korean card yet. You can still keep it in your binder."};
   }
   const [l,id]=readRef(ref),base=isWest(l)?"en":"ja",path="/cards/"+encodeURIComponent(id);
@@ -612,6 +636,7 @@ async function loadCard(ref){
   if(!own&&!main)return null;
   const c={...(main||{}),...(own||{})};c.ref=ref;c.lang=l;
   c.shop=shopArt(own||{})||shopArt(main||{});c.image=own?.image||main?.image||c.shop||(main||l==="ja"?await jaPic(id):null);
+  c.rare=(main||own).rarity;c.sort=(main||own).category;
   if(main){c.types=main.types||c.types;if(isWest(l)||!own){c.variants_detailed=main.variants_detailed;c.variants=main.variants;c.pricing=main.pricing}}
   c.note=l==="en"||l==="ja"?"":isWest(l)?`Prices cover all European languages together, so a ${langName(l)} copy may sell for more or less.`:main?`Prices are for the Japanese release. ${langName(l)} copies often sell for a different amount.`:"";
   if(!own)c.note=`The database has no ${langName(l)} text for this card yet, so it’s shown in ${langName(base)}. ${isWest(l)?"":"Trainer cards can be numbered differently, so check it’s the same card. "}`+c.note;
@@ -1134,7 +1159,7 @@ dlg.addEventListener("pointerdown",e=>{
   const tick=e.target.closest(".tick");quiet=false;if(tick)tick.checked=tick.matches(".low");
   const stage=!!e.target.closest(".stage,.peek,.low"),many=deck?.length>1;
   if(moving||e.button||e.target.closest("[data-close]")||(e.pointerType==="mouse"&&!stage)||(stage&&!many&&!solo))return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:"",dx:0,dy:0,stage,solo,top:tick?.matches(".top"),past:false,side:many&&!e.target.closest(".chips,.buy"),down:!stage&&phone()&&dlg.scrollTop<=0};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:"",dx:0,dy:0,stage,solo,top:tick?.matches(".top"),past:false,side:many&&!e.target.closest(".chips,.strip,.buy"),down:!stage&&phone()&&dlg.scrollTop<=0};
 });
 /* Safari starts scrolling when a swipe is a little slanted, unless the touch is claimed here */
 dlg.addEventListener("touchmove",e=>{
@@ -1187,21 +1212,23 @@ dlg.addEventListener("dragstart",e=>e.preventDefault());
 dlg.addEventListener("keydown",e=>{if(deck&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();move(e.key==="ArrowRight"?1:-1)}});
 
 async function openCard(ref,startKey,list=null){
+  if(!dlg.open)trail=[];
   let c;try{c=await getCard(ref)}catch(e){toast("Couldn’t load that card. Try again.");return}
   if(!c){toast("That card isn’t in the database.");return}
   deck=list;place=list?list.findIndex(i=>i.card_id===ref&&i.variant_key===startKey):-1;
   const since=performance.now(),many=deck?.length>1;
   const scan=shot;let mine; /* a photo picked on this page: a string, null for "use the original", or undefined */
   const vs=variants(c);let sel=Math.max(0,startKey?vs.findIndex(v=>v.key===startKey):vs.findIndex(v=>v.price_eur!=null||v.price_usd!=null)),qty=1;
-  let arrive=many&&dlg.open;
+  let arrive=many&&dlg.open;const openFacts=new Set(),kept={},back=trail[trail.length-1];
+  let fresh=true;
   const draw=()=>{
     const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=mine===null?null:safePhoto(mine)||safePhoto(own?.photo),f=foreign(c.image,c.lang),l=langName(c.lang).replace(/ \(.+/,"");
     const had=new Map([...dlg.querySelectorAll(".reel img")].filter(i=>i.complete&&i.naturalWidth).map(i=>[i.src,i]));
-    const keep=dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop,none=v.price_eur==null&&v.price_usd==null;
+    const keep=!fresh&&dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop,none=v.price_eur==null&&v.price_usd==null;
     const remark=photo?"":!safeImg(c.image)?"No picture of this card yet":isClose(c.image)?"Similar card, we don’t have a picture of yours":f?`The picture is in ${f}, your card is ${l}`:"";
     dlg.innerHTML=`<div class="dlg ${many?"deck":""} ${arrive?"arrive":""}"><button class="round heart" id="wish" aria-pressed="${!!wished(c.ref)}" aria-label="On your wishlist">${ICON.heart}</button><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="stage">
       <div class="reel">${side(-2)}${side(-1)}<div class="big ${!photo&&shiny(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>${side(1)}${side(2)}</div>
-      <div class="own">${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
+      <div class="own">${back?`<button id="trail">${ICON.back}Back to ${esc(back.name)}</button>`:""}${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
     <button class="peek" data-solo="" aria-label="Show price and details"></button>${TICK("top")}${TICK("low")}
     <div class="info"><button class="grab" data-solo="1" aria-label="Show only the card"></button><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
     ${remark?`<p class="muted remark">${esc(remark)}</p>`:""}
@@ -1210,11 +1237,14 @@ async function openCard(ref,startKey,list=null){
     ${v.cm?`<a class="market" href="https://www.cardmarket.com/en/Pokemon/Products?idProduct=${v.cm}" target="_blank" rel="noopener noreferrer">Buy on Cardmarket<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5 6 18"/></svg><span class="sr">, opens in a new tab</span></a>${!isWest(c.lang)&&c.lang!=="ja"?`<p class="muted market-note">This opens the Japanese version, so check the language before you buy.</p>`:""}`:""}
     ${none?"":`<dl class="shops">${v.was?`<div><dt>30-day average</dt><dd>${esc(money(conv(v.was,"EUR")))}</dd></div>`:""}${v.low?`<div><dt>Lowest offer</dt><dd>${esc(money(conv(v.low,"EUR")))}</dd></div>`:""}<div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
     ${own&&user?`<div class="paid" id="paid">${own.paid==null?'<button class="link" id="paidAdd">Add what you paid</button>':`<button class="link" id="paidAdd">You paid ${esc(fmt(+own.paid,own.paid_cur))}${own.qty>1?" each":""}</button>${value(own)!=null&&paidOf(own)!=null?`<br>${chg((value(own)-paidOf(own))*own.qty,paidOf(own)>0?value(own)/paidOf(own)-1:null)}`:""}`}</div>`:""}
+    ${facts(c,vs,openFacts)}
     ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
     <div class="buy"><div>${own&&deck?`<button class="btn take" id="rem">Remove${own.qty>1?" one":""}</button><button class="btn sun" id="add">Add another</button>`:`<div class="step"><button data-q="-1" aria-label="One fewer">−</button><output>${qty}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn sun" id="add">Add to binder</button>`}</div>${user?"":"<p>You’ll need an account to save cards. It’s free.</p>"}</div></div></div>`;
     dlg.querySelectorAll(".reel img").forEach(i=>{const o=had.get(i.src);if(o){had.delete(i.src);o.alt=i.alt;i.replaceWith(o)}});
     sizes.disconnect();for(const q of[".stage",".head"])sizes.observe(dlg.querySelector(q));
-    dlg.scrollTop=top;const ch=dlg.querySelector(".chips");if(ch)ch.scrollLeft=keep;
+    dlg.scrollTop=top;const ch=dlg.querySelector(".chips");if(ch){ch.scrollLeft=keep;if(fresh&&sel){const b=ch.children[sel];ch.scrollLeft=b.offsetLeft-(ch.clientWidth-b.offsetWidth)/2}}fresh=false;
+    wireFacts(c,openFacts,kept,()=>({ref:c.ref,key:vs[sel].key,list:deck,shot,name:fullName(c.lang,c.name),top:dlg.scrollTop}));
+    if($("trail"))$("trail").onclick=()=>{const t=trail.pop();shot=t.shot;openCard(t.ref,t.key,t.list)};
     const big=dlg.querySelector(".big");
     big.onpointermove=e=>{if(moving||drag?.on||(many&&e.pointerType!=="mouse"))return;const r=big.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;big.style.setProperty("--x",x*100+"%");big.style.setProperty("--y",y*100+"%");if(!matchMedia("(prefers-reduced-motion:reduce)").matches)big.style.transform=`perspective(700px) rotateY(${(x-.5)*22}deg) rotateX(${(.5-y)*22}deg)`};
     big.onpointerleave=big.onpointercancel=()=>big.style.transform="";
@@ -1262,6 +1292,119 @@ async function openCard(ref,startKey,list=null){
   draw();arrive=false;if(!dlg.open){dlg.showModal();tint();dlg.focus({preventScroll:true})}dlg.scrollTop=0;
   for(const d of[1,-1]){const n=deck?.[place+d];if(n)getCard(n.card_id).catch(()=>{})}
   return true;
+}
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+/* ---------- extra facts for collectors, each one closed until it's tapped ---------- */
+const FIRST=(c,west)=>`Look for a small 1 with the word EDITION${!west?", near the bottom left corner":/trainer/i.test(c.sort)?", in the bottom left corner":/energy/i.test(c.sort)?", in the top right corner":", on the left just under the picture"}.`;
+const STAMP={"set-logo":"The logo of the set is stamped on the card.",staff:"The word STAFF is stamped on the card. These went to people who worked at the event.","pre-release":"The word PRERELEASE is stamped on the card."};
+function tipFor(x,c){
+  const k=String(x).toLowerCase().replace(/\s+/g,"-"),west=isWest(c.lang),base=/^base1$/.test(c.set?.id||"");
+  if(k==="1st-edition")return["1st Edition",FIRST(c,west)];
+  if(k==="unlimited")return["Unlimited",`There’s no 1st Edition stamp${base?", and the picture frame has a grey shadow on its right side":""}.`];
+  if(k==="shadowless")return["Shadowless","The picture frame has no shadow on its right side, and the small line at the bottom says 1995, 96, 98, 99."];
+  if(k==="1999-2000-copyright")return["1999-2000 copyright","The small line at the bottom ends with 1999-2000 instead of 1999."];
+  if(k==="no-rarity")return["No rarity symbol","The bottom right corner has no circle, diamond or star."];
+  if(k==="no-e-reader")return["No e-Reader strip","The dotted strip along the edge is missing."];
+  if(k==="jumbo")return["Jumbo","A much bigger card than a normal one."];
+  if(k==="cracked-ice")return["Cracked ice","The shiny part looks like broken glass."];
+  if(k==="cosmos")return["Cosmos","The shiny part is full of dots and swirls, like stars."];
+  if(/-error$|^missing-|^shifted-/.test(k))return[words(x)[0].toUpperCase()+words(x).slice(1),"A known misprint. Compare your card with the picture."];
+  if(STAMP[k])return[words(x)[0].toUpperCase()+words(x).slice(1),STAMP[k]];
+  return null;
+}
+const BALLS={pokeball:"Poké Balls",masterball:"Master Balls",loveball:"Love Balls",duskball:"Dusk Balls",quickball:"Quick Balls",friendball:"Friend Balls",energy:"energy symbols",firework:"fireworks","team-rocket":"Team Rocket’s R"};
+function tipsFor(c,vs){
+  const out=new Map(),raw=c.variants_detailed||[],put=t=>{if(t&&!out.has(t[0]))out.set(t[0],t[1])};
+  const kinds=[...new Set(vs.map(v=>v.key.split("|")[0]))];
+  if(kinds.length>1){
+    if(kinds.includes("normal"))put(["Normal","Nothing shines when you tilt the card under a light."]);
+    if(kinds.includes("holo"))put(["Holo","The picture itself shines when you tilt the card."]);
+    if(kinds.includes("reverse"))put(["Reverse holo","The part around the picture shines, the picture doesn’t."]);
+  }
+  for(const v of raw){
+    if(v.subtype)put(tipFor(v.subtype,c)||[words(v.subtype)[0].toUpperCase()+words(v.subtype).slice(1),"Compare the print on your card with the picture."]);
+    for(const x of v.stamp||[]){const w=words(x);put(tipFor(x,c)||[w[0].toUpperCase()+w.slice(1),`Look for a “${w}” stamp or mark on the card.`])}
+    if(v.size&&v.size.toLowerCase()!=="standard")put(tipFor(v.size,c));
+    if(v.foil){const f=String(v.foil).toLowerCase(),w=words(f);put(tipFor(f,c)||[BALLS[f]&&f.endsWith("ball")?BALLS[f].slice(0,-1)+" pattern":w[0].toUpperCase()+w.slice(1)+(BALLS[f]?" pattern":""),BALLS[f]?`The shiny part has a pattern of ${BALLS[f]}.`:`The shiny part has a ${w} look.`])}
+  }
+  return[...out];
+}
+const NEWMARK={"double rare":"two black stars","ultra rare":"two silver stars","illustration rare":"one gold star","special illustration rare":"two gold stars","hyper rare":"three gold stars"};
+const JAMARK={common:"C",uncommon:"U",rare:"R","double rare":"RR","ultra rare":"SR","illustration rare":"AR","special illustration rare":"SAR","hyper rare":"UR"};
+const OLDMARK={common:"a black circle",uncommon:"a black diamond",rare:"a black star"};
+function rarity(c){
+  const r=c.rare&&!/^none$/i.test(c.rare)?c.rare:"",k=r.toLowerCase(),off=c.set?.cardCount?.official,no=c.localId,west=isWest(c.lang);
+  const promo=k==="promo"||/promo/i.test(c.set?.name||""),secret=!promo&&off>0&&/^\d+$/.test(no)&&+no>off;
+  if(!r&&!secret)return null;
+  const mark=west?OLDMARK[k]||(/^(sv|me)\d/.test(c.set?.id)&&NEWMARK[k]):/^(SV|M)\d/.test(c.set?.id)?JAMARK[k]&&`the letters ${JAMARK[k]}`.replace(/letters (?=.$)/,"letter "):"";
+  const p=[];
+  if(secret)p.push(`The number is ${+no}, but the set only counts to ${off}. Cards past the end are called secret rares. They’re hard to get and you don’t need them for a normal full set.`);
+  else p.push(promo?"A promo card. These come from events, boxes and magazines, not from normal packs.":k==="common"?"The easiest kind of card to get.":k==="uncommon"?"A little harder to get than a common card.":k==="rare"?"Harder to get than common and uncommon cards.":"Harder to get than a normal rare card.");
+  if(!secret&&!promo&&mark)p.push(`You can tell by ${mark} next to the number.`);
+  if(r&&secret)p.push(`Its official rarity is ${k.replace(/\b(v|vmax|vstar|lv\.x|ace spec)\b/g,x=>x.toUpperCase())}${mark?`, shown by ${mark} next to the number`:""}.`);
+  return{label:secret?"Secret rare":r,body:p};
+}
+const longDay=d=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+const goneBy=d=>{const n=Math.floor((Date.now()-new Date(d+"T00:00:00"))/864e5),m=Math.floor(n/30.44),y=Math.floor(n/365.25);return n<1?"":n<60?`${plural(n,"day")} ago`:y<2?`${m} months ago`:`${y} years ago`};
+async function released(c){
+  const l=c.lang==="ko"?"ja":c.lang,id=c.lang==="ko"?c.jaSet:c.set?.id;if(!id)return null;
+  const s=await getSet(id,l).catch(()=>null),d=s?.releaseDate||(await getSet(id,isWest(l)?"en":"ja").catch(()=>null))?.releaseDate;
+  return/^\d{4}-\d\d-\d\d$/.test(d||"")?d:null;
+}
+/* other cards by the same artist, or of the same Pokémon, dearest first */
+async function related(c,by){
+  const l=c.lang,ask=l==="ko"?"ja":l,q=by==="art"?["illustrator=eq:"+encodeURIComponent(c.illustrator)]:c.dexId?.length?c.dexId.slice(0,3).map(n=>"dexId=eq:"+encodeURIComponent(n)):["name=eq:"+encodeURIComponent(c.name)];
+  let list;
+  if(l==="ko"){
+    const k=await getKo(),all=Object.entries(k.cards).flatMap(([id,a])=>a.map(x=>tag(x,"ko",k.sets.find(s=>s.id===id)?.name)));
+    if(by!=="art"&&!c.dexId?.length)list=all.filter(x=>x.name===c.name);
+    else{const ids=new Set((await Promise.all(q.map(x=>api("/cards?"+x,ask)))).flat().filter(Boolean).map(x=>x.id));list=all.filter(x=>ids.has(x.ja))}
+  }else{
+    const[a,sets]=await Promise.all([Promise.all(q.map(x=>api("/cards?"+x,ask))),getSets(l)]),names=Object.fromEntries(sets.map(s=>[s.id,s.name]));
+    list=[...new Map(a.flat().filter(x=>x&&physical(x.id)).map(x=>[x.id,x])).values()].map(x=>tag(x,l,names[x.id.slice(0,x.id.lastIndexOf("-"))]));
+  }
+  list=list.filter(x=>x.ref!==c.ref);
+  await getPrices().then(p=>{for(const x of list){const e=listed(p,x);if(e!==undefined)x.cost={price_eur:e||null,price_usd:null}}}).catch(()=>{});
+  return list.sort(byPrice(false,x=>x.cost||{}));
+}
+const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
+const fold=(k,label,val,body,open)=>`<details class="fold" data-fold="${k}" ${open?"open":""}><summary><span>${label}</span><em>${val}</em>${CHEV}</summary><div class="in">${body}</div></details>`;
+/* the rows for one card. open remembers what was opened when the page is drawn again */
+function facts(c,vs,open){
+  const t=tipsFor(c,vs),r=rarity(c),[l,id]=refSet(c.ref),have=ownedBySet().get(l+"|"+id)||new Set(),g=progress(have,c.set),wait='<p class="muted">Loading…</p>',o=k=>open.has(k);
+  const twins=vs.filter(v=>v.cm&&v.price_eur!=null&&vs.some(x=>x!==v&&x.cm===v.cm&&x.price_eur===v.price_eur));
+  const count=g.off?`${g.n} of ${g.off}`:plural(have.size,"card");
+  return`<div class="folds"><h3>About this card</h3>${t.length?fold("ver","Which version is mine?",plural(vs.length,"version"),`<dl class="tips">${t.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>${vs.length>1?"<p>Then pick yours in the row under the name to see its price.</p>":""}${twins.length?'<p class="muted">Cardmarket sells some of these versions as one product, so they show the same price here. The real prices can be very different.</p>':""}`,o("ver")):""}${
+    r?fold("rare","Rarity",esc(r.label),r.body.map(x=>`<p>${esc(x)}</p>`).join(""),o("rare")):""}${
+    c.illustrator?fold("art","Artist",esc(c.illustrator),wait,o("art")):""}${
+    fold("age","Came out","",wait,o("age"))}${
+    fold("set","Your set progress",count,`<div class="meter"><i style="width:${g.off?Math.min(100,g.n/g.off*100):0}%"></i></div><p style="margin-top:12px">You have ${g.off?`${g.n} of the ${g.off} cards`:plural(have.size,"card")} from ${esc(c.set?.name||"this set")}${g.off&&g.extra?`, plus ${g.extra} special ${g.extra===1?"card":"cards"}`:""}.</p><button class="link" data-set="${esc(l+"|"+id)}">See the whole set</button>`,o("set"))}${
+    fold("same",c.dexId?.length?"Other cards of this Pokémon":"Other prints of this card","",wait,o("same"))}</div>`;
+}
+let trail=[],factSeq=0;
+dlg.addEventListener("close",()=>{trail=[];factSeq++});
+/* fills the rows that need the internet. kept holds what was loaded before, so nothing loads twice */
+function wireFacts(c,open,kept,here){
+  const my=++factSeq,box=dlg.querySelector(".folds"),row=k=>box.querySelector(`[data-fold=${k}]`);
+  const age=d=>{const e=row("age");if(!e)return;if(!d){e.remove();return}const ago=goneBy(d),ko=c.lang==="ko",other=isWest(c.lang)&&c.lang!=="en";
+    e.querySelector("em").textContent=new Date(d+"T12:00:00").getFullYear();
+    e.querySelector(".in").innerHTML=`<p>${ko?"The Japanese version of this set":other?"The English version of this set":esc(c.set?.name||"This set")} ${ago?"came out":"comes out"} on ${longDay(d)}${ago?`, ${ago}`:""}.${ko||other?` The ${langName(c.lang).replace(/ \(.+/,"")} date can be different.`:""}</p>`};
+  if(kept.age!==undefined)age(kept.age);else released(c).then(d=>{kept.age=d;if(my===factSeq)age(d)});
+  const load=async k=>{
+    const into=row(k)?.querySelector(".in");if(!into)return;
+    if(kept[k]){into.replaceChildren(...kept[k]);return}
+    try{
+      const list=await related(c,k==="art"?"art":"same");if(my!==factSeq)return;
+      const el=document.createElement("div");
+      el.innerHTML=list.length?`<div class="strip">${list.slice(0,24).map((x,i)=>`<button data-more="${i}" aria-label="${esc(fullName(x.lang,x.name)+", "+(x.set||"Promo")+", "+show(x.cost||{}))}"><div class="art" ${safeImg(x.image)?"":`data-fill="${esc(x.ref)}"`}>${esc(x.name)}${safeImg(x.image)?`<img loading="lazy" alt="" src="${img(x.image)}">${picNote(x.image,x.lang)}`:""}</div><b>${esc(show(x.cost||{}))}</b><small>${esc(x.set||"Promo")}</small></button>`).join("")}</div>${list.length>1?`<button class="link" data-all>See all ${list.length.toLocaleString("en-GB")}</button>`:""}`:`<p class="muted">${k==="art"?"No other cards by this artist in the database.":"There are no others in the database."}</p>`;
+      el.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{trail.push(here());shot=null;openCard(list[+b.dataset.more].ref)});
+      const all=el.querySelector("[data-all]");if(all)all.onclick=()=>{const t=k==="art"?`Art by ${c.illustrator}`:c.dexId?.length?"Cards of this Pokémon":c.name;dlg.close();go("scan");clearResults();choose(list,t);scrollTo(0,0)};
+      kept[k]=[...el.childNodes];into.replaceChildren(...kept[k]);fillArt();
+    }catch{if(my===factSeq)into.innerHTML='<p class="muted">This didn’t load. Close the row and open it again.</p>'}
+  };
+  box.querySelectorAll("details").forEach(d=>{const k=d.dataset.fold,slow=k==="art"||k==="same";if(slow&&d.open)load(k);
+    d.addEventListener("toggle",()=>{const was=open.has(k);if(d.open===was)return;d.open?open.add(k):open.delete(k);const see=()=>{if(d.open&&d.isConnected)d.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"})};if(d.open&&slow)load(k).then(see);see()})});
+  box.querySelector("[data-set]").onclick=()=>{dlg.close();go("binder");tab="sets"};
 }
 const full=e=>/binder full/.test(e?.message)?"Your binder is full. It holds 5,000 different cards.":/photos full/.test(e?.message)?"You’ve reached the limit of 400 photos.":"";
 document.addEventListener("click",e=>{
