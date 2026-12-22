@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
 <style>
-:root{--sun:#FFCB2B;--ink:#16140F;--paper:#fff;--wash:#F4F3EF;--line:#E6E3DB;--soft:#69655A;--album:#1B1B1E;--slot:#29292E;--bad:#B4232C;--type:#DDD8CB;--dock:64px;--f:"Bricolage Grotesque",system-ui,sans-serif}
+:root{--sun:#FFCB2B;--ink:#16140F;--paper:#fff;--wash:#F4F3EF;--line:#E6E3DB;--soft:#69655A;--album:#1B1B1E;--slot:#29292E;--bad:#B4232C;--type:#B3C0CB;--dock:64px;--f:"Bricolage Grotesque",system-ui,sans-serif}
 *{box-sizing:border-box;touch-action:manipulation} /* no zoom on double tap, pinch still works */
 html{-webkit-text-size-adjust:100%;background:var(--paper)}
 body{margin:0;min-height:100dvh;color:var(--ink);background:var(--paper);font:400 17px/1.45 var(--f);padding-bottom:calc(var(--dock) + 20px + env(safe-area-inset-bottom))}
@@ -78,8 +78,8 @@ form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
 .lead{font-size:18px;margin-top:10px}
 .fan{position:relative;height:min(55vw,300px);margin-top:12px}
 .fan button{position:absolute;left:50%;bottom:-26px;width:min(37vw,170px);padding:0;border:0;background:none;transform-origin:50% 100%;transition:transform .3s cubic-bezier(.2,.9,.3,1.150)}
-.fan .face{display:block;aspect-ratio:600/825;border-radius:4.600%/3.400%;overflow:hidden;background:#E0AE10;box-shadow:0 14px 26px -10px rgba(70,48,0,.6)}
-.fan img{width:100%;height:100%;object-fit:cover;display:block}
+.fan .face{display:block;aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;background:#E0AE10;box-shadow:0 14px 26px -10px rgba(70,48,0,.6)}
+.fan img{width:100%;height:100%;object-fit:fill;display:block}
 .fan .tag{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;font-size:15px;border-radius:99px;padding:4px 11px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fan button:nth-child(1){transform:translateX(-118%) rotate(-9deg)}
 .fan button:nth-child(2){transform:translateX(18%) rotate(9deg)}
@@ -97,8 +97,8 @@ form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
 
 /* a card in a grid */
 .pocket{display:block;width:100%;min-width:0;border:0;background:none;padding:0;text-align:left}
-.pocket .art{position:relative;aspect-ratio:600/825;border-radius:4.600%/3.400%;overflow:hidden;background:var(--wash);color:var(--soft);display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.250;padding:8px}
-.pocket img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pocket .art{position:relative;aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;background:var(--wash);color:var(--soft);display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.250;padding:8px}
+.pocket img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 .sorter{display:inline-flex;background:var(--wash);border-radius:99px;margin-top:12px;padding:0 16px}
 .results .cost{font-size:16px;font-weight:700;color:var(--ink);margin-top:3px}.results .cost.nil{font-weight:500;color:var(--soft)}
 #more{min-height:1px}
@@ -199,13 +199,13 @@ dialog:focus{outline:none}
 .stage{position:sticky;top:0;overflow:hidden;padding:calc(16px + env(safe-area-inset-top)) 20px 16px;display:grid;justify-items:center}
 .dlg{position:relative}
 .dlg>.round{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));background:var(--ink);z-index:3}
-.big{--x:50%;--y:50%;position:relative;width:min(60vw,38dvh,320px);aspect-ratio:600/825;border-radius:4.600%/3.400%;overflow:hidden;touch-action:pan-y pinch-zoom;transition:transform .18s;box-shadow:0 24px 38px -14px rgba(0,0,0,.6);background:rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-weight:600;padding:0}
-.big img{width:100%;height:100%;object-fit:cover;display:block}
+.big{--x:50%;--y:50%;position:relative;width:min(60vw,38dvh,320px);aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;touch-action:pan-y pinch-zoom;transition:transform .18s;box-shadow:0 24px 38px -14px rgba(0,0,0,.6);background:rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-weight:600;padding:0}
+.big img{width:100%;height:100%;object-fit:fill;display:block}
 .big.holo::after{content:"";position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.24;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.75),transparent 42%),repeating-linear-gradient(112deg,#f5a 0 6%,#fd6 12%,#7f9 18%,#6cf 24%,#a7f 30%,#f5a 36%);background-size:100% 100%,260% 260%;background-position:0 0,var(--x) var(--y);pointer-events:none}
 /* cards opened from the binder sit in a row that slides under the finger */
 .reel{position:relative;transform:translateX(var(--dx,0px))}
-.side{position:absolute;top:0;width:100%;height:100%;border:0;padding:8px;border-radius:4.600%/3.400%;overflow:hidden;background:rgba(255,255,255,.4);display:grid;place-items:center;font-weight:600;transform:scale(.86);opacity:.6;box-shadow:0 14px 24px -12px rgba(0,0,0,.45)}
-.side img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.side{position:absolute;top:0;width:100%;height:100%;border:0;padding:8px;border-radius:5.600%/4.070%;overflow:hidden;background:rgba(255,255,255,.4);display:grid;place-items:center;font-weight:600;transform:scale(.86);opacity:.6;box-shadow:0 14px 24px -12px rgba(0,0,0,.45)}
+.side img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 .prev{right:calc(100% + 16px);transform-origin:right center}
 .next{left:calc(100% + 16px);transform-origin:left center}
 .to-next .next,.to-prev .prev{transform:scale(calc(.86 + .14*var(--p)));opacity:calc(.6 + .4*var(--p))}
@@ -235,6 +235,9 @@ dialog:focus{outline:none}
 .chip{flex:none;border:0;border-radius:14px;background:var(--wash);text-align:left;min-height:56px;line-height:1.250;padding:8px 15px}
 .chip b{display:block;font-weight:700}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.market{margin-top:18px;text-decoration:none}
+.info .market{align-self:auto}
+.info .market-note{font-size:15px;margin-top:8px}
 .shops{margin:20px 0 0;border-top:1px solid var(--line)}
 .shops div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .shops dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
@@ -518,20 +521,21 @@ function priceOf(type,p,only){
     /* a card with one version can be filed as normal here and as holofoil there */
     if(only&&type!=="reverse"&&!keys.some(k=>tp[k]))keys.push(...Object.keys(tp).filter(k=>!/reverse/.test(k)&&tp[k]?.productId));
     for(const k of keys)if(tp[k]){usd=pos(tp[k].marketPrice)??pos(tp[k].midPrice);if(usd!=null)break}}
-  return{price_eur:eur,price_usd:usd};
+  return{price_eur:eur,price_usd:usd,cm:cm?.idProduct};
 }
 const words=s=>String(s).replace(/-/g," ");
 const TYPE={normal:"Normal",holo:"Holo",reverse:"Reverse holo"};
 function variants(c){
-  let list=(c.variants_detailed||[]).map(v=>({type:String(v.type).toLowerCase(),p:v.pricing,extra:[v.subtype,...(v.stamp||[]),v.size&&v.size.toLowerCase()!=="standard"?v.size:null,v.foil].filter(Boolean)}));
+  let list=(c.variants_detailed||[]).map(v=>({type:String(v.type).toLowerCase(),p:v.pricing,id:v.thirdParty?.cardmarket,extra:[v.subtype,...(v.stamp||[]),v.size&&v.size.toLowerCase()!=="standard"?v.size:null,v.foil].filter(Boolean)}));
   if(!list.length)list=Object.entries({normal:"normal",holo:"holo",reverse:"reverse"}).filter(([k])=>c.variants&&c.variants[k]).map(([k])=>({type:k,p:c.pricing,extra:[]}));
   if(!list.length)list=[{type:"normal",p:c.pricing,extra:[]}];
   if(!list.some(v=>v.p))list.forEach(v=>v.p=c.pricing); /* some cards keep one price for the whole card */
+  const whole=list.some(v=>v.id||v.p?.cardmarket)?null:c.thirdParty?.cardmarket;
   const seen=new Set(),out=[],only=new Set(list.map(v=>v.type).filter(t=>t!=="reverse")).size===1;
   for(const v of list){
     const key=[v.type,...v.extra].join("|").slice(0,80);if(seen.has(key))continue;seen.add(key);
     const label=(TYPE[v.type]||words(v.type))+(v.extra.length?", "+v.extra.map(words).join(", "):"");
-    out.push({key,label:label.slice(0,120),...priceOf(v.type,v.p,only)});
+    const o={key,label:label.slice(0,120),...priceOf(v.type,v.p,only)};o.cm=[o.cm,v.id,whole].find(n=>/^\d+$/.test(n))||null;out.push(o);
   }
   return out;
 }
@@ -862,7 +866,6 @@ async function loadFan(){await Promise.all([...document.querySelectorAll("#fan b
 /* ---------- card panel ---------- */
 const dlg=$("dlg");
 dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-close]"))dlg.close()});
-const TINT={Fire:"#FF7A45",Water:"#4FB3F6",Grass:"#6CCB74",Lightning:"#FFD53D",Psychic:"#C98BE0",Fighting:"#E0905A",Darkness:"#8D93AD",Metal:"#B3C0CB",Dragon:"#DDBB48",Fairy:"#F7A6CB"};
 /* Cards opened from the binder form a deck. Swipe, tap the card at the side or press an arrow key to move through it. */
 let deck=null,place=-1,moving=false,drag=null,swallow=false,visit=0,warm={},shown=[];
 const same=(a,b)=>a.card_id===b.card_id&&a.variant_key===b.variant_key;
@@ -958,7 +961,6 @@ async function openCard(ref,startKey,list=null){
     const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=mine===null?null:safePhoto(mine)||safePhoto(own?.photo),f=foreign(c.image,c.lang),l=langName(c.lang).replace(/ \(.+/,"");
     const keep=dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop,none=v.price_eur==null&&v.price_usd==null;
     const remark=photo?"":!safeImg(c.image)?"No picture of this card yet":isClose(c.image)?"Similar card, we don’t have a picture of yours":f?`The picture is in ${f}, your card is ${l}`:"";
-    dlg.style.setProperty("--type",TINT[c.types?.[0]]||"#DDD8CB");
     dlg.innerHTML=`<div class="dlg ${many?"deck":""}"><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="stage">
       <div class="reel">${side(-1)}<div class="big ${!photo&&/^(holo|reverse)/.test(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>${side(1)}</div>
       ${remark?`<p class="remark">${esc(remark)}</p>`:""}
@@ -967,6 +969,7 @@ async function openCard(ref,startKey,list=null){
     <div class="info"><button class="grab" data-solo="1" aria-label="Show only the card"></button><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
     <p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
+    ${v.cm?`<a class="btn soft wide market" href="https://www.cardmarket.com/en/Pokemon/Products?idProduct=${v.cm}" target="_blank" rel="noopener noreferrer">Buy on Cardmarket<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5 6 18"/></svg><span class="sr">, opens in a new tab</span></a>${!isWest(c.lang)&&c.lang!=="ja"?`<p class="muted market-note">This opens the Japanese version, so check the language before you buy.</p>`:""}`:""}
     ${none?"":`<dl class="shops"><div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
     ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
     <div class="buy"><div>${own&&deck?`<button class="btn take" id="rem">Remove${own.qty>1?" one":""}</button><button class="btn sun" id="add">Add another</button>`:`<div class="step"><button data-q="-1" aria-label="One fewer">−</button><output>${qty}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn sun" id="add">Add to binder</button>`}</div>${user?"":"<p>You’ll need an account to save cards. It’s free.</p>"}</div></div></div>`;
