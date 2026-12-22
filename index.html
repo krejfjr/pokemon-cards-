@@ -246,6 +246,30 @@ dialog:focus{outline:none}
 .step button{width:46px;height:56px;border:0;background:none;font-size:23px;font-weight:600}
 .step output{min-width:20px;text-align:center;font-weight:700;font-size:18px}
 
+/* Pull the details down and the card fills the screen. --f runs from 0 (details showing) to 1 (card only). */
+@property --f{syntax:"<number>";inherits:true;initial-value:0}
+.grab,.peek{display:none}
+@media(max-width:819.98px){
+ #dlg{--f:0;--w0:min(60vw,38dvh,320px);--w1:min(100vw - 24px,(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.7273,560px);
+  --drop:calc(max((100dvh - var(--w1)*1.375)/2,72px + env(safe-area-inset-top)) - 16px - env(safe-area-inset-top))}
+ #dlg.ease{transition:--f .32s cubic-bezier(.22,.8,.3,1)}
+ .big{width:calc(var(--w0) + (var(--w1) - var(--w0))*var(--f));cursor:pointer}
+ .reel{margin:calc(var(--drop)*var(--f)) -20px 0}
+ /* the stage grows with the card, the margin takes that growth back so the details only follow the finger */
+ .stage{margin-bottom:calc((var(--drop) + (var(--w1) - var(--w0))*1.375)*var(--f)*-1)}
+ .remark,.own{opacity:calc(1 - var(--f)*2.5)}
+ .info{top:calc(var(--d,60dvh)*var(--f));padding-top:26px}
+ .buy{transform:translateY(calc(var(--d,60dvh)*var(--f)))}
+ .grab,.peek{display:block;border:0;padding:0;cursor:pointer}
+ .grab{position:absolute;top:0;left:50%;width:140px;height:26px;margin-left:-70px;background:none}
+ .grab::before,.peek::before{content:"";position:absolute;top:10px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:#CFCBC0}
+ .peek{position:fixed;inset:auto 0 0;height:calc(28px + env(safe-area-inset-bottom));background:#fff;border-radius:22px 22px 0 0;transform:translateY(calc((1 - var(--f))*100%));visibility:hidden}
+ #dlg.solo{overflow:hidden}
+ #dlg.solo .stage,#dlg.solo .stage *,.peek{touch-action:pinch-zoom}
+ #dlg.solo .peek{visibility:visible}
+ #dlg.solo :is(.info,.own,.remark){visibility:hidden;transition:visibility 0s .3s}
+}
+
 /* sign-up sheet */
 #join{width:100%;max-width:none;max-height:94dvh;margin:auto 0 0;padding:0;border:0;border-radius:26px 26px 0 0;background:#fff;overflow:auto}
 .joinin{position:relative;padding:24px 20px calc(24px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto}
@@ -865,36 +889,60 @@ async function move(d,rest){
   if(rest){dlg.close();return}
   slide(0,true);dlg.querySelector(".leaving")?.classList.remove("leaving");
 }
-dlg.addEventListener("close",()=>{visit++;deck=null;place=-1;moving=false;drag=null;warm={}});
+/* solo: only the card shows, the details are pulled down out of view */
+let solo=false;
+const phone=()=>!matchMedia("(min-width:820px)").matches;
+const pull=(f,ease)=>{dlg.classList.toggle("ease",!!ease);dlg.style.setProperty("--f",f)};
+/* how far the details have to travel to leave the screen */
+const travel=()=>{const st=dlg.querySelector(".stage"),d=Math.max(120,innerHeight-st.offsetHeight-(parseFloat(getComputedStyle(st).marginBottom)||0));dlg.style.setProperty("--d",d+"px");return d};
+function setSolo(on,ease=true){solo=on;dlg.classList.toggle("solo",on);pull(on?1:0,ease);if(on&&dlg.open&&dlg.querySelector(".info").contains(document.activeElement))dlg.focus({preventScroll:true})}
+dlg.addEventListener("close",()=>{setSolo(false,false);visit++;deck=null;place=-1;moving=false;drag=null;warm={}});
 dlg.addEventListener("pointerdown",e=>{
-  if(!e.isPrimary){if(drag?.on)slide(0,true);drag=null;return}
-  if(!deck||deck.length<2||moving||e.button||e.target.closest(".chips,.buy,[data-close]")||(e.pointerType==="mouse"&&!e.target.closest(".stage")))return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:false,dx:0,stage:!!e.target.closest(".stage")};
+  if(!e.isPrimary){if(drag?.on==="y")setSolo(drag.solo);else if(drag?.on)slide(0,true);drag=null;return}
+  const stage=!!e.target.closest(".stage,.peek"),many=deck?.length>1;
+  if(moving||e.button||e.target.closest("[data-close]")||(e.pointerType==="mouse"&&!stage)||(stage&&!many&&!solo))return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:"",dx:0,dy:0,stage,solo,side:many&&!e.target.closest(".chips,.buy"),down:!stage&&phone()&&dlg.scrollTop<=0};
 });
 /* Safari starts scrolling when a swipe is a little slanted, unless the touch is claimed here */
-dlg.addEventListener("touchmove",e=>{if(drag&&(drag.on||drag.stage)&&e.touches.length===1&&e.cancelable)e.preventDefault()},{passive:false});
+dlg.addEventListener("touchmove",e=>{
+  if(!drag||e.touches.length!==1||!e.cancelable)return;
+  const t=e.touches[0],dx=t.clientX-drag.x,dy=t.clientY-drag.y;
+  if(drag.on||drag.stage||drag.solo||(drag.down&&dy>0&&dy>Math.abs(dx)))e.preventDefault();
+},{passive:false});
 dlg.addEventListener("pointermove",e=>{
   if(!drag||e.pointerId!==drag.id)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,ax=Math.abs(dx),ay=Math.abs(dy);
   if(!drag.on){
+    if(drag.solo){if(dy<-8&&ay>ax*1.2)drag.on="y";else if(drag.side&&ax>=6&&ax>=ay)drag.on="x";else return}
     /* on the card every movement counts as a swipe, on the text only a clearly sideways one */
-    if(drag.stage){if(Math.abs(dx)<6)return}
-    else{if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dy)*1.2>Math.abs(dx)){drag=null;return}}
-    drag.on=true;dlg.querySelector(".big").style.transform="";try{dlg.setPointerCapture(e.pointerId)}catch{}
+    else if(drag.stage){if(ax<6)return;drag.on="x"}
+    else{
+      if(ax<8&&ay<8)return;
+      if(drag.down&&dy>0&&ay>ax)drag.on="y";
+      else if(drag.side&&ax>=ay*1.2)drag.on="x";
+      else{drag=null;return}
+    }
+    dlg.querySelector(".big").style.transform="";try{dlg.setPointerCapture(e.pointerId)}catch{}
+    if(drag.on==="y"){drag.far=travel();drag.y0=e.clientY;dlg.classList.remove("solo")}
   }
+  if(drag.on==="y"){drag.dy=e.clientY-drag.y0;pull(Math.min(1,Math.max(0,(drag.solo?1:0)+drag.dy/drag.far)));return}
   drag.dx=deck[place+(dx<0?1:-1)]?dx:dx*.22; /* no card on that side: it gives a little and springs back */
   slide(drag.dx);
 });
 const drop=e=>{
-  if(!drag||e.pointerId!==drag.id)return;const{on,dx,t}=drag;drag=null;if(!on)return;
+  if(!drag||e.pointerId!==drag.id)return;const{on,dx,dy,t,far:way,solo:was}=drag;drag=null;if(!on)return;
   swallow=true;setTimeout(()=>swallow=false,60);
-  const d=dx<0?1:-1,far=Math.abs(dx)>dlg.querySelector(".reel").offsetWidth*.3,quick=Math.abs(dx)>24&&Math.abs(dx)/(performance.now()-t)>.35;
+  const ms=performance.now()-t;
+  if(on==="y"){const m=was?-dy:dy;setSolo(e.type==="pointerup"&&(m>Math.min(way*.25,32)||(m>20&&m/ms>.3))?!was:was);return}
+  const d=dx<0?1:-1,far=Math.abs(dx)>dlg.querySelector(".reel").offsetWidth*.3,quick=Math.abs(dx)>24&&Math.abs(dx)/ms>.35;
   if(e.type==="pointerup"&&deck[place+d]&&(far||quick))move(d);else slide(0,true);
 };
 dlg.addEventListener("pointerup",drop);dlg.addEventListener("pointercancel",drop);
 dlg.addEventListener("click",e=>{
   if(swallow){e.stopPropagation();e.preventDefault();return}
   const b=e.target.closest("[data-move]");if(b)move(+b.dataset.move);
+  /* a tap on the card does the same as pulling the details down or up */
+  else if(phone()&&!moving&&e.target.closest(".big,[data-solo]")){if(!solo)travel();setSolo(!solo)}
 },true);
 dlg.addEventListener("dragstart",e=>e.preventDefault());
 dlg.addEventListener("keydown",e=>{if(deck&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();move(e.key==="ArrowRight"?1:-1)}});
@@ -915,7 +963,8 @@ async function openCard(ref,startKey,list=null){
       <div class="reel">${side(-1)}<div class="big ${!photo&&/^(holo|reverse)/.test(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>${side(1)}</div>
       ${remark?`<p class="remark">${esc(remark)}</p>`:""}
       <div class="own">${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
-    <div class="info"><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
+    <button class="peek" data-solo="" aria-label="Show price and details"></button>
+    <div class="info"><button class="grab" data-solo="1" aria-label="Show only the card"></button><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
     <p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
     ${none?"":`<dl class="shops"><div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
