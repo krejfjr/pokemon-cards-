@@ -105,6 +105,11 @@ form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
 .pocket .cap{padding-top:9px;line-height:1.250}
 .pocket .cap b,.pocket .cap span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pocket .cap b{font-weight:700}
+/* the English name goes next to the original, or on a line of its own when there isn't room */
+.pocket{align-self:start}
+.pocket .cap .nm:has(.eng){white-space:normal;overflow-wrap:anywhere}
+.eng{font-weight:500}.pocket .cap .eng{display:inline-block;max-width:100%;white-space:normal;font-size:inherit;margin:0}
+#dlgName .eng{font-size:.66em;letter-spacing:-.01em;color:var(--soft)}
 .pocket .cap span{font-size:14px;margin-top:1px}
 .lg,.qty,.pn{position:absolute;z-index:1;border-radius:99px;font-weight:700;line-height:1.300}
 .lg{left:6px;top:6px;background:var(--ink);color:#fff;font-size:11px;padding:2px 7px}
@@ -415,6 +420,27 @@ const jaPics={};
 async function jaPic(id){
   try{const all=await memo(jaPics,"d",async()=>{const r=await fetch("ja-pics.json?v=1");if(!r.ok)throw new Error("pictures");return r.json()}),i=id.lastIndexOf("-");return picUrl(all[id.slice(0,i)]?.[id.slice(i+1)])}catch{return null}
 }
+/* ---------- English names in brackets behind foreign ones ---------- */
+/* One list per language, loaded the first time a card in that language is shown */
+const NAMED=new Set(["ko","ja","zh-tw","zh-cn","th","id","fr","de","es","it","pt-br"]),names={},nameBox={};
+const tidy=n=>String(n||"").replace(/[\u200b-\u200f\ufeff]/g,"").replace(/\s+/g," ").trim();
+/* a Chinese or Thai card that isn't translated yet is shown with its Japanese name */
+const nameLang=(l,n)=>/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(n||"")?"ja":l;
+const loadNames=l=>NAMED.has(l)?memo(nameBox,l,async()=>{const r=await fetch(`names/${l}.json?v=1`);if(!r.ok)throw new Error("names");names[l]=await r.json();
+  document.querySelectorAll(`.eng[data-l="${l}"]`).forEach(e=>{const t=english(l,e.dataset.n);if(t&&!e.textContent)e.textContent=`(${t})`});return names[l]}):Promise.resolve({});
+function english(lang,n){
+  const l=nameLang(lang,n);if(!NAMED.has(l))return"";
+  if(!names[l]){loadNames(l).catch(()=>{});return""}
+  const k=tidy(n);return Object.hasOwn(names[l],k)?names[l][k]:"";
+}
+const fullName=(l,n)=>{const e=english(l,n);return e?`${n} (${e})`:n};
+const named=(lang,n)=>{const l=nameLang(lang,n);if(!NAMED.has(l))return esc(n);const e=english(l,n);return`${esc(n)} <span class="eng" data-l="${l}" data-n="${esc(n)}">${e?`(${esc(e)})`:""}</span>`};
+/* the foreign names that belong to something typed in English, without the ones that only add to a shorter one */
+async function fromEnglish(l,q){
+  if(!NAMED.has(l)||isWest(l)||l==="id"||!/^[\p{Script=Latin}\d\s.'’&:♀♂-]{3,}$/u.test(q))return[];
+  const d=await loadNames(l).catch(()=>({})),f=plain(q),hit=Object.keys(d).filter(n=>plain(d[n]).includes(f));
+  return hit.filter(n=>!hit.some(m=>m!==n&&n.includes(m))).slice(0,6);
+}
 async function koCard(id){const k=await getKo(),sid=id.slice(0,id.lastIndexOf("-")),c=(k.cards[sid]||[]).find(c=>c.id===id);return c&&{...c,set:k.sets.find(x=>x.id===sid)}}
 /* The Asian lists repeat some Chinese sets as empty copies, so those are skipped */
 const getSets=(l="en")=>l==="ko"?getKo().then(k=>k.sets):memo(setLists,l,async()=>((await api("/sets",l))||[]).filter(x=>physical(x.id)&&(l==="zh-cn"||!/^CS(\d|A)/.test(x.id))));
@@ -587,9 +613,10 @@ function guess(q){
 async function byName(name){
   const ls=lang==="any"?guess(name):[...new Set([lang,...(isWest(lang)?["en"]:[]),...guess(name).filter(l=>!isWest(l))])];
   for(const l of ls){
-    const [r,sets]=await Promise.all([l==="ko"?getKo().then(k=>{const q=name.replace(/\s/g,"").toLowerCase();return Object.values(k.cards).flat().filter(c=>c.name.replace(/\s/g,"").toLowerCase().includes(q))}):api("/cards?name="+encodeURIComponent(name),l),getSets(l)]);
-    const names=Object.fromEntries(sets.map(s=>[s.id,s.name]));
-    const list=(r||[]).filter(c=>physical(c.id)).map(c=>tag(c,l,names[c.id.slice(0,c.id.lastIndexOf("-"))]));
+    const own=await fromEnglish(l,name),ask=own.length?own:[name];
+    const [r,sets]=await Promise.all([l==="ko"?getKo().then(k=>{const qs=ask.map(n=>n.replace(/\s/g,"").toLowerCase());return Object.values(k.cards).flat().filter(c=>{const t=c.name.replace(/\s/g,"").toLowerCase();return qs.some(q=>t.includes(q))})}):Promise.all(ask.map(n=>api("/cards?name="+encodeURIComponent(n),l))).then(a=>[...new Map(a.flat().filter(Boolean).map(c=>[c.id,c])).values()]),getSets(l)]);
+    const setNames=Object.fromEntries(sets.map(s=>[s.id,s.name]));
+    const list=r.filter(c=>physical(c.id)).map(c=>tag(c,l,setNames[c.id.slice(0,c.id.lastIndexOf("-"))]));
     if(list.length)return list;
   }
   return[];
@@ -639,7 +666,7 @@ let hits=null; /* the results on screen: every match, the order and how many are
 const cost=c=>`<span class="cost ${c.cost&&c.cost.price_eur==null&&c.cost.price_usd==null?"nil":""}">${c.cost?esc(show(c.cost)):"&nbsp;"}</span>`;
 const pocket=c=>`
     <button class="pocket" data-card="${esc(c.ref)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${c.lang!=="en"?`<span class="lg">${esc(LANGS[c.lang][1].toUpperCase())}</span>`:""}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">${picNote(c.image,c.lang)}`:""}</div>
-    <div class="cap"><b>${esc(c.name)}</b><span class="muted">${esc(c.localId)}, ${esc(c.set||"Promo")}</span>${cost(c)}</div></button>`;
+    <div class="cap"><b class="nm">${named(c.lang,c.name)}</b><span class="muted">${esc(c.localId)}, ${esc(c.set||"Promo")}</span>${cost(c)}</div></button>`;
 function moreHits(){
   const h=hits,box=$("results").querySelector(".results");if(!h||!box)return;
   const next=h.now.slice(h.n,h.n+60);if(!next.length)return;
@@ -818,7 +845,7 @@ const same=(a,b)=>a.card_id===b.card_id&&a.variant_key===b.variant_key;
 const getCard=ref=>memo(warm,ref,()=>loadCard(ref));
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 const side=d=>{const n=deck?.[place+d];if(!n)return"";const ph=safePhoto(n.photo),src=ph||(safeImg(n.image)?img(n.image,"high"):"");
-  return `<button class="side ${d<0?"prev":"next"}" data-move="${d}" aria-label="${d<0?"Previous":"Next"} card, ${esc(n.name)}">${esc(n.name)}${src?`<img alt="" draggable="false" src="${src}">`:""}</button>`};
+  return `<button class="side ${d<0?"prev":"next"}" data-move="${d}" aria-label="${d<0?"Previous":"Next"} card, ${esc(fullName(readRef(n.card_id)[0],n.name))}">${esc(n.name)}${src?`<img alt="" draggable="false" src="${src}">`:""}</button>`};
 /* dx is how far the row has moved, in pixels */
 function slide(dx,glide){
   const el=dlg.querySelector(".reel");if(!el)return;
@@ -888,7 +915,7 @@ async function openCard(ref,startKey,list=null){
       <div class="reel">${side(-1)}<div class="big ${!photo&&/^(holo|reverse)/.test(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>${side(1)}</div>
       ${remark?`<p class="remark">${esc(remark)}</p>`:""}
       <div class="own">${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
-    <div class="info"><div class="head"><h2 id="dlgName">${esc(c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
+    <div class="info"><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
     <p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
     ${none?"":`<dl class="shops"><div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
@@ -1011,14 +1038,14 @@ function drawBinder(){
 const SORTS={value:"Highest price",low:"Lowest price",new:"Newest",name:"A to Z"};
 function drawPages(){
   const f=plain(filter),by={value:byPrice(false),low:byPrice(true),new:(a,b)=>new Date(b.added_at)-new Date(a.added_at),name:(a,b)=>a.name.localeCompare(b.name)}[sort];
-  const list=items.filter(i=>!f||plain(i.name+" "+i.set_name+" "+i.number).includes(f)).sort(by);shown=list;
+  const list=items.filter(i=>{const t=fullName(readRef(i.card_id)[0],i.name)+" "+i.set_name+" "+i.number,raw=filter.trim().toLowerCase();return!raw||t.toLowerCase().includes(raw)||(f&&plain(t).includes(f))}).sort(by);shown=list;
   if(items.length&&!list.length){$("pages").innerHTML='<p class="muted" style="margin-top:20px">Nothing in your binder matches that.</p>';return}
   let h="";
   for(let p=0;p<Math.max(1,Math.ceil(list.length/9));p++){
     h+='<div class="sheet9">';
     for(let k=0;k<9;k++){const i=list[p*9+k];
       const l=i&&readRef(i.card_id)[0],ph=i&&safePhoto(i.photo);
-      h+=i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${esc(`${i.name}, ${i.variant_label}, ${show(i)}, quantity ${i.qty}`)}"><div class="art" ${ph||safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${esc(i.name)}${ph?`<img loading="lazy" alt="" src="${ph}">`:safeImg(i.image)?`<img loading="lazy" alt="" src="${img(i.image)}">${picNote(i.image,l)}`:""}${l!=="en"?`<span class="lg">${esc(LANGS[l][1].toUpperCase())}</span>`:""}${i.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(show(i))}</b><span>${esc(i.name)}</span></div></button>`
+      h+=i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${esc(`${fullName(l,i.name)}, ${i.variant_label}, ${show(i)}, quantity ${i.qty}`)}"><div class="art" ${ph||safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${esc(i.name)}${ph?`<img loading="lazy" alt="" src="${ph}">`:safeImg(i.image)?`<img loading="lazy" alt="" src="${img(i.image)}">${picNote(i.image,l)}`:""}${l!=="en"?`<span class="lg">${esc(LANGS[l][1].toUpperCase())}</span>`:""}${i.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(show(i))}</b><span class="nm">${named(l,i.name)}</span></div></button>`
       :`<div class="pocket empty"><div class="art"></div></div>`}
     h+="</div>";
   }
@@ -1120,7 +1147,7 @@ function drawAdmin(){
   const act=async(b,fn,args,ok)=>{b.disabled=true;const{error}=await sb.rpc(fn,args);if(error){toast(error.code==="P0001"?error.message:"That didn’t work. Try again.");b.disabled=false;return}toast(ok);loadAdmin()};
   el.querySelectorAll("[data-block]").forEach(b=>b.onclick=()=>{const r=adm.rows.find(x=>x.id===b.dataset.block);if(!r.blocked&&!confirm(`Block ${r.email}? They’ll be signed out and can’t use their account until you unblock it.`))return;act(b,"admin_set_blocked",{target:r.id,block:!r.blocked},r.blocked?"Account unblocked":"Account blocked")});
   el.querySelectorAll("[data-kill]").forEach(b=>b.onclick=()=>{const r=adm.rows.find(x=>x.id===b.dataset.kill);if(confirm(`Delete ${r.email} and their ${plural(+r.cards,"card")}? This can’t be undone.`))act(b,"admin_delete_account",{target:r.id},"Account deleted")});
-  $("admTop").innerHTML=o.top.length?`<h2>Most saved cards</h2><div class="toplist">${o.top.map(c=>{const l=readRef(c.card_id)[0];return`<button class="pocket" data-card="${esc(c.card_id)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.card_id)}"`}>${esc(c.name)}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}</div><div class="cap"><b>${esc(c.name)}</b><span class="muted">${plural(+c.owners,"person").replace("persons","people")}</span></div></button>`}).join("")}</div>`:"";
+  $("admTop").innerHTML=o.top.length?`<h2>Most saved cards</h2><div class="toplist">${o.top.map(c=>{const l=readRef(c.card_id)[0];return`<button class="pocket" data-card="${esc(c.card_id)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.card_id)}"`}>${esc(c.name)}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}</div><div class="cap"><b class="nm">${named(l,c.name)}</b><span class="muted">${plural(+c.owners,"person").replace("persons","people")}</span></div></button>`}).join("")}</div>`:"";
   fillArt();
 }
 
