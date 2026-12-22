@@ -78,8 +78,8 @@ form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
 .lead{font-size:18px;margin-top:10px}
 .fan{position:relative;height:min(55vw,300px);margin-top:12px}
 .fan button{position:absolute;left:50%;bottom:-26px;width:min(37vw,170px);padding:0;border:0;background:none;transform-origin:50% 100%;transition:transform .3s cubic-bezier(.2,.9,.3,1.150)}
-.fan .face{display:block;aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;background:#E0AE10;box-shadow:0 14px 26px -10px rgba(70,48,0,.6)}
-.fan img{width:100%;height:100%;object-fit:fill;display:block}
+.fan .face{position:relative;display:block;aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;background:#E0AE10;box-shadow:0 14px 26px -10px rgba(70,48,0,.6)}
+.fan img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
 .fan .tag{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;font-size:15px;border-radius:99px;padding:4px 11px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fan button:nth-child(1){transform:translateX(-118%) rotate(-9deg)}
 .fan button:nth-child(2){transform:translateX(18%) rotate(9deg)}
@@ -200,7 +200,7 @@ dialog:focus{outline:none}
 .dlg{position:relative}
 .dlg>.round{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));background:var(--ink);z-index:3}
 .big{--x:50%;--y:50%;position:relative;width:min(60vw,38dvh,320px);aspect-ratio:600/825;border-radius:5.600%/4.070%;overflow:hidden;touch-action:pan-y pinch-zoom;transition:transform .18s;box-shadow:0 24px 38px -14px rgba(0,0,0,.6);background:rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-weight:600;padding:0}
-.big img{width:100%;height:100%;object-fit:fill;display:block}
+.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
 .big.holo::after{content:"";position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.24;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.75),transparent 42%),repeating-linear-gradient(112deg,#f5a 0 6%,#fd6 12%,#7f9 18%,#6cf 24%,#a7f 30%,#f5a 36%);background-size:100% 100%,260% 260%;background-position:0 0,var(--x) var(--y);pointer-events:none}
 /* cards opened from the binder sit in a row that slides under the finger */
 .reel{position:relative;transform:translateX(var(--dx,0px))}
