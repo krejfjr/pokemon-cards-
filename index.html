@@ -561,7 +561,7 @@ const NAMED=new Set(["ko","ja","zh-tw","zh-cn","th","id","fr","de","es","it","pt
 const tidy=n=>String(n||"").replace(/[\u200b-\u200f\ufeff]/g,"").replace(/\s+/g," ").trim();
 /* a Chinese or Thai card that isn't translated yet is shown with its Japanese name */
 const nameLang=(l,n)=>/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(n||"")?"ja":l;
-const loadNames=l=>NAMED.has(l)?memo(nameBox,l,async()=>{const r=await fetch(`names/${l}.json?v=1`);if(!r.ok)throw new Error("names");names[l]=await r.json();
+const loadNames=l=>NAMED.has(l)?memo(nameBox,l,async()=>{const r=await fetch(`names/${l}.json?v=2`);if(!r.ok)throw new Error("names");names[l]=await r.json();
   document.querySelectorAll(`.eng[data-l="${l}"]`).forEach(e=>{const t=english(l,e.dataset.n);if(t&&!e.textContent)e.textContent=`(${t})`});return names[l]}):Promise.resolve({});
 function english(lang,n){
   const l=nameLang(lang,n);if(!NAMED.has(l))return"";
@@ -713,6 +713,17 @@ function parseNumber(t){
   const promo=s.match(/\b(SWSH|SM|XY|BW|DP|HGSS)\s?(\d{2,3})\b/);
   return promo?{no:promo[1]+promo[2],total:null}:null;
 }
+/* Every number that could be on a photo. The slash is often read as a 7 or a 1, and dirt gets in around it ("1297, 103"),
+   so these are only guesses until a card with that number and the right name turns up. */
+function numbersIn(t){
+  const out=[],add=(a,b,strict)=>{const no=a.slice(-3),n={no:normNo(no),total:normNo(b),raw:no,strict:strict&&a.length<=3};if(+n.total>=5&&!out.some(x=>x.no===n.no&&x.total===n.total))out.push(n)};
+  const one=parseNumber(t);if(one)out.push({...one,raw:(t.match(/[A-Z]{0,2}\d{1,3}(?=\s*[\/⁄])/)||["000"])[0].replace(/\D/g,""),strict:true});
+  for(const m of t.matchAll(/(\d{1,5})[\s,.'’%*]{0,3}[\/⁄][\s,.'’%*|]{0,3}(\d{3}|\d{2})/g))add(m[1],m[2],m[0].length<=m[1].length+m[2].length+3);
+  for(const m of t.matchAll(/(?<!\d)\d{0,2}?(\d{3})[\s,.'’%]{0,3}[71Il|][\s,.'’]{0,3}(\d{3})/g))add(m[1],m[2],false);
+  return out;
+}
+/* a card printed 009/103 was not read in full when all we have is a 9 */
+const wholeNo=(n,c)=>!/^\d+$/.test(c.localId)||!/^\d+$/.test(n.raw)||n.raw.length>=c.localId.length;
 const inSet=(s,no)=>(s?.cards||[]).filter(c=>normNo(c.localId)===no);
 const tag=(c,l,set)=>({...c,lang:l,ref:makeRef(l,c.id),set:set||""});
 async function westByNumber(n,l){
@@ -737,20 +748,20 @@ async function eastByNumber(n,ls){
   }
   return[...found.values()];
 }
-async function byNumber(n){
-  if(lang==="any"){const[w,e,k]=await Promise.all([westByNumber(n,"en"),eastByNumber(n,["ja","zh-tw","zh-cn"]),eastByNumber(n,["ko"]).catch(()=>[])]);return[...w,...e,...k]}
-  if(lang==="ko")return eastByNumber(n,["ko"]);
-  if(isWest(lang))return westByNumber(n,lang);
-  const own=await eastByNumber(n,lang==="ja"?["ja"]:[lang,"ja"]);
-  return own.map(c=>c.lang===lang?c:tag(c,lang,c.set)); /* same card, shown in Japanese until it is translated */
+async function byNumber(n,L=lang){
+  if(L==="any"){const[w,e,k]=await Promise.all([westByNumber(n,"en"),eastByNumber(n,["ja","zh-tw","zh-cn"]),eastByNumber(n,["ko"]).catch(()=>[])]);return[...w,...e,...k]}
+  if(L==="ko")return eastByNumber(n,["ko"]);
+  if(isWest(L))return westByNumber(n,L);
+  const own=await eastByNumber(n,L==="ja"?["ja"]:[L,"ja"]);
+  return own.map(c=>c.lang===L?c:tag(c,L,c.set)); /* same card, shown in Japanese until it is translated */
 }
 function guess(q){
   if(/\p{Script=Hangul}/u.test(q))return["ko"];if(/\p{Script=Thai}/u.test(q))return["th"];
   if(/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(q))return["ja"];if(/\p{Script=Han}/u.test(q))return["zh-tw","zh-cn","ja"];
   return["en","fr","de","es","it","pt-br","id"];
 }
-async function byName(name){
-  const ls=lang==="any"?guess(name):[...new Set([lang,...(isWest(lang)?["en"]:[]),...guess(name).filter(l=>!isWest(l))])];
+async function byName(name,L=lang){
+  const ls=L==="any"?guess(name):[...new Set([L,...(isWest(L)?["en"]:[]),...guess(name).filter(l=>!isWest(l))])];
   for(const l of ls){
     const own=await fromEnglish(l,name),ask=own.length?own:[name];
     const [r,sets]=await Promise.all([l==="ko"?getKo().then(k=>{const qs=ask.map(n=>n.replace(/\s/g,"").toLowerCase());return Object.values(k.cards).flat().filter(c=>{const t=c.name.replace(/\s/g,"").toLowerCase();return qs.some(q=>t.includes(q))})}):Promise.all(ask.map(n=>api("/cards?name="+encodeURIComponent(n),l))).then(a=>[...new Map(a.flat().filter(Boolean).map(c=>[c.id,c])).values()]),getSets(l)]);
@@ -761,19 +772,19 @@ async function byName(name){
   return[];
 }
 /* Put the best match first, using the name printed on the card */
-async function rankByName(list,read){
+async function rankByName(list,read,L=lang){
   const latin=await read("eng"),score=(l,t)=>l.map(c=>({...c,s:Math.max(c.s||0,matchScore(c.name,t))})),sort=l=>l.sort((a,b)=>b.s-a.s);
   let out=sort(score(list,latin));
   const west=out.filter(c=>isWest(c.lang)),east=out.filter(c=>!isWest(c.lang));
-  if(lang==="any"&&west.length&&out[0].s<.8){
+  if(L==="any"&&west.length&&out[0].s<.8){
     const all=(await Promise.all(["fr","de","es","it","pt-br"].map(l=>translate(west,l).then(t=>score(t.map(c=>({...c,s:0})),latin))))).flat();
     const best={};for(const c of[...west,...all])if(!best[c.id]||c.s>best[c.id].s+.08)best[c.id]=c;
     out=sort([...Object.values(best),...east]);
   }
   if(east.length&&out[0].s<.75){
     /* Japanese and Korean cards can share a number, so the writing on the card decides */
-    for(const code of lang==="any"?["jpn",...(east.some(c=>c.lang==="ko")?["kor"]:[])]:[READER[lang]||"jpn"]){
-      const own=c=>lang!=="any"||(code==="kor")===(c.lang==="ko");
+    for(const code of L==="any"?["jpn",...(east.some(c=>c.lang==="ko")?["kor"]:[])]:[READER[L]||"jpn"]){
+      const own=c=>L!=="any"||(code==="kor")===(c.lang==="ko");
       const t=await read(code).catch(()=>"");
       out=sort([...score(out.filter(own),t),...out.filter(c=>!own(c))]);
       if(out[0].s>=.75)break;
@@ -864,14 +875,17 @@ $("searchForm").onsubmit=async e=>{
   try{
     const list=await lookup(q);
     if(!list.length){$("results").innerHTML="";note("No card matches that. Check the spelling, or type the number from the bottom corner.",true);return}
+    if(lang!=="any"&&!list.some(c=>c.lang===lang)&&!(isWest(lang)&&list[0].lang==="en"))note(`No ${langName(lang)} card matches that, so this is what the other languages have.`);
     choose(list,list.length===1?"1 card found":list.length.toLocaleString("en-GB")+" cards found");
   }catch(err){$("results").innerHTML="";note(err.message==="Failed to fetch"||err.message==="Load failed"?"Couldn’t reach the card database. Check your connection.":err.message,true)}
 };
-async function lookup(q){
+/* when the chosen language has no such card, look in all of them */
+async function lookup(q){const l=await lookIn(q,lang);return l.length||lang==="any"?l:lookIn(q,"any")}
+async function lookIn(q,L){
     const n=parseNumber(q.toUpperCase().normalize("NFKC"));
     const name=q.replace(/[A-Za-z]{0,2}\d+\s*\/\s*([A-Za-z]{0,2}\d+|[A-Za-z]+-P)/g,"").replace(/\b(SWSH|SM|XY|BW|DP|HGSS)\s?\d{2,3}\b/i,"").trim();
-    let list=n?await byNumber(n):await byName(name);
-    if(n&&name){const m=(lang==="any"&&n?[...list,...(await Promise.all(["fr","de","es","it","pt-br"].map(l=>translate(list.filter(c=>c.lang==="en"),l)))).flat()]:list).filter(c=>matchScore(c.name,name)>.6).sort((a,b)=>matchScore(b.name,name)-matchScore(a.name,name));const seen=new Set();list=m.length?m.filter(c=>!seen.has(c.id)&&seen.add(c.id)):list}
+    let list=n?await byNumber(n,L):await byName(name,L);
+    if(n&&name){const m=(L==="any"&&n?[...list,...(await Promise.all(["fr","de","es","it","pt-br"].map(l=>translate(list.filter(c=>c.lang==="en"),l)))).flat()]:list).filter(c=>matchScore(c.name,name)>.6).sort((a,b)=>matchScore(b.name,name)-matchScore(a.name,name));const seen=new Set();list=m.length?m.filter(c=>!seen.has(c.id)&&seen.add(c.id)):list}
     return list;
 }
 
@@ -906,48 +920,97 @@ function getWorker(code="eng"){
   });
 }
 /* Cut a strip, enlarge it, and turn it into high-contrast grey */
-function strip(src,x,y,w,h,targetW,invert){
+function strip(src,x,y,w,h,targetW,invert,red){
   const W=src.width,H=src.height,c=document.createElement("canvas"),sw=W*w,sh=H*h,k=targetW/sw;
   c.width=Math.round(sw*k);c.height=Math.round(sh*k);
   const g=c.getContext("2d",{willReadFrequently:true});g.imageSmoothingQuality="high";g.drawImage(src,W*x,H*y,sw,sh,0,0,c.width,c.height);
   const d=g.getImageData(0,0,c.width,c.height),a=d.data,hist=new Uint32Array(256);
-  for(let i=0;i<a.length;i+=4){const v=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)|0;a[i]=v;hist[v]++}
+  for(let i=0;i<a.length;i+=4){const v=red?a[i]:(a[i]*.3+a[i+1]*.59+a[i+2]*.11)|0;a[i]=v;hist[v]++}
   let n=a.length/4,lo=0,hi=255,s=0;while((s+=hist[lo])<n*.02&&lo<254)lo++;s=0;while((s+=hist[hi])<n*.02&&hi>lo+1)hi--;
   for(let i=0;i<a.length;i+=4){let v=Math.max(0,Math.min(255,(a[i]-lo)*255/(hi-lo)));if(invert)v=255-v;a[i]=a[i+1]=a[i+2]=v}
   g.putImageData(d,0,0);return c;
 }
 const step=(t,p)=>{$("busyText").textContent=t;$("busyBar").style.width=p+"%"};
-async function read(canvas,psm,code){const w=await getWorker(code);await w.setParameters({tessedit_pageseg_mode:String(psm)});return(await w.recognize(canvas)).data.text}
+async function readFull(canvas,psm,code){const w=await getWorker(code);await w.setParameters({tessedit_pageseg_mode:String(psm)});return(await w.recognize(canvas)).data}
+const read=async(...a)=>(await readFull(...a)).text;
 
 let scanning=false;
 /* What is on this photo? list has the best match first, sure says whether it needs a second look */
 async function identify(card,say=()=>{}){
     await getWorker();
-    /* the number is in one of the bottom corners */
-    const tries=[[0,.9,.55,.1,1100,false],[.45,.9,.55,.1,1100,false],[0,.9,.55,.1,1100,true],[.45,.9,.55,.1,1100,true],[0,.82,1,.18,1800,false],[0,0,1,1,1500,false]];
-    let num=null,list=[],all="",p=20;
+    /* The number is in one of the bottom corners. If it isn't there, the card doesn't fill the photo: look all over it. */
+    const tries=[[0,.9,.55,.1,1100],[0,.88,.6,.12,1100,false,true],[.45,.9,.55,.1,1100],[0,.82,1,.18,1800,false,true],[0,.9,.55,.1,1100,true],[.45,.9,.55,.1,1100,true],[0,.82,1,.18,1800],[0,0,1,1,2400,false,true],[0,0,1,1,2400]];
+    let all="",p=16,top=null;const seen=new Map();
+    const name=async()=>top??=await read(strip(card,.02,.02,.8,.11,1300,false),11)+" "+await read(strip(card,0,.01,1,.17,1600,false,true),11);
+    const check=async text=>{
+      all+=" "+text;
+      for(const n of numbersIn(text)){
+        const k=n.no+"/"+n.total;let e=seen.get(k);
+        if(!e){seen.set(k,e={n,c:0,s:0});for(const L of lang==="any"?["any"]:[lang,"any"]){const l=(await byNumber(n,L)).filter(c=>wholeNo(n,c));if(l.length){e.L=L;e.list=l;break}}}
+        e.c++;e.strict||=n.strict;if(!e.list)continue;
+        if(e.strict&&(e.c>1||!e.list.every(c=>isWest(c.lang))))return e;
+        const t=await name()+" "+all;e.s=Math.max(...e.list.map(c=>matchScore(c.name,t)));if(e.s>=.7)return e;
+      }
+      return null;
+    };
+    let got=null;
     for(const t of tries){
-      say("Reading the number",p+=9);
-      const text=await read(strip(card,...t),11);all+=" "+text;
-      const n=parseNumber(text);if(!n)continue;
-      const l=await byNumber(n);if(l.length){num=n;list=l;break}
+      say("Reading the number",p+=6);
+      const full=t[3]===1,cut=strip(card,...t),d=await readFull(cut,11);
+      if(got=await check(d.text))break;
+      if(!full)continue;
+      /* the small print at the bottom of the card shows where to look closer */
+      const near=(d.words||[]).filter(w=>/\d{2,3}[^\d]{0,2}[\/71]|\/\d|nintendo|creatures|freak|illus/i.test(w.text)).slice(-4);
+      for(const w of near){
+        const h=Math.max(14,w.bbox.y1-w.bbox.y0),x=Math.max(0,w.bbox.x0-h*14),y=Math.max(0,w.bbox.y0-h*3.5),W=Math.min(cut.width-x,h*34),H=Math.min(cut.height-y,h*7);
+        for(const red of[true,false])if(got=await check(await read(strip(card,x/cut.width,y/cut.height,W/cut.width,H/cut.height,1500,false,red),11)))break;
+        if(got)break;
+      }
+      if(got)break;
     }
-    say("Reading the name",80);
-    const nameText=await read(strip(card,.02,.02,.8,.11,1300,false),11)+" "+(list.length?"":all);
-    if(list.length){
+    /* nothing certain: the best guess still beats none, but it has to be picked by hand */
+    const sureNo=!!got;got??=[...seen.values()].filter(e=>e.list&&(e.strict||e.s>=.4||e.c>1)).sort((a,b)=>b.s-a.s||b.c-a.c)[0]||null;
+    const nameText=await name()+" "+all;
+    if(got&&(sureNo||got.s>=.4)){
+      let{n:num,list,L}=got;
       /* newer Asian cards print the set code, such as sv2a, beside the number */
       const code=all.toLowerCase().split(/[^a-z0-9]+/),hit=list.filter(c=>{const i=c.id.slice(0,c.id.lastIndexOf("-")).toLowerCase();return !isWest(c.lang)&&code.includes(i)});
       if(hit.length)list=hit;
       const texts={};
       const reader=async c=>texts[c]??=c==="eng"?nameText+" "+await read(strip(card,0,.04,1,.24,1500,false),11):(say("Reading the "+({jpn:"Japanese",kor:"Korean",chi_tra:"Chinese",chi_sim:"Chinese",tha:"Thai"}[c]||"")+" name",88),await read(strip(card,.12,.02,.68,.1,1300,false),6,c)+" "+await read(strip(card,0,.02,1,.2,1500,false),11,c));
-      list=await rankByName(list,reader);
-      const sure=(hit.length===1&&(lang!=="any"||list[0].s>=.4))||(list.length===1&&lang!=="any"&&lang!=="en")||(list[0].s>=.6&&(!list[1]||list[0].s-list[1].s>.15));
+      list=await rankByName(list,reader,L);
+      /* the chosen language can be wrong for this card */
+      if(L!=="any"&&list[0].s<.4){const o=(await byNumber(num,"any")).filter(c=>wholeNo(num,c)&&!list.some(x=>x.ref===c.ref));if(o.length){const b=await rankByName(o,reader,"any");if(b[0].s>=.6){list=[...b,...list];L="any"}}}
+      const sure=sureNo&&((hit.length===1&&(L!=="any"||list[0].s>=.4))||(list.length===1&&L!=="any"&&L!=="en")||(list[0].s>=.6&&(!list[1]||list[0].s-list[1].s>.15)));
       return{num,list,sure};
     }
-    say("Searching by name",92);
-    const ws=[...new Set(plain(nameText).split(" ").filter(w=>w.length>=4&&!/\d/.test(w)&&!["stage","basic","evolves","from","trainer","pokemon","item","supporter"].includes(w)))].sort((a,b)=>b.length-a.length).slice(0,3);
-    for(const w of ws){const l=await byName(w);if(l.length)return{num:null,list:l,sure:false}}
+    say("Reading the name",80);
+    const named=await byPrinted(await name(),all);if(named.list.length)return{num:null,...named};
+    if(got)return{num:got.n,list:got.list,sure:false};
     return{num:null,list:[],sure:false};
+}
+/* Without a readable number: find a real card name in the text, then let any digits decide which printing it is */
+const enNames={};
+async function byPrinted(top,rest){
+  const map=await memo(enNames,"m",async()=>{const r=await fetch("names/en.json?v=1");if(!r.ok)throw new Error("names");const m=new Map();for(const n of await r.json()){const k=plain(n);if(k.length>2)m.set(k,n)}return m}).catch(()=>null);
+  const found=new Map(),scan=(t,bonus)=>{
+    if(!map)return;const w=plain(t).split(" ").filter(Boolean);
+    for(let i=0;i<w.length;i++)for(let n=Math.min(6,w.length-i);n;n--){
+      const k=w.slice(i,i+n).join(" ");let hit=map.has(k)?k:null,cost=0;
+      if(!hit&&k.length>=7)for(const x of map.keys())if(Math.abs(x.length-k.length)<=1&&lev(x,k)<=1+(k.length>=13)){hit=x;cost=2;break}
+      if(hit){const s=hit.length+bonus-cost;if(!(found.get(hit)>=s))found.set(hit,s)}
+    }};
+  scan(top,8);scan(rest,0);
+  const best=[...found].filter(([k])=>k!=="pokemon"&&k.length>3).sort((a,b)=>b[1]-a[1]).slice(0,3),digits=" "+rest.replace(/[^\d]+/g," ")+" ",sets=Object.fromEntries((await getSets()).map(x=>[x.id,x]));
+  for(const[k]of best){
+    const l=(await byName(map.get(k),"en")).filter(c=>plain(c.name)===k);if(!l.length)continue;
+    for(const c of l){const off=sets[c.id.slice(0,c.id.lastIndexOf("-"))]?.cardCount?.official;c.s=(c.localId.length>2&&digits.includes(c.localId)?2:0)+(off>99&&digits.includes(off)?1:0)}
+    l.sort((a,b)=>b.s-a.s);return{list:l,sure:l[0].s===3&&l[1]?.s!==3};
+  }
+  /* other languages: the longest words that were read */
+  const ws=[...new Set(plain(top).split(" ").filter(w=>w.length>=4&&!/\d/.test(w)&&!["stage","basic","evolves","from","trainer","pokemon","item","supporter"].includes(w)))].sort((a,b)=>b.length-a.length).slice(0,3);
+  for(const w of ws)for(const L of new Set([lang,"any"])){const l=await byName(w,L);if(l.length)return{list:l,sure:false}}
+  return{list:[],sure:false};
 }
 async function scan(card){
   if(scanning)return;scanning=true;
@@ -955,7 +1018,7 @@ async function scan(card){
   try{
     step(worker?"Reading the number":"Getting the card reader ready (first time only)",12);
     const{num,list,sure}=await identify(card,step);
-    if(num&&sure){choose(list.slice(0,12),`Read as ${num.no}/${num.total??""}`.replace(/\/$/,""));camOff();await openCard(list[0].ref,null)}
+    if(sure){choose(list.slice(0,12),num?`Read as ${num.no}/${num.total??""}`.replace(/\/$/,""):"Read by its name");camOff();await openCard(list[0].ref,null)}
     else if(num){note(lang==="any"?"Pick the one that matches your card. Setting the card’s language makes this quicker.":"Pick the one that matches your card.");choose(list,"Which one is it?")}
     else if(list.length){note("The number wasn’t readable, so these are matched by name. Pick yours.");choose(list,"Which one is it?")}
     else note("Couldn’t read this card. Try brighter light without glare, fill the frame, or type its number above.",true);
