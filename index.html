@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PkcLWTawtEE4VhdGWDAPCkeQk5VWFUefk2AOo2KcCzM=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-h8cT8OlI9nWyFWAvhwkyXF+Wz111hEsSsAImc7s8IxU=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -269,7 +269,13 @@ dialog[open]::backdrop{animation:in-fade .24s ease-out}
 #ask::backdrop{background:rgba(23,23,26,.45)}
 #ask[open]{animation:in-pop .22s var(--ease)}#ask.out{animation:out-pop .16s ease-out forwards;margin:auto}
 #ask h2{font-size:22px}#ask p{color:var(--soft);margin-top:8px;font-size:16px}
-#ask .pair{margin-top:20px}#ask .btn{min-height:50px;padding:0 10px;font-size:16px;white-space:normal;line-height:1.150}
+#ask .pair{margin-top:20px}
+/* you already have this card */
+#ask .have{position:relative;width:92px;margin:0 auto 16px}#ask .have .art{display:block;width:92px;aspect-ratio:63/88;border-radius:6px;overflow:hidden;background:var(--wash)}#ask .have img{display:block;width:100%;height:100%;object-fit:cover}#ask .have .qty{right:-10px;top:-10px;font-size:16px;padding:2px 10px}
+#ask .vers{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;max-height:34dvh;overflow:auto;padding:2px}#ask .vers .chip{min-height:50px;padding:6px 13px;font-size:15px}#ask .vers .chip b{font-weight:400;color:var(--soft);font-size:14px}
+#ask .stack{display:grid;gap:10px;margin-top:20px}#ask .stack .link{justify-self:center;min-height:44px;padding:0 20px;margin-bottom:-10px}
+.owned{display:block;width:fit-content;background:var(--sun);color:var(--ink);border-radius:99px;font-size:13px;font-weight:600;line-height:1.300;padding:2px 9px;margin-top:4px}
+.dupes{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 16px;border-radius:18px;background:var(--wash);font-weight:500}.dupes .link{flex:none}#ask .btn{min-height:50px;padding:0 10px;font-size:16px;white-space:normal;line-height:1.150}
 
 /* card page */
 #dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:auto;overscroll-behavior:contain}
@@ -516,6 +522,8 @@ details.more summary{cursor:pointer;padding:12px 0;font-weight:600}
 @keyframes toast-in{from{opacity:0;transform:translate(-50%,18px) scale(.96)}}
 #toast button{flex:none;border:0;background:none;color:var(--sun);font-weight:600;min-height:44px;margin:-13px -12px -13px 4px;padding:0 12px}
 #toast{position:fixed;inset:auto auto calc(var(--dock) + 18px + env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);margin:0;border:0;background:var(--ink);color:#fff;font-weight:600;padding:13px 20px;border-radius:99px;width:max-content;max-width:calc(100vw - 40px);text-align:center}
+/* in the scanner it sits at the top, clear of the shutter */
+#cam #toast{inset:calc(72px + env(safe-area-inset-top)) auto auto 50%;background:#fff;color:var(--ink)}
 footer{font-size:13.500px;line-height:1.500;padding-top:40px;max-width:1040px}
 footer p{max-width:66ch}
 footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
@@ -623,7 +631,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261223-1821";
+const BUILD="20261223-2206";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -949,6 +957,7 @@ function picLang(u,l){
 const foreign=(u,l)=>{const p=picLang(u,l);return p&&p!==LANGS[l][1]?LANG_OF[p]||null:null};
 const picNote=(u,l)=>{const f=foreign(u,l);return isClose(u)?'<span class="pn">Similar card</span>':f?`<span class="pn">${f} picture</span>`:""};
 let shot=null; /* the latest scan, until another search starts */
+let told=""; /* the scanned card that was already warned about, or was just added */
 const arts={};
 const artFor=ref=>memo(arts,ref,async()=>{const c=await loadCard(ref);return c?{first:c.image,shop:c.shop}:{}});
 const artQ=[];let artRun=0;
@@ -1306,14 +1315,14 @@ async function byPrinted(top,rest){
 }
 async function scan(card){
   if(scanning)return;scanning=true;const my=++job,live=()=>{if(my!==job)throw{stopped:true}},say=(t,p)=>{live();step(t,p)};
-  if(view!=="scan")go("scan");clearResults();shot=shrink(card);$("busy").hidden=false;$("camBar").hidden=true;$("spot").hidden=true;$("finder").classList.add("busy");$("camTip").textContent="";$("camLang").hidden=true;
+  if(view!=="scan")go("scan");clearResults();shot=shrink(card);told="";$("busy").hidden=false;$("camBar").hidden=true;$("spot").hidden=true;$("finder").classList.add("busy");$("camTip").textContent="";$("camLang").hidden=true;
   try{
     step(worker?"Reading the number":"Getting the card reader ready (first time only)",12);
     const{num,list,sure}=await identify(card,say);live();
     if(sure){
       choose(list.slice(0,12),num?`Read as ${num.no}/${num.total??""}`.replace(/\/$/,""):"Read by its name");
       getCard(list[0].ref).catch(()=>{});step("Found it",100);$("finder").classList.remove("busy");$("finder").classList.add("hit");buzz();await new Promise(f=>setTimeout(f,calm()?0:380));live();
-      endScan();camOff();scrollTo(0,0);origin=null;await openCard(list[0].ref,null);return;
+      endScan();camOff();scrollTo(0,0);origin=null;if(await openCard(list[0].ref,null))haveIt(list[0].ref);return;
     }
     if(num){note(lang==="any"?"Pick the one that matches your card. Setting the card’s language makes this quicker.":"Pick the one that matches your card.");choose(list,"Which one is it?")}
     else if(list.length){note("The number wasn’t readable, so these are matched by name. Pick yours.");choose(list,"Which one is it?")}
@@ -1608,7 +1617,7 @@ async function openCard(ref,startKey,list=null){
       const o=entry(c,v,photo);
       if(!user){pending={o,qty};dlg.close();openJoin();return}
       busy($("add"),true);
-      try{await addItem(o,qty);buzz();render();toast("Added to your binder");if(deck)draw();else dlg.close()}
+      try{await addItem(o,qty);told=c.ref;buzz();render();toast("Added to your binder");if(deck)draw();else dlg.close()}
       catch(e){toast(full(e)||"That didn’t save. Check your connection and try again.");if($("add"))busy($("add"),false)}};
     $("wish").onclick=async()=>{
       const b=$("wish"),w=wished(c.ref);if(!user){pending={o:entry(c,v),wish:true};dlg.close();openJoin();return}
@@ -1640,6 +1649,33 @@ async function openCard(ref,startKey,list=null){
   return true;
 }
 const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+/* ---------- a scanned card that is already in the binder ---------- */
+const countOf=(ref,key)=>items.reduce((s,i)=>s+(i.card_id===ref&&(key==null||i.variant_key===key)?i.qty:0),0);
+async function haveIt(ref){
+  const here=()=>dlg.open&&dlg.dataset.ref===ref&&!deck;
+  for(let n=0;loading&&n<40&&here();n++)await new Promise(f=>setTimeout(f,200)); /* the binder may still be on its way */
+  await new Promise(f=>setTimeout(f,calm()?0:240));
+  const c=ready(ref),n=countOf(ref);if(!c||!n||told===ref||!here()||topDialog()!==dlg)return;told=ref;
+  const vs=variants(c),own=items.find(i=>i.card_id===ref);let v=vs.find(x=>countOf(ref,x.key))||firstPriced(vs);
+  const what=await new Promise(ok=>{
+    answered=ok;const box=$("ask"),total=c.set?.cardCount?.official;
+    fill(box,`<div class="have" aria-hidden="true">${pic({...own,image:own.image||c.image})}<span class="qty">×${n}</span></div><h2 id="askTitle">You already have this card</h2><p id="askText">${named(c.lang,c.name)}, ${esc(c.localId)}${total?"/"+esc(total):""}. There ${n===1?"is 1":`are ${n}`} in your binder.</p>
+    ${vs.length>1?`<p id="versText" style="color:var(--ink);font-weight:500;margin-top:16px">Which version did you scan?</p><div class="vers" role="group" aria-labelledby="versText">${vs.map((x,i)=>{const k=countOf(ref,x.key);return`<button class="chip" data-ver="${i}" aria-pressed="${x===v}">${esc(x.label)}<b>${k?`You have ${k}`:"You don’t have it"}</b></button>`}).join("")}</div>`:""}
+    <div class="stack"><button class="btn sun" id="haveAdd"></button><button class="btn soft" id="haveScan">Scan another card</button><button class="link" id="haveNo">Cancel</button></div>`);
+    const word=()=>$("haveAdd").textContent=countOf(ref,v.key)?"Add another one":"Add this version";word();
+    box.querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>{v=vs[+b.dataset.ver];box.querySelectorAll("[data-ver]").forEach(x=>x.setAttribute("aria-pressed",x===b));word()});
+    $("haveAdd").onclick=()=>answer("add");$("haveScan").onclick=()=>answer("scan");$("haveNo").onclick=()=>answer("no");
+    box.showModal();box.focus();fillArt();buzz();
+  });
+  if(what==="scan"){dlg.close();camOn()}
+  else if(what==="no"){dlg.close();clearResults()}
+  else if(what==="add"){
+    const o=entry(c,v);if(!user){pending={o,qty:1};dlg.close();openJoin();return}
+    if($("add"))busy($("add"),true);
+    try{await addItem(o,1);buzz();render();toast(`Added. You now have ${countOf(ref)}`);if(here())dlg.close()}
+    catch(e){toast(full(e)||"That didn’t save. Check your connection and try again.");if(here()&&$("add"))busy($("add"),false)}
+  }
+}
 /* ---------- extra facts for collectors, each one closed until it's tapped ---------- */
 const FIRST=(c,west)=>`Look for a small 1 with the word EDITION${!west?", near the bottom left corner":/trainer/i.test(c.sort)?", in the bottom left corner":/energy/i.test(c.sort)?", in the top right corner":", on the left just under the picture"}.`;
 const STAMP={"set-logo":"The logo of the set is stamped on the card.",staff:"The word STAFF is stamped on the card. These went to people who worked at the event.","pre-release":"The word PRERELEASE is stamped on the card."};
@@ -1763,7 +1799,7 @@ const full=e=>/storage full/.test(e?.message)?"There’s no room for more photos
 /* the finger is down for a tenth of a second before a tap counts, enough to have the card ready */
 document.addEventListener("pointerdown",e=>{const b=e.target.closest?.("[data-card]");if(b&&!dlg.open)getCard(b.dataset.card).catch(()=>{})},{passive:true});
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-card]");if(b){origin=b.querySelector(".art,.face");if(!b.closest("#results"))shot=null;openCard(b.dataset.card,b.dataset.key,b.closest("[data-deck]")?[...shown]:null);return}
+  const b=e.target.closest("[data-card]");if(b){origin=b.querySelector(".art,.face");if(!b.closest("#results"))shot=null;const ref=b.dataset.card,by=shot;openCard(ref,b.dataset.key,b.closest("[data-deck]")?[...shown]:null).then(ok=>{if(ok&&by&&by===shot)haveIt(ref)});return}
   const k=e.target.closest("[data-tab]");if(k){setTab(k.dataset.tab);return}
   const st=e.target.closest("[data-set]");if(st){const[l,id]=st.dataset.set.split("|");openSet(l,id);return}
   const lk=e.target.closest("[data-look]");if(lk){lookFor(lk.dataset.look);return}
@@ -2167,16 +2203,18 @@ async function pump(){
   }
   batch.busy=false;
 }
-async function settle(b,ref){const c=await loadCard(ref);if(!c){b.state="none";return}b.card=c;b.vs=variants(c);b.v=firstPriced(b.vs);b.state="ok"}
+async function settle(b,ref){const c=await loadCard(ref);if(!c){b.state="none";return}b.card=c;b.vs=variants(c);b.v=firstPriced(b.vs);b.state="ok";const n=batch.into?0:countOf(ref);if(n&&cam.open)toast(`You already have ${fullName(c.lang,c.name)}`)}
+const dupe=b=>!batch.into&&b.state==="ok"&&countOf(b.card.ref,b.v.key);
 function review(){batch.review=true;openSheet("Check your cards",'<div id="revBox"></div>');drawReview()}
 function drawReview(){
-  const box=$("revBox");if(!box)return;const L=batch.list,ok=L.filter(b=>b.state==="ok"),left=L.filter(b=>b.state==="wait"||b.state==="busy").length,n=ok.reduce((s,b)=>s+b.qty,0),x=[...box.querySelectorAll(".cands")].map(c=>[c.dataset.c,c.scrollLeft]);
-  box.innerHTML=`<p class="muted" style="margin-top:6px">${left?`Reading ${left} more…`:`${esc(money(ok.reduce((s,b)=>s+(value(b.v)||0)*b.qty,0)))} together`}</p><div class="rows">${L.map((b,k)=>b.state==="ok"?`<div class="row"><span class="art"><img alt="Your photo" src="${b.thumb}"></span><span class="tx"><b>${named(b.card.lang,b.card.name)}</b><small>${esc([b.card.set?.name,b.card.localId].filter(Boolean).join(", "))}, ${esc(show(b.v))}</small>${b.vs.length>1?`<label class="var">${esc(b.v.label)}<select data-var="${k}" aria-label="Version">${b.vs.map((v,j)=>`<option value="${j}" ${v===b.v?"selected":""}>${esc(v.label)}, ${esc(show(v))}</option>`).join("")}</select></label>`:""}</span><span class="mini"><button data-dn="${k}" aria-label="${b.qty>1?"One fewer":"Remove"}">−</button><output>${b.qty}</output><button data-up="${k}" aria-label="One more">+</button></span></div>`
+  const box=$("revBox");if(!box)return;const L=batch.list,ok=L.filter(b=>b.state==="ok"),left=L.filter(b=>b.state==="wait"||b.state==="busy").length,n=ok.reduce((s,b)=>s+b.qty,0),dup=ok.filter(dupe),x=[...box.querySelectorAll(".cands")].map(c=>[c.dataset.c,c.scrollLeft]);
+  box.innerHTML=`<p class="muted" style="margin-top:6px">${left?`Reading ${left} more…`:`${esc(money(ok.reduce((s,b)=>s+(value(b.v)||0)*b.qty,0)))} together`}</p>${dup.length?`<div class="dupes" role="status"><span>You already have ${dup.length===L.length?L.length===1?"this card":"all of these":`${dup.length} of these`}</span><button class="link" id="revDup">Take ${dup.length===1?"it":"them"} out</button></div>`:""}<div class="rows">${L.map((b,k)=>b.state==="ok"?`<div class="row"><span class="art"><img alt="Your photo" src="${b.thumb}"></span><span class="tx"><b>${named(b.card.lang,b.card.name)}</b><small>${esc([b.card.set?.name,b.card.localId].filter(Boolean).join(", "))}, ${esc(show(b.v))}</small>${batch.into||!countOf(b.card.ref)?"":`<span class="owned">${dupe(b)?`You have ${dupe(b)}`:"You have another version"}</span>`}${b.vs.length>1?`<label class="var">${esc(b.v.label)}<select data-var="${k}" aria-label="Version">${b.vs.map((v,j)=>`<option value="${j}" ${v===b.v?"selected":""}>${esc(v.label)}, ${esc(show(v))}</option>`).join("")}</select></label>`:""}</span><span class="mini"><button data-dn="${k}" aria-label="${b.qty>1?"One fewer":"Remove"}">−</button><output>${b.qty}</output><button data-up="${k}" aria-label="One more">+</button></span></div>`
     :b.state==="ask"?`<div class="row open"><span class="art"><img alt="Your photo" src="${b.thumb}"></span><span class="tx"><b>Which one is it?</b><small>Tap the card that matches</small></span><button class="link" data-rm="${k}">Remove</button></div><div class="cands" data-c="${k}">${b.cands.map(c=>`<button data-cand="${k}" data-ref="${esc(c.ref)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${safeImg(c.image)?`<img alt="" src="${img(c.image)}">`:""}</div>${named(c.lang,c.name)}<br><span class="muted">${esc(c.set||"")}</span></button>`).join("")}</div>`
     :`<div class="row"><span class="art"><img alt="Your photo" src="${b.thumb}"></span><span class="tx"><b>${b.state==="none"?"Couldn’t read this one":"Reading…"}</b>${b.state==="none"?`<small>${b.err?esc(b.err):"Search for it by name, or take a sharper photo"}</small>`:""}</span><button class="link" data-rm="${k}">Remove</button></div>`).join("")}</div>
     <div class="sheetfoot"><button class="btn sun wide" id="revAdd" ${n&&!left?"":"disabled"}>${batch.into?"Add to the trade":n?`Add ${n} ${n===1?"card":"cards"} to binder`:"Nothing to add yet"}</button><button class="link" id="revMore" style="display:block;margin:4px auto -6px">Scan more</button></div>`;
   for(const[k,s]of x){const c=box.querySelector(`.cands[data-c="${k}"]`);if(c)c.scrollLeft=s}
   const drop=k=>{L[k].off=true;L.splice(k,1);if(!L.length)sheet.close();else drawReview()};
+  if($("revDup"))$("revDup").onclick=()=>{for(const b of dup)b.off=true;batch.list=L.filter(b=>!dup.includes(b));if(batch.list.length)drawReview();else{sheet.close();toast("Nothing new to add")}};
   box.querySelectorAll("[data-rm]").forEach(e=>e.onclick=()=>drop(+e.dataset.rm));
   box.querySelectorAll("[data-dn]").forEach(e=>e.onclick=()=>{const k=+e.dataset.dn;if(L[k].qty>1){L[k].qty--;drawReview()}else drop(k)});
   box.querySelectorAll("[data-up]").forEach(e=>e.onclick=()=>{const b=L[+e.dataset.up];b.qty=Math.min(99,b.qty+1);drawReview()});
@@ -2348,7 +2386,7 @@ async function enter(){
   const my=++seq;loadError="";loading=true;if(view==="binder")drawBinder();const more=loadMore(my).catch(()=>{});
   try{const d=await loadCloud();if(my!==seq)return;items=d}
   catch{if(my!==seq)return;loadError="Your binder didn’t load. Your cards are still saved."}
-  loading=false;
+  loading=false;if(batch.review)drawReview();
   if(!loadError){
     /* a card that can't be moved stays on this phone and must not hide the binder */
     try{await moveGuest()}catch(e){toast(full(e)||"Some cards on this phone couldn’t be moved yet. They’re still saved here.")}
