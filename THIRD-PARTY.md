@@ -70,3 +70,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ---
 
 The font in `fonts/` is Instrument Sans, copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans), under the SIL Open Font License 1.1. The full licence is in `fonts/LICENSE.txt`.
+
+---
+
+`set-dates.json` holds the release dates of the sets. The Western, Japanese and other Asian dates come from the TCGdex cards database (MIT, see above). The Korean dates were looked up on tcgcollector.com and eyevotcg.com.
