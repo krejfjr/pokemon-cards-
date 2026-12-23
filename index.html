@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wkCe+L+Mnj7FHFxKukN9LG/X3Wq1cCrdiRiZ7hVASXM=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bhTUzwki1cIT2i/sfoDnk9NHyYPH9j5CgW3hrGKsSv4=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -619,7 +619,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261223-1116";
+const BUILD="20261223-1135";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -831,6 +831,11 @@ async function koCard(id){const k=await getKo(),sid=id.slice(0,id.lastIndexOf("-
 /* The Asian lists repeat some Chinese sets as empty copies, so those are skipped */
 const getSets=(l="en")=>l==="ko"?getKo().then(k=>k.sets):memo(setLists,l,async()=>((await api("/sets",l))||[]).filter(x=>physical(x.id)&&(l==="zh-cn"||!/^CS(\d|A)/.test(x.id))));
 const getSet=(id,l="en")=>l==="ko"?getKo().then(k=>({id,name:k.sets.find(x=>x.id===id)?.name,cards:k.cards[id]||[]})):memo(setCards,l+":"+id,()=>api("/sets/"+encodeURIComponent(id),l));
+/* EX Team Magma vs Team Aqua carries the shop numbers of another set, so its euro price comes from our own list */
+async function ownPrice(c,id){
+  const eur=await getPrices().then(p=>listed(p,{id:c.id,lang:c.lang})).catch(()=>0),fix=(p,rev)=>({...p,cardmarket:rev||!eur?null:{trend:eur,idProduct:id}});
+  c.variants_detailed=(c.variants_detailed||[]).map(v=>({...v,pricing:fix(v.pricing||c.pricing,v.type==="reverse"),thirdParty:{...v.thirdParty,cardmarket:id}}));c.pricing=fix(c.pricing);c.thirdParty={...c.thirdParty,cardmarket:id};
+}
 /* Everything the card page needs. Missing translations fall back to English or Japanese. */
 async function loadCard(ref){
   if(ref.startsWith("ko:")){
@@ -841,13 +846,16 @@ async function loadCard(ref){
     return{...base,note:"There’s no price for this Korean card yet. You can still keep it in your binder."};
   }
   const [l,id]=readRef(ref),base=isWest(l)?"en":"ja",path="/cards/"+encodeURIComponent(id);
-  const [own,main]=await Promise.all([api(path,l),l===base?null:api(path,base)]);
+  const [own,main]=await Promise.all([api(path,l),l===base?null:api(path,base),isWest(l)&&loadDates().catch(()=>{})]);
   if(!own&&!main)return null;
   const c={...(main||{}),...(own||{})};c.ref=ref;c.lang=l;
   c.shop=shopArt(own||{})||shopArt(main||{});c.image=own?.image||main?.image||c.shop||(main||l==="ja"?await jaPic(id):null);
   c.rare=(main||own).rarity;c.sort=(main||own).category;
   if(main){c.types=main.types||c.types;if(isWest(l)||!own){c.variants_detailed=main.variants_detailed;c.variants=main.variants;c.pricing=main.pricing}}
   c.note=l==="en"||l==="ja"?"":isWest(l)?`Prices cover all European languages together, so a ${langName(l)} copy may sell for more or less.`:main?`Prices are for the Japanese release. ${langName(l)} copies often sell for a different amount.`:"";
+  const [,sid,sno]=refSet(ref),group=sameAs(l,sid,sno);
+  if(group)c.note=`The price list uses the same price for ${group.slice(0,-1).join(", ")} and ${group.at(-1)}, so it may really belong to another of them. `+c.note;
+  if(isWest(l)&&sid==="ex4"&&/^\d+$/.test(sno))await ownPrice(c,275977+ +sno);
   if(!own)c.note=`The database has no ${langName(l)} text for this card yet, so it’s shown in ${langName(base)}. ${isWest(l)?"":"Trainer cards can be numbered differently, so check it’s the same card. "}`+c.note;
   return c;
 }
@@ -892,6 +900,8 @@ function variants(c){
   let list=(c.variants_detailed||[]).map(v=>({type:String(v.type).toLowerCase(),p:v.pricing,id:v.thirdParty?.cardmarket,extra:[v.subtype,...(v.stamp||[]),v.size&&v.size.toLowerCase()!=="standard"?v.size:null,v.foil].filter(Boolean)}));
   if(!list.length)list=Object.entries({normal:"normal",holo:"holo",reverse:"reverse"}).filter(([k])=>c.variants&&c.variants[k]).map(([k])=>({type:k,p:c.pricing,extra:[]}));
   if(!list.length)list=[{type:"normal",p:c.pricing,extra:[]}];
+  /* the ordinary version comes first: reverse holos can cost many times as much */
+  if(list[0].type==="reverse"){const k=list.findIndex(v=>v.type!=="reverse");if(k>0)list.unshift(...list.splice(k,1))}
   if(!list.some(v=>v.p))list.forEach(v=>v.p=c.pricing); /* some cards keep one price for the whole card */
   const whole=list.some(v=>v.id||v.p?.cardmarket)?null:c.thirdParty?.cardmarket;
   const seen=new Set(),out=[],only=new Set(list.map(v=>v.type).filter(t=>t!=="reverse")).size===1;
@@ -1935,18 +1945,21 @@ const setSize=s=>s?.cardCount?.official||s?.cardCount?.total||0;
 function ownedBySet(){const m=new Map();for(const i of items){const[l,id,no]=refSet(i.card_id),k=l+"|"+id;if(!m.has(k))m.set(k,new Set());m.get(k).add(no)}return m}
 const progress=(have,s)=>{const off=setSize(s),n=[...have].filter(x=>inMain(x,off)).length;return{off,n,extra:have.size-n}};
 /* When a set came out, in the language it is shown in. A set too new for our list is asked for one by one. */
-const dateBox={},loadDates=()=>memo(dateBox,"d",async()=>{const r=await fetch("set-dates.json?v=1");if(!r.ok)throw new Error("dates");return dateBox.now=await r.json()});
+const dateBox={},loadDates=()=>memo(dateBox,"d",async()=>{const r=await fetch("set-dates.json?v=2");if(!r.ok)throw new Error("dates");return dateBox.now=await r.json()});
 const cameOut=(l,id)=>{const d=dateBox.now?.[l==="ko"?"ko":isWest(l)?"w":"e"]?.[id];return typeof d==="object"?d[l]||Object.values(d)[0]:d||""};
 async function newDates(l,list){
   const d=await loadDates(),box=d[l==="ko"?"ko":isWest(l)?"w":"e"];if(l==="ko")return;
   await Promise.all(list.filter(s=>!cameOut(l,s.id)).slice(0,12).map(async s=>{const x=await getSet(s.id,l).catch(()=>null);if(/^\d{4}/.test(x?.releaseDate||""))box[s.id]=x.releaseDate}));
 }
+/* The database gives some cards the shop number of another card in the same set. Such a price counts once. */
+const sameAs=(l,set,no)=>isWest(l)&&dateBox.now?.same?.[set]?.find(g=>g.includes(no))||null;
+const twin=(l,set,no)=>{const g=sameAs(l,set,no);return!!g&&g[0]!==no};
 /* What one of every card in a set costs together. Without the price list it stays open (null). */
 let priceList=null;const worthBox=new WeakMap();
 function setWorth(l,s){
   if(!priceList)return null;if(!worthBox.has(priceList))worthBox.set(priceList,new Map());
   const m=worthBox.get(priceList),k=(l==="ko"?"ko":isWest(l)?"w":"e")+"|"+s.id;if(m.has(k))return m.get(k);
-  const ko=l==="ko"&&koBox.all?.cards[s.id],all=l==="ko"?(ko||[]).map(c=>listed(priceList,{...c,lang:l})||0):Object.values(priceList[isWest(l)?"w":"e"][s.id]||{}),got=all.filter(n=>n>0);
+  const ko=l==="ko"&&koBox.all?.cards[s.id],all=l==="ko"?(ko||[]).map(c=>listed(priceList,{...c,lang:l})||0):Object.entries(priceList[isWest(l)?"w":"e"][s.id]||{}).map(([no,n])=>twin(l,s.id,no)?0:n),got=all.filter(n=>n>0);
   const w={eur:got.reduce((a,b)=>a+b,0),n:got.length,of:Math.max(all.length,l==="ko"?0:+s.cardCount?.total||0)};m.set(k,w);return w;
 }
 const whole=eur=>{const v=conv(eur,"EUR");return v>=100?money(Math.round(v)).replace(/[.,]00(?!\d)/,""):money(v)};
@@ -2010,11 +2023,11 @@ async function drawSet(box){
     if(setOpen!==o||!box.isConnected)return;
   }
   const by={};for(const i of items){const[a,b,no]=refSet(i.card_id);if(a===l&&b===id&&!by[no])by[no]=i}
-  const g=progress(new Set(Object.keys(by)),o.meta),miss=g.off?o.cards.filter(c=>!by[c.localId]&&inMain(c.localId,g.off)):[],known=miss.filter(c=>c.eur),full=o.cards.filter(c=>c.eur),year=cameOut(l,id).slice(0,4),sum=known.reduce((s,c)=>s+c.eur,0);
+  const g=progress(new Set(Object.keys(by)),o.meta),miss=g.off?o.cards.filter(c=>!by[c.localId]&&inMain(c.localId,g.off)):[],known=miss.filter(c=>c.eur&&!twin(l,id,c.localId)),full=o.cards.filter(c=>c.eur&&!twin(l,id,c.localId)),year=cameOut(l,id).slice(0,4),sum=known.reduce((s,c)=>s+c.eur,0);
   const list=o.cards.filter(c=>o.f==="all"||(o.f==="have")===!!by[c.localId]);
   shown=list.map(c=>{const i=by[c.localId];return i||{card_id:makeRef(l,c.id),name:c.name,image:safeImg(c.image)}});
   box.innerHTML=`<button class="back" id="setBack">${ICON.back}All sets</button><h1 class="lede" style="padding-top:2px">${esc(o.name)}</h1><p style="margin:10px 0 8px"><b>${g.off?`${g.n} of ${g.off}`:Object.keys(by).length+(Object.keys(by).length===1?" card":" cards")}</b>${g.off&&g.extra?`, plus ${g.extra} special ${g.extra===1?"card":"cards"}`:""}</p><div class="meter"><i style="width:${g.off?Math.min(100,g.n/g.off*100):0}%"></i></div>
-    ${year||full.length?`<p class="muted" style="margin-top:10px">${[year&&`Came out in ${year}.`,full.length&&`One of every card is worth about ${esc(whole(full.reduce((a,c)=>a+c.eur,0)))}${full.length<o.cards.length?`, not counting ${o.cards.length-full.length} without a price`:""}.`].filter(Boolean).join(" ")}</p>`:""}
+    ${year||full.length?`<p class="muted" style="margin-top:10px">${[year&&`Came out in ${year}.`,full.length&&`One of every card is worth about ${esc(whole(full.reduce((a,c)=>a+c.eur,0)))}${full.length<o.cards.length?`, not counting ${o.cards.length-full.length} without a price of their own`:""}.`].filter(Boolean).join(" ")}</p>`:""}
     ${miss.length&&known.length?`<p class="muted" style="margin-top:6px">The ${miss.length} missing ${miss.length===1?"card costs":"cards cost"} about ${esc(money(conv(sum,"EUR")))}${known.length<miss.length?`, not counting ${miss.length-known.length} without a price`:""}.</p>`:g.off&&g.n>=g.off?'<p class="muted" style="margin-top:10px">You’ve completed this set.</p>':""}
     <div class="seg" role="group" aria-label="Cards shown">${[["all","All"],["miss","Missing"],["have","Yours"]].map(([k,t])=>`<button data-f="${k}" aria-pressed="${o.f===k}">${t}</button>`).join("")}</div>
     ${list.length?`<div class="sheet9" data-deck>${list.map((c,n)=>{const i=by[c.localId],x=shown[n],pr=i?show(i):c.eur?money(conv(c.eur,"EUR")):o.priced?"No price":"";return`<button class="pocket ${i?"":"lack"}" data-card="${esc(x.card_id)}" ${i?`data-key="${esc(i.variant_key)}"`:""} aria-label="${esc(`${c.localId}, ${fullName(l,c.name)}, ${i?"in your binder":"missing"}${pr?", "+pr:""}`)}"><div class="art" ${safePhoto(i?.photo)||safeImg(x.image)?"":`data-fill="${esc(x.card_id)}"`}>${esc(c.name)}${safePhoto(i?.photo)?`<img loading="lazy" alt="" src="${safePhoto(i.photo)}">`:safeImg(x.image)?`<img loading="lazy" alt="" src="${img(x.image)}">`:""}${i?.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(c.localId)}${pr?`, ${esc(pr)}`:""}</b><span class="nm">${named(l,c.name)}</span></div></button>`}).join("")}</div>`:`<p class="muted" style="margin-top:18px">${o.f==="miss"?"Nothing is missing.":"You don’t have a card from this set yet."}</p>`}`;
