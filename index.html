@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bhTUzwki1cIT2i/sfoDnk9NHyYPH9j5CgW3hrGKsSv4=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OTAdajLVRv26qKSZhWiMR2H0jklC//wLExbbGxSl6xg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -619,7 +619,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261223-1135";
+const BUILD="20261223-1154";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1972,7 +1972,9 @@ function sortSets(rows,by){
   const f={done:(a,b)=>b.g.n/(b.g.off||1e9)-a.g.n/(a.g.off||1e9)||b.r.have.size-a.r.have.size,new:(a,b)=>last(a.d,b.d)||(a.d<b.d)-(a.d>b.d),old:(a,b)=>last(a.d,b.d)||(a.d>b.d)-(a.d<b.d),worth:(a,b)=>b.w-a.w,cheap:(a,b)=>last(a.w,b.w)||a.w-b.w}[by];
   return k.sort((a,b)=>f(a,b)||(by==="old"?b.i-a.i:a.i-b.i)).map(x=>x.r);
 }
-const setPick=(id,by,no)=>`<label class="pick"><span aria-hidden="true">${BYSET[by]}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="${id}" aria-label="Sort the sets by">${Object.entries(BYSET).filter(([k])=>k!==no).map(([k,t])=>`<option value="${k}" ${k===by?"selected":""}>${t}</option>`).join("")}</select></label>`;
+/* cards inside a set */
+const INSET={no:"By number",high:"Highest price",low:"Lowest price",name:"A to Z"};let cardsBy="no";
+const setPick=(id,by,no,names=BYSET,what="sets")=>`<label class="pick"><span aria-hidden="true">${names[by]}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="${id}" aria-label="Sort the ${what} by">${Object.entries(names).filter(([k])=>k!==no).map(([k,t])=>`<option value="${k}" ${k===by?"selected":""}>${t}</option>`).join("")}</select></label>`;
 const setRow=({l,s,have})=>{const g=progress(have,s),y=cameOut(l,s.id).slice(0,4),w=worthText(setWorth(l,s));return`<button class="setrow" data-set="${esc(l+"|"+s.id)}"><span><b>${esc(s.name)}</b><em>${g.off?`${g.n} of ${g.off}`:have.size===1?"1 card":have.size+" cards"}</em></span><small><span>${y?y+", ":""}${esc(s.id)}, ${esc(langName(l))}${g.off&&g.extra?`, plus ${g.extra} special`:""}</span><i>${esc(w)}</i></small><div class="meter"><i style="width:${g.off?Math.min(100,g.n/g.off*100):0}%"></i></div></button>`};
 /* our Korean list has no dates, but the codes follow the eras: M, SV, S, SM, XY, BW, DP */
 const era=id=>/^M/.test(id)?0:/^SV/i.test(id)?1:/^SM/i.test(id)?3:/^S/.test(id)?2:/^(xy|cp|x30|y30)/i.test(id)?4:/^bw/.test(id)?5:6;
@@ -2024,15 +2026,18 @@ async function drawSet(box){
   }
   const by={};for(const i of items){const[a,b,no]=refSet(i.card_id);if(a===l&&b===id&&!by[no])by[no]=i}
   const g=progress(new Set(Object.keys(by)),o.meta),miss=g.off?o.cards.filter(c=>!by[c.localId]&&inMain(c.localId,g.off)):[],known=miss.filter(c=>c.eur&&!twin(l,id,c.localId)),full=o.cards.filter(c=>c.eur&&!twin(l,id,c.localId)),year=cameOut(l,id).slice(0,4),sum=known.reduce((s,c)=>s+c.eur,0);
-  const list=o.cards.filter(c=>o.f==="all"||(o.f==="have")===!!by[c.localId]);
+  /* the price shown under a card is the one it is sorted by; cards without one go last */
+  const cost=new Map(o.cards.map(c=>{const i=by[c.localId];return[c,i?value(i):c.eur?conv(c.eur,"EUR"):null]})),no=(a,b)=>String(a.localId).localeCompare(String(b.localId),"en",{numeric:true});
+  const list=o.cards.filter(c=>o.f==="all"||(o.f==="have")===!!by[c.localId]).sort({no,name:(a,b)=>fullName(l,a.name).localeCompare(fullName(l,b.name))||no(a,b),high:(a,b)=>!cost.get(a)-!cost.get(b)||cost.get(b)-cost.get(a)||no(a,b),low:(a,b)=>!cost.get(a)-!cost.get(b)||cost.get(a)-cost.get(b)||no(a,b)}[cardsBy]);
   shown=list.map(c=>{const i=by[c.localId];return i||{card_id:makeRef(l,c.id),name:c.name,image:safeImg(c.image)}});
   box.innerHTML=`<button class="back" id="setBack">${ICON.back}All sets</button><h1 class="lede" style="padding-top:2px">${esc(o.name)}</h1><p style="margin:10px 0 8px"><b>${g.off?`${g.n} of ${g.off}`:Object.keys(by).length+(Object.keys(by).length===1?" card":" cards")}</b>${g.off&&g.extra?`, plus ${g.extra} special ${g.extra===1?"card":"cards"}`:""}</p><div class="meter"><i style="width:${g.off?Math.min(100,g.n/g.off*100):0}%"></i></div>
     ${year||full.length?`<p class="muted" style="margin-top:10px">${[year&&`Came out in ${year}.`,full.length&&`One of every card is worth about ${esc(whole(full.reduce((a,c)=>a+c.eur,0)))}${full.length<o.cards.length?`, not counting ${o.cards.length-full.length} without a price of their own`:""}.`].filter(Boolean).join(" ")}</p>`:""}
     ${miss.length&&known.length?`<p class="muted" style="margin-top:6px">The ${miss.length} missing ${miss.length===1?"card costs":"cards cost"} about ${esc(money(conv(sum,"EUR")))}${known.length<miss.length?`, not counting ${miss.length-known.length} without a price`:""}.</p>`:g.off&&g.n>=g.off?'<p class="muted" style="margin-top:10px">You’ve completed this set.</p>':""}
     <div class="seg" role="group" aria-label="Cards shown">${[["all","All"],["miss","Missing"],["have","Yours"]].map(([k,t])=>`<button data-f="${k}" aria-pressed="${o.f===k}">${t}</button>`).join("")}</div>
+    ${list.length>1?`<div class="bhead" style="margin-top:12px"><p>${list.length} cards</p>${setPick("inSet",cardsBy,"",INSET,"cards")}</div>`:""}
     ${list.length?`<div class="sheet9" data-deck>${list.map((c,n)=>{const i=by[c.localId],x=shown[n],pr=i?show(i):c.eur?money(conv(c.eur,"EUR")):o.priced?"No price":"";return`<button class="pocket ${i?"":"lack"}" data-card="${esc(x.card_id)}" ${i?`data-key="${esc(i.variant_key)}"`:""} aria-label="${esc(`${c.localId}, ${fullName(l,c.name)}, ${i?"in your binder":"missing"}${pr?", "+pr:""}`)}"><div class="art" ${safePhoto(i?.photo)||safeImg(x.image)?"":`data-fill="${esc(x.card_id)}"`}>${esc(c.name)}${safePhoto(i?.photo)?`<img loading="lazy" alt="" src="${safePhoto(i.photo)}">`:safeImg(x.image)?`<img loading="lazy" alt="" src="${img(x.image)}">`:""}${i?.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(c.localId)}${pr?`, ${esc(pr)}`:""}</b><span class="nm">${named(l,c.name)}</span></div></button>`}).join("")}</div>`:`<p class="muted" style="margin-top:18px">${o.f==="miss"?"Nothing is missing.":"You don’t have a card from this set yet."}</p>`}`;
   $("setBack").onclick=shutSet;
-  box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{o.f=b.dataset.f;drawBinder()});fillArt();
+  box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{o.f=b.dataset.f;drawBinder()});if($("inSet"))$("inSet").onchange=e=>{cardsBy=e.target.value;drawBinder()};fillArt();
 }
 
 /* ---------- Pokédex ---------- */
