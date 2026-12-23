@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+TKxjqfj7nwIa64JtGPEB14i3Y9ElE7TwH2Woqxum4M=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jh6ze5Zk5IlQWvVFz9s0RD9lRBm1XhSOelFzQ3bl0RI=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -243,7 +243,10 @@ html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{vi
 .cambot{position:absolute;inset:auto 0 calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center}
 .fromphoto{border:0;background:none;color:#fff;font-weight:600;font-size:14px;display:grid;justify-items:center;gap:5px;padding:6px}
 #snap{width:78px;height:78px;border-radius:50%;border:5px solid #000;background:var(--sun);box-shadow:0 0 0 4px var(--sun)}
-#snap{transition:transform .14s var(--ease)}#snap:active{transform:scale(.9)}
+#snap{transition:transform .2s var(--ease),opacity .2s}#snap:active{transform:scale(.9)}
+/* until the camera is on, the button holds its place but is dimmed */
+#snap:disabled{opacity:.35;transform:scale(.88)}
+@media(max-height:620px){.frame{top:42%;width:min(80vw,42dvh)}.tip{top:calc(42% + min(56vw,29.4dvh) + 8px)}}
 .reading{position:absolute;inset:auto 24px calc(48px + env(safe-area-inset-bottom));text-align:center;font-weight:600;font-size:19px}
 .bar{height:7px;max-width:240px;margin:14px auto 0;background:rgba(255,255,255,.22);border-radius:9px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px;transition:width .4s var(--ease)}
@@ -606,7 +609,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
   <div class="frame" id="finder"><img id="still" alt="Your card photo" hidden><div class="spot" id="spot"></div></div>
   <div class="camtop"><label class="pick" id="camLang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.500 3.800 5.300 3.800 8.500s-1.200 6-3.800 8.500c-2.600-2.500-3.800-5.300-3.800-8.500s1.200-6 3.800-8.500z"/></svg><span class="langlong" aria-hidden="true">Any language</span><select class="langsel" aria-label="Card language"></select></label><button class="round" id="camOff" aria-label="Close scanner"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="tip" id="camTip">Fit the card inside the frame</div>
-  <div class="cambot" id="camBar"><button class="fromphoto" id="pick2"><span class="round"><svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1"/></svg></span>Photos</button><button id="snap" aria-label="Scan card" hidden></button><button class="fromphoto" id="many" aria-pressed="false"><span class="round"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="11" height="14" rx="2"/><path d="M8.500 3.500H17a3 3 0 0 1 3 3V17"/></svg></span><span id="manyText">Several</span></button></div>
+  <div class="cambot" id="camBar"><button class="fromphoto" id="pick2"><span class="round"><svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1"/></svg></span>Photos</button><button id="snap" aria-label="Scan card" disabled></button><button class="fromphoto" id="many" aria-pressed="false"><span class="round"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="11" height="14" rx="2"/><path d="M8.500 3.500H17a3 3 0 0 1 3 3V17"/></svg></span><span id="manyText">Several</span></button></div>
   <div id="tray" hidden></div>
   <div class="reading" id="busy" role="status" hidden><span id="busyText">Reading the card</span><div class="bar"><i id="busyBar"></i></div></div>
 </dialog>
@@ -619,7 +622,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261223-1246";
+const BUILD="20261223-1657";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1159,12 +1162,12 @@ let camSeq=0;
 async function camOn(many){
   note("");if(many)batch.on=true;
   if(!navigator.mediaDevices?.getUserMedia){note("This browser can’t open the camera here. You can use a photo instead.",true,true);return}
-  const my=++camSeq;$("camTip").textContent="Fit the card inside the frame";$("spot").hidden=false;$("still").hidden=true;$("snap").hidden=true;$("camBar").hidden=false;
+  const my=++camSeq;$("camTip").textContent="Fit the card inside the frame";$("spot").hidden=false;$("still").hidden=true;$("snap").disabled=true;$("camBar").hidden=false;
   dockTo(1);if(!cam.open)cam.showModal();cam.focus();showMany();
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440}}});
     if(my!==camSeq||!cam.open){s.getTracks().forEach(t=>t.stop());return}
-    stream=s;const v=$("video");v.srcObject=s;v.hidden=false;await v.play();$("snap").hidden=false;
+    stream=s;const v=$("video");v.srcObject=s;v.hidden=false;await v.play();if(my!==camSeq)return;$("snap").disabled=false;if(!calm())v.animate([{opacity:0},{}],{duration:260,easing:"ease-out"});
     getWorker().catch(()=>{});
   }catch(e){if(my!==camSeq)return;camOff();go("scan");note(e.name==="NotAllowedError"?"Camera access is blocked. Allow it in your browser settings, or use a photo.":"The camera didn’t open. You can use a photo instead.",true,true)}
 }
