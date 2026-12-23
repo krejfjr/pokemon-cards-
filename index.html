@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-UqpZBbp76hgHI6FaEdFddQ3NQyzGJ8arqIZFLW+mncw=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+TKxjqfj7nwIa64JtGPEB14i3Y9ElE7TwH2Woqxum4M=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -619,7 +619,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261223-1200";
+const BUILD="20261223-1246";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1939,7 +1939,7 @@ function album(list,priced=true){
 }
 
 /* ---------- set progress ---------- */
-let setOpen=null,setShow=40,setLang=null,setFind="";
+let setOpen=null,setShow=40,setLang="en",setFind="";
 const inMain=(no,off)=>/^\d+$/.test(no)&&+no>=1&&+no<=off;
 const setSize=s=>s?.cardCount?.official||s?.cardCount?.total||0;
 function ownedBySet(){const m=new Map();for(const i of items){const[l,id,no]=refSet(i.card_id),k=l+"|"+id;if(!m.has(k))m.set(k,new Set());m.get(k).add(no)}return m}
@@ -1982,7 +1982,6 @@ const newestKo=a=>[...a].sort((x,y)=>era(x.id)-era(y.id)||/^[A-Za-z]+\d/.test(y.
 let setTurn=0;const pickName=(el,by)=>el.parentNode.querySelector("span").textContent=BYSET[by];
 async function drawSets(box){
   if(setOpen)return drawSet(box);
-  setLang??=lang!=="any"?lang:[...ownedBySet().keys()][0]?.split("|")[0]||"en";
   box.innerHTML=`<h1 class="lede">Set progress</h1><p class="muted" style="margin-top:6px">The price is for one of every card in the set.</p><div id="mySets" style="margin-top:10px">${skRows(2)}</div>
     <div class="block"><h2>All sets</h2><div class="combo" style="margin-top:12px"><label class="pick"><span aria-hidden="true" id="setLangNow">${LANGS[setLang][1].toUpperCase()}</span><select id="setLang" aria-label="Language of the sets">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===setLang?"selected":""}>${v[0]}</option>`).join("")}</select></label><input id="setFind" type="search" placeholder="Find a set" aria-label="Find a set" value="${esc(setFind)}"></div><div class="bhead" style="margin-top:8px"><p id="setCount" role="status"></p>${setPick("allBy",allBy,"done")}</div><div id="allSets" class="rows"></div></div>`;
   const have=ownedBySet(),mine=$("mySets"),el=$("allSets");let list=null,own=null;
