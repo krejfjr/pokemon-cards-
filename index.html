@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4mC2EtsC3PkWtHFRPJzl8iA4HfZFNL4KoOa4U2JprGc=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-09VZ5s8LiFrZ+UNViKVSM66QimtAWKe+yy1r1tqtruo=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -49,11 +49,15 @@ header .wrap{display:flex;align-items:center;gap:4px;min-height:64px;padding-rig
 .tools button{min-width:44px;height:44px;padding:0 10px;border:0;background:none;border-radius:99px;display:grid;place-items:center;font-weight:500;font-size:16px}
 .tools svg{width:23px;height:23px;stroke-width:1.700}
 .tools [aria-current=page]{background:var(--wash)}
-.bar1{position:fixed;inset:auto 0 0;z-index:5;background:var(--paper);box-shadow:0 -6px 14px 4px var(--paper);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;height:calc(var(--dock) + env(safe-area-inset-bottom));padding:0 20px calc(8px + env(safe-area-inset-bottom))}
-.bar1 button{border:0;background:none;color:var(--soft);font-weight:500;font-size:16px;min-width:88px;height:52px;padding:0}
-.bar1 [aria-current=page]{color:var(--ink);font-weight:600}
-.bar1 #camOn{display:flex;align-items:center;justify-content:center;gap:9px;height:56px;padding:0 26px;border-radius:99px;background:var(--sun);color:var(--ink);font-weight:600;font-size:17px;transition:transform .12s}
-.bar1 #camOn:active{transform:scale(.97)}
+.bar1{position:fixed;inset:auto 0 0;z-index:5;background:var(--paper);box-shadow:0 -6px 14px 4px var(--paper);display:grid;place-items:center;height:calc(var(--dock) + env(safe-area-inset-bottom));padding:0 20px calc(8px + env(safe-area-inset-bottom))}
+/* three places and one yellow marker. The marker can be dragged, and lies over whatever is open */
+.dock{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:400px;padding:4px;border-radius:99px;background:var(--wash);touch-action:none;-webkit-touch-callout:none}
+.dock button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;height:52px;padding:0;border:0;border-radius:99px;background:none;color:var(--soft);font-weight:500;font-size:16px}
+.dock .on{color:var(--ink);font-weight:600}
+.pill{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);transform:translateX(calc(var(--at,0)*100%));transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .2s;will-change:transform}
+.pill::before{content:"";position:absolute;inset:0;border-radius:99px;background:var(--sun);transition:transform .2s var(--ease)}
+.held .pill{transition:opacity .2s}.held.reach .pill{transition:transform .16s ease-out,opacity .2s}.held .pill::before{transform:scale(1.04,1.1)}
+.dock.none .pill{opacity:0}
 .bar1 svg{width:21px;height:21px;stroke-width:2.100}
 
 /* buttons and fields */
@@ -268,6 +272,8 @@ dialog[open]::backdrop{animation:in-fade .24s ease-out}
 #dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:auto;overscroll-behavior:contain}
 #dlg::backdrop,#join::backdrop,#sheet::backdrop{background:rgba(23,23,26,.45)}
 .fly .stage{overflow:visible!important;z-index:2}
+img[data-src]{opacity:0}.fly .sk{animation:none}.fly .side{opacity:0}.land .fly .side{opacity:.6}
+.big.holo::after{transition:opacity .25s}.fly .big.holo::after{opacity:0}
 .stage{position:sticky;top:0;overflow:hidden;padding:calc(16px + env(safe-area-inset-top)) 20px 16px;display:grid;justify-items:center}
 .dlg{position:relative}
 .dlg>.round{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));background:rgba(255,255,255,.92);color:var(--ink);z-index:3}
@@ -302,6 +308,8 @@ dialog[open]::backdrop{animation:in-fade .24s ease-out}
 .info>:not(.buy){transition:opacity .16s}.leaving .info>:not(.buy){opacity:.2}
 .arrive .info>:not(.buy){animation:arrive .24s ease-out}
 @keyframes arrive{from{opacity:.2}}
+.anew .info>:not(.buy,.head){animation:show .28s ease-out}.anew .info>.head{animation:none}.anew .head .price,.anew>.heart{animation:show .28s ease-out}.anew .buy{animation:buy-in .32s var(--ease)}
+@keyframes buy-in{from{transform:translateY(100%)}}
 .buy .btn.take{background:none;box-shadow:inset 0 0 0 1px var(--edge);color:var(--bad)}
 .own{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
 .own button{border:0;border-radius:99px;min-height:44px;padding:0 13px;font-weight:500;font-size:15px;background:none;color:var(--soft);display:flex;align-items:center;gap:6px}
@@ -377,7 +385,7 @@ dialog[open]::backdrop{animation:in-fade .24s ease-out}
     plain white instead. */
  html:has(#dlg[open]){background:#fff}
  html:has(#dlg[open]) body{background:none}
- html:has(#dlg[open]) :is(header,main),html:has(#dlg[open]) :is(header,main) *{visibility:hidden}
+ html:not(.mv):has(#dlg[open]) :is(header,main),html:not(.mv):has(#dlg[open]) :is(header,main) *{visibility:hidden}
  #dlg::backdrop{inset:-150px 0;width:auto;height:auto;background:#fff}
  /* see TICK */
  .tick{display:block;position:absolute;top:var(--t,60dvh);left:0;z-index:2;width:100%;height:var(--th,80px);margin:0;opacity:0;writing-mode:vertical-lr;cursor:pointer}
@@ -390,8 +398,11 @@ dialog[open]::backdrop{animation:in-fade .24s ease-out}
  .topbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topbar b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
  #dlg.past .topbar{opacity:1;transform:none;visibility:visible;transition:opacity .18s,transform .18s}
  html.mv #dlg::backdrop{background:none}
- html.mv:has(#dlg[open]) :is(header,main),html.mv:has(#dlg[open]) :is(header,main) *{visibility:visible}
- html.mv:has(#dlg[open]) :is(header,main) [hidden]{visibility:hidden}
+ /* on its way the page still shows, and the white fades in as a layer of its own */
+ html.mv #dlg,#dlg.land{background:none}
+ .dlg{isolation:isolate}
+ .fly::before{content:"";position:fixed;inset:-150px 0;z-index:-1;background:#fff;pointer-events:none;animation:in-fade .17s ease-out}
+ .land .fly::before{animation:out-fade .2s ease-out .07s forwards}
  #dlg.land{animation:none}
  #dlg.solo{overflow:hidden}
  #dlg.solo .stage,#dlg.solo .stage *,.peek{touch-action:pinch-zoom}
@@ -509,8 +520,8 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
  :root{--dock:0px}
  body{padding-bottom:40px}
  header .wrap{min-height:80px;padding-right:20px;gap:8px}
- .brand{order:0}.bar1{order:1;position:static;box-shadow:none;display:flex;height:auto;padding:0;gap:4px}
- .bar1 button{min-width:0;height:44px;padding:0 16px}.bar1 #camOn{order:3;height:46px;padding:0 20px;font-size:16px;margin:0 8px}
+ .brand{order:0}.bar1{order:1;position:static;box-shadow:none;height:auto;padding:0}
+ .dock{width:324px}.dock button{height:42px}
  .tools{order:3}
  #dlg[open]{animation:in-pop .24s var(--ease)}#dlg.out{animation:out-pop .16s ease-out forwards;margin:auto}
  #join[open],#sheet[open]{animation:in-pop .24s var(--ease)}#join.out,#sheet.out{animation:out-pop .16s ease-out forwards;margin:auto}
@@ -535,7 +546,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
  .trade{grid-template-columns:1fr 1fr;align-items:start}
 }
 @media(hover:hover) and (pointer:fine){
- .btn:hover:not(:disabled),.bar1 #camOn:hover{filter:brightness(.955)}.btn:not(.sun,.soft,.danger):hover{filter:none;background:#33333A}form.auth .btn:hover{background:var(--sun)!important;filter:brightness(.955)}
+ .btn:hover:not(:disabled){filter:brightness(.955)}.btn:not(.sun,.soft,.danger):hover{filter:none;background:#33333A}form.auth .btn:hover{background:var(--sun)!important;filter:brightness(.955)}
  :is(.tools button,.icons button,.own button,.back):hover{background:var(--wash)}
  :is(.tabs button,.seg button,.range button,.bar1 button):hover{color:var(--ink)}
  .pocket:hover .art,.strip button:hover .art{transform:translateY(-3px);box-shadow:0 12px 20px -12px rgba(23,23,26,.4)}
@@ -550,7 +561,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <header><div class="wrap">
   <button class="brand" data-go="scan" aria-label="Ninepocket home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#16140F"/><rect x="9" y="7.5" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="19.25" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="19.75" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="30.5" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><g transform="rotate(11 30 19)"><rect x="21.500" y="7" width="17" height="23.500" rx="3.200" fill="#FFCB2B" stroke="#16140F" stroke-width="2.600"/><path d="M30 13.200l1.750 3.750 4.050.5-3 2.800.8 4.050-3.600-2-3.600 2 .8-4.050-3-2.800 4.050-.5z" fill="#16140F"/></g></svg>Ninepocket</button>
   <nav class="tools" aria-label="Account"><button data-go="account" id="navAcc"><span>Sign in</span></button></nav>
-  <nav class="bar1" aria-label="Main"><button data-go="scan">Home</button><button id="camOn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button><button data-go="binder">Binder</button></nav>
+  <nav class="bar1" aria-label="Main"><div class="dock" id="dock"><i class="pill"></i><button class="on" data-go="scan">Home</button><button id="camOn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button><button data-go="binder">Binder</button></div></nav>
 </div></header>
 
 <main>
@@ -607,7 +618,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261222-2222";
+const BUILD="20261223-0918";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1138,7 +1149,7 @@ async function camOn(many){
   note("");if(many)batch.on=true;
   if(!navigator.mediaDevices?.getUserMedia){note("This browser can’t open the camera here. You can use a photo instead.",true,true);return}
   const my=++camSeq;$("camTip").textContent="Fit the card inside the frame";$("spot").hidden=false;$("still").hidden=true;$("snap").hidden=true;$("camBar").hidden=false;
-  if(!cam.open)cam.showModal();cam.focus();showMany();
+  dockTo(1);if(!cam.open)cam.showModal();cam.focus();showMany();
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440}}});
     if(my!==camSeq||!cam.open){s.getTracks().forEach(t=>t.stop());return}
@@ -1153,7 +1164,7 @@ function camOff(){
 cam.gone=()=>{if(!stream){$("video").srcObject=null;$("video").hidden=true}$("still").hidden=true};
 /* the camera is let go while the site is in the background, and picks up again afterwards */
 document.addEventListener("visibilitychange",()=>{if(!cam.open||scanning)return;if(document.hidden){camSeq++;stream?.getTracks().forEach(t=>t.stop());stream=null;$("video").srcObject=null}else if(!stream)camOn(batch.on)});
-cam.addEventListener("close",()=>{if(stream)leaveCam()});
+cam.addEventListener("close",()=>{if(stream)leaveCam();if(!cam.open)dockHome()});
 const workers={};
 function getWorker(code="eng"){
   return memo(workers,code,async()=>{
@@ -1274,7 +1285,33 @@ async function scan(card){
   if(my!==job)return;endScan();camOff();scrollTo(0,0);
 }
 function endScan(){scanning=false;$("busy").hidden=true;$("camLang").hidden=false;$("finder").classList.remove("busy","hit")}
-$("camOn").onclick=()=>camOn();$("camOff").onclick=()=>leaveCam();
+$("camOn").onclick=()=>camOn();
+/* The yellow marker at the bottom. Slide it, or tap a word and it goes there by itself. */
+const dock=$("dock"),stops=[...dock.querySelectorAll("button")];let dockAt=0,held=null,slid=false;
+const light=n=>stops.forEach((b,i)=>b.classList.toggle("on",i===n));
+function dockTo(n){dockAt=n;dock.classList.toggle("none",n<0);if(n>=0)dock.style.setProperty("--at",n);light(n)}
+function dockHome(){if(!held?.on)dockTo({scan:0,binder:2}[view]??-1)}
+dock.addEventListener("pointerdown",e=>{
+  if(!e.isPrimary||e.button)return;const q=dock.getBoundingClientRect(),w=(q.width-8)/3,x=e.clientX-q.left-4,mine=dockAt>=0&&Math.floor(x/w)===dockAt;
+  held={id:e.pointerId,x:e.clientX,left:q.left+4,w,grip:mine?x-dockAt*w:w/2,mine,on:false,near:dockAt};
+});
+dock.addEventListener("pointermove",e=>{
+  if(!held||e.pointerId!==held.id)return;
+  if(!held.on){
+    if(Math.abs(e.clientX-held.x)<6)return;held.on=true;try{dock.setPointerCapture(e.pointerId)}catch{}
+    dock.classList.remove("none");dock.classList.add("held");if(!held.mine){dock.classList.add("reach");setTimeout(()=>dock.classList.remove("reach"),170)}
+  }
+  const raw=(e.clientX-held.grip-held.left)/held.w,p=raw<0?raw*.12:raw>2?2+(raw-2)*.12:raw,n=Math.max(0,Math.min(2,Math.round(p)));
+  dock.style.setProperty("--at",p);if(n!==held.near){held.near=n;light(n);buzz()}
+});
+const letGo=e=>{
+  if(!held||e.pointerId!==held.id)return;const{on,near}=held;held=null;if(!on)return;
+  slid=true;setTimeout(()=>slid=false,60);dock.classList.remove("held","reach");
+  if(e.type!=="pointerup"){dockHome();return}
+  dockTo(near);if(near===1)camOn();else if(view!==stops[near].dataset.go)go(stops[near].dataset.go);
+};
+dock.addEventListener("pointerup",letGo);dock.addEventListener("pointercancel",letGo);
+dock.addEventListener("click",e=>{if(slid){e.stopPropagation();e.preventDefault()}},true);$("camOff").onclick=()=>leaveCam();
 $("many").onclick=()=>{if(batch.list.length){leaveCam();return}batch.on=!batch.on;store.set("np_many",batch.on);if(!batch.on){batch.into=null;$("camTip").textContent="Fit the card inside the frame"}showMany()};
 /* photos that are still waiting are never lost when the camera closes */
 function leaveCam(){if(scanning){job++;shot=null;endScan()}camOff();if(batch.list.length)review();else{batch.into=null;batch.on=store.get("np_many",false)}}
@@ -1326,34 +1363,47 @@ const getCard=ref=>{
   const n=warm[ref]={at:Date.now(),p:loadCard(ref)};n.p.then(c=>{if(c)n.v=c;else delete warm[ref]},()=>{if(warm[ref]===n)delete warm[ref]});return n.p;
 };
 const ready=ref=>{const w=warm[ref];return w&&Date.now()-w.at<6e5?w.v:null};
-/* The card grows out of the picture that was tapped and shrinks back into it. flight is the part of that still under way. */
-let origin=null,flight=null;const FLY=340,root=document.documentElement;
+/* The card grows out of the picture that was tapped and shrinks back into it. Only the card, the white behind it and the
+   details move, each as one layer, and nothing on the page is built or loaded until the card has landed. */
+let origin=null,flight=null;const FLY=380,GLIDE="cubic-bezier(.32,.72,0,1)",root=document.documentElement;
+const flies=()=>!calm()&&phone()&&!noFade;
+const later=u=>`${flight?"data-src":"src"}="${u}"`; /* big pictures wait for the landing */
 const onScreen=el=>{if(!el?.isConnected)return null;const r=el.getBoundingClientRect();return r.width>20&&r.bottom>60&&r.top<innerHeight-60&&r.right>12&&r.left<innerWidth-12?r:null};
-function takeOff(){
-  if(calm()||!phone()||noFade)return;
-  const from=onScreen(origin),me=flight={from,at:performance.now()};root.classList.add("mv");
-  dlg.animate([{backgroundColor:"rgba(255,255,255,0)"},{backgroundColor:"#fff"}],{duration:200,easing:"ease-out"});cruise();
-  setTimeout(()=>{if(flight===me)touchDown()},FLY+20);
+/* before the page is filled and shown */
+function board(){
+  if(!flies())return;const me=flight={from:onScreen(origin),el:origin};
+  me.done=new Promise(ok=>me.ok=ok);root.classList.add("mv");
 }
-const touchDown=()=>{flight=null;root.classList.remove("mv");dlg.querySelector(".fly")?.classList.remove("fly")};
-function cruise(){
-  if(!flight)return;const t=performance.now()-flight.at,big=dlg.querySelector(".big"),f=flight.from,z=big.getBoundingClientRect();dlg.firstElementChild.classList.add("fly");
-  const run=(el,a,ms=FLY)=>{if(el&&t<ms)el.animate([a,{}],{duration:ms,easing:EASE}).currentTime=t};
-  run(big,f?{transformOrigin:"0 0",transform:`translate(${f.left-z.left}px,${f.top-z.top}px) scale(${f.width/z.width},${f.height/z.height})`}:{opacity:0,transform:"translateY(34px) scale(.94)"});
-  run(dlg.querySelector(".info"),{opacity:0},260);dlg.querySelectorAll(".info>:not(.buy)").forEach(e=>run(e,{transform:"translateY(26px)"}));run(dlg.querySelector(".buy"),{transform:"translateY(100%)"});
-  dlg.querySelectorAll(".own,.side,.dlg>.round").forEach(e=>run(e,{opacity:0}));
+/* once it is on screen */
+function takeOff(){
+  if(!flight)return;const me=flight,f=me.from,big=dlg.querySelector(".big"),z=big.getBoundingClientRect(),end=()=>{if(flight===me)touchDown()};
+  if(f)me.el.style.opacity=0;
+  dlg.firstElementChild.classList.add("fly");
+  big.animate([f?{transformOrigin:"0 0",transform:`translate(${f.left-z.left}px,${f.top-z.top}px) scale(${f.width/z.width},${f.height/z.height})`}:{opacity:0,transform:"translateY(34px) scale(.94)"},f?{transformOrigin:"0 0",transform:"none"}:{}],{duration:FLY,easing:GLIDE}).onfinish=end;
+  dlg.querySelector(".info").animate([{opacity:0},{opacity:0,offset:.36},{}],{duration:360,easing:"linear"});
+  dlg.querySelectorAll(".own,.dlg>.round").forEach(e=>e.animate([{opacity:0},{opacity:0,offset:.4},{}],{duration:FLY}));
+  dlg.querySelector(".buy")?.animate([{transform:"translateY(100%)"},{}],{duration:FLY,easing:GLIDE});
+  setTimeout(end,FLY+300); /* in case the browser never says it has finished */
+}
+const sidesIn=()=>{if(!calm())dlg.querySelectorAll(".side").forEach(e=>e.animate([{opacity:0},{}],{duration:260,easing:"ease-out"}))};
+function touchDown(){
+  const me=flight;if(!me)return;flight=null;root.classList.remove("mv");if(me.el)me.el.style.opacity="";
+  dlg.querySelector(".fly")?.classList.remove("fly");
+  dlg.querySelectorAll("[data-src]").forEach(i=>{i.src=i.dataset.src;i.removeAttribute("data-src")});sidesIn();me.ok();
 }
 dlg.leave=()=>{
-  if(flight)touchDown();if(!phone())return 0;
-  const big=dlg.querySelector(".big"),{ref,key}=dlg.dataset;
+  dlg.firstElementChild?.classList.remove("anew","arrive"); /* closing would play their fade again */
+  if(!phone())return 0;
+  const big=dlg.querySelector(".big"),{ref,key}=dlg.dataset,was=big?.getBoundingClientRect();if(flight)touchDown();
   const spots=solo||dlg.scrollTop>40||!big?[]:[...$("v-"+view).querySelectorAll("[data-card]")].filter(b=>b.dataset.card===ref&&(!key||!b.dataset.key||b.dataset.key===key)&&(b.parentNode!==fan||b===fan.children[fanAt])).map(b=>b.querySelector(".art,.face"));
   const spot=spots.find(e=>{const q=onScreen(e);return q&&q.top<innerHeight-130}),to=spot&&onScreen(spot);if(!to)return 0;
-  const z=big.getBoundingClientRect(),o={duration:270,easing:"cubic-bezier(.3,.7,.3,1)",fill:"forwards"};
+  big.getAnimations().forEach(a=>a.cancel());
+  /* from wherever the card is right now, even halfway through opening */
+  const z=big.getBoundingClientRect(),o={duration:320,easing:GLIDE,fill:"forwards"},at=q=>({transformOrigin:"0 0",transform:`translate(${q.left-z.left}px,${q.top-z.top}px) scale(${q.width/z.width},${q.height/z.height})`});
   dlg.classList.add("land");dlg.firstElementChild.classList.add("fly");spot.style.visibility="hidden";dlg.spot=spot;
-  dlg.animate([{backgroundColor:"#fff"},{backgroundColor:"rgba(255,255,255,0)"}],{...o,duration:200});
-  big.animate([{},{transformOrigin:"0 0",transform:`translate(${to.left-z.left}px,${to.top-z.top}px) scale(${to.width/z.width},${to.height/z.height})`}],o);
-  dlg.querySelectorAll(".info,.own,.side,.dlg>.round,.topbar").forEach(e=>e.animate([{},{opacity:0}],{...o,duration:130}));
-  return 272;
+  big.animate([at(was),at(to)],o);
+  dlg.querySelectorAll(".info,.own,.side,.dlg>.round,.topbar").forEach(e=>e.animate([{},{opacity:0}],{...o,duration:90,easing:"ease-out"}));
+  return 322;
 };
 dlg.gone=()=>{
   if(dlg.classList.contains("land")){dlg.getAnimations({subtree:true}).forEach(a=>a.cancel());dlg.classList.remove("land")}
@@ -1363,11 +1413,11 @@ dlg.gone=()=>{
 function preview(name){
   const src=origin?.querySelector("img")?.currentSrc||"";
   fill(dlg,`<div class="dlg"><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="stage"><div class="reel"><div class="big">${src?`<img decoding="sync" alt="" src="${esc(src)}">`:""}</div></div><div class="own" style="min-height:44px"></div></div>
-    <div class="info" role="status"><span class="sr">Loading ${esc(name||"the card")}</span><div class="sk" style="height:32px;width:58%"></div><div class="sk" style="height:16px;width:44%;margin-top:14px"></div><div class="sk" style="height:16px;width:34%;margin-top:9px"></div><div class="sk" style="height:56px;margin-top:26px;border-radius:16px"></div><div class="sk" style="height:16px;margin-top:30px"></div><div class="sk" style="height:16px;margin-top:22px"></div></div></div>`);
+    <div class="info" role="status"><span class="sr">Loading</span>${name?`<div class="head"><h2>${name}</h2></div>`:'<div class="sk" style="height:32px;width:58%"></div>'}<div class="sk" style="height:16px;width:44%;margin-top:14px"></div><div class="sk" style="height:16px;width:34%;margin-top:9px"></div><div class="sk" style="height:56px;margin-top:26px;border-radius:16px"></div><div class="sk" style="height:16px;margin-top:30px"></div><div class="sk" style="height:16px;margin-top:22px"></div></div></div>`);
 }
 const shiny=k=>/^(holo|reverse)/.test(k);
 const side=d=>{const n=deck?.[place+d];if(!n)return"";const ph=safePhoto(n.photo),src=ph||(safeImg(n.image)?img(n.image,"high"):"");
-  return `<button class="side ${d<0?"prev":"next"}${Math.abs(d)>1?"2":""} ${!ph&&shiny(n.variant_key)&&safeImg(n.image)?"holo":""}" ${Math.abs(d)>1?`tabindex="-1" aria-hidden="true"`:`data-move="${d}"`} aria-label="${d<0?"Previous":"Next"} card, ${esc(fullName(readRef(n.card_id)[0],n.name))}">${esc(n.name)}${src?`<img alt="" draggable="false" src="${src}">`:""}</button>`};
+  return `<button class="side ${d<0?"prev":"next"}${Math.abs(d)>1?"2":""} ${!ph&&shiny(n.variant_key)&&safeImg(n.image)?"holo":""}" ${Math.abs(d)>1?`tabindex="-1" aria-hidden="true"`:`data-move="${d}"`} aria-label="${d<0?"Previous":"Next"} card, ${esc(fullName(readRef(n.card_id)[0],n.name))}">${esc(n.name)}${src?`<img alt="" draggable="false" ${later(src)}>`:""}</button>`};
 /* dx is how far the row has moved, in pixels */
 function slide(dx,glide){
   const el=dlg.querySelector(".reel");if(!el)return;
@@ -1463,26 +1513,27 @@ dlg.addEventListener("keydown",e=>{if(deck&&(e.key==="ArrowRight"||e.key==="Arro
 
 async function openCard(ref,startKey,list=null){
   const my=++openNo,first=!dlg.open,fail=m=>{if(my!==openNo)return;if(first)dlg.close();toast(m)};
-  let c=ready(ref);if(first){trail=[];setSolo(false,false)}
+  let c=ready(ref);const wait=!c&&first;if(first){trail=[];setSolo(false,false)}
   if(!c){
-    if(first){dlg.dataset.ref=ref;dlg.dataset.key=startKey||"";preview(origin?.closest("button")?.querySelector(".nm")?.textContent);dlg.showModal();tint();dlg.focus({preventScroll:true});dlg.scrollTop=0;takeOff()}
+    if(first){dlg.dataset.ref=ref;dlg.dataset.key=startKey||"";board();preview(origin?.closest("button")?.querySelector(".nm")?.innerHTML);dlg.showModal();tint();dlg.focus({preventScroll:true});dlg.scrollTop=0;takeOff()}
     try{c=await getCard(ref)}catch{fail("Couldn’t load that card. Check your connection and try again.");return}
+    if(flight){if(safeImg(c?.image))new Image().src=img(c.image,"high");await flight.done}
     if(my!==openNo)return;if(!c){fail("That card isn’t in the database.");return}
   }
   deck=list;place=list?list.findIndex(i=>i.card_id===ref&&i.variant_key===startKey):-1;
   const since=performance.now(),many=deck?.length>1;
   const scan=shot;let mine; /* a photo picked on this page: a string, null for "use the original", or undefined */
   const vs=variants(c);let sel=Math.max(0,startKey?vs.findIndex(v=>v.key===startKey):vs.findIndex(v=>v.price_eur!=null||v.price_usd!=null)),qty=1;
-  let arrive=dlg.open;const openFacts=new Set(),kept={},back=trail[trail.length-1];
+  let arrive=dlg.open;if(!dlg.open)board();const openFacts=new Set(),kept={},back=trail[trail.length-1];
   let fresh=true;const lowSrc=origin?.querySelector?.("img")?.currentSrc||"";
   const draw=()=>{
-    const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=mine===null?null:safePhoto(mine)||safePhoto(own?.photo),f=foreign(c.image,c.lang),l=langName(c.lang).replace(/ \(.+/,"");
-    const had=new Map([...dlg.querySelectorAll(".reel img")].filter(i=>i.complete&&i.naturalWidth).map(i=>[i.src,i]));
+    if(flight&&dlg.open)touchDown();const v=vs[sel],own=items.find(i=>i.card_id===c.ref&&i.variant_key===v.key),photo=mine===null?null:safePhoto(mine)||safePhoto(own?.photo),f=foreign(c.image,c.lang),l=langName(c.lang).replace(/ \(.+/,"");
+    const had=new Map([...dlg.querySelectorAll(".reel img")].filter(i=>i.src&&i.complete&&i.naturalWidth).map(i=>[i.src,i]));
     const keep=!fresh&&dlg.querySelector(".chips")?.scrollLeft||0,top=dlg.scrollTop,none=v.price_eur==null&&v.price_usd==null;
     const remark=photo?"":!safeImg(c.image)?"No picture of this card yet":isClose(c.image)?"Similar card, we don’t have a picture of yours":f?`The picture is in ${f}, your card is ${l}`:"";
     dlg.dataset.ref=c.ref;dlg.dataset.key=v.key;const cost0=dlg.querySelector(".head .price")?.textContent;
-    fill(dlg,`<div class="dlg ${many?"deck":""} ${arrive?"arrive":""}"><button class="round heart" id="wish" aria-pressed="${!!wished(c.ref)}" aria-label="On your wishlist">${ICON.heart}</button><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="topbar" aria-hidden="true"><span>${esc(c.name)}</span><b>${none?"":esc(show(v))}</b></div><div class="stage">
-      <div class="reel">${side(-2)}${side(-1)}<div class="big ${!photo&&shiny(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" src="${img(c.image,"high")}">`:esc(c.name)}</div>${side(1)}${side(2)}</div>
+    fill(dlg,`<div class="dlg ${many?"deck":""} ${arrive?wait?"arrive anew":"arrive":""}"><button class="round heart" id="wish" aria-pressed="${!!wished(c.ref)}" aria-label="On your wishlist">${ICON.heart}</button><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="topbar" aria-hidden="true"><span>${esc(c.name)}</span><b>${none?"":esc(show(v))}</b></div><div class="stage">
+      <div class="reel">${side(-2)}${side(-1)}<div class="big ${!photo&&shiny(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" ${later(img(c.image,"high"))}>`:esc(c.name)}</div>${side(1)}${side(2)}</div>
       <div class="own">${back?`<button id="trail">${ICON.back}Back to ${esc(back.name)}</button>`:""}${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
     <button class="peek" data-solo="" aria-label="Show price and details"></button>${TICK("top")}${TICK("low")}
     <div class="info"><button class="grab" data-solo="1" aria-label="Show only the card"></button><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
@@ -1546,7 +1597,7 @@ async function openCard(ref,startKey,list=null){
       if(here)move(deck[place+1]?1:-1,rest);else{place=rest.indexOf(deck[place]);deck=rest;draw()}
     };
   };
-  draw();arrive=false;dlg.scrollTop=0;if(dlg.open)cruise();else{dlg.showModal();tint();dlg.focus({preventScroll:true});dlg.scrollTop=0;takeOff()}
+  draw();arrive=false;dlg.scrollTop=0;if(dlg.open){if(wait)sidesIn()}else{dlg.showModal();tint();dlg.focus({preventScroll:true});dlg.scrollTop=0;takeOff()}
   for(const d of[1,-1]){const n=deck?.[place+d];if(n)getCard(n.card_id).catch(()=>{})}
   return true;
 }
@@ -1671,6 +1722,8 @@ async function putBack(was){
   }catch{toast("That didn’t work. Scan the card again to add it.")}
 }
 const full=e=>/storage full/.test(e?.message)?"There’s no room for more photos on the site right now. The card can be saved without one.":/binder full/.test(e?.message)?"Your binder is full. It holds 5,000 different cards.":/photos full/.test(e?.message)?"You’ve reached the limit of 400 photos.":"";
+/* the finger is down for a tenth of a second before a tap counts, enough to have the card ready */
+document.addEventListener("pointerdown",e=>{const b=e.target.closest?.("[data-card]");if(b&&!dlg.open)getCard(b.dataset.card).catch(()=>{})},{passive:true});
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-card]");if(b){origin=b.querySelector(".art,.face");if(!b.closest("#results"))shot=null;openCard(b.dataset.card,b.dataset.key,b.closest("[data-deck]")?[...shown]:null);return}
   const k=e.target.closest("[data-tab]");if(k){setTab(k.dataset.tab);return}
@@ -2264,7 +2317,7 @@ function go(v,back){
     if(guard||moved)newStep(v==="share"?location.href:clean);else stamp();
   }
   root.dataset.view=v;tint();for(const k of["scan","binder","share","account","admin"])$("v-"+k).hidden=k!==v;
-  document.querySelectorAll("nav [data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  document.querySelectorAll("nav [data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));if(!cam.open)dockHome();
   if(v!=="scan"&&stream)camOff();if(v==="admin")loadAdmin();render(true);
   if(moved){scrollTo(0,back?.y||0);if(!calm()&&!noFade)$("v-"+v).animate([{opacity:0,transform:"translateY(10px)"},{}],{duration:240,easing:EASE})}
   else if(begun&&!back)scrollTo({top:0,behavior:calm()?"auto":"smooth"});
