@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jh6ze5Zk5IlQWvVFz9s0RD9lRBm1XhSOelFzQ3bl0RI=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PkcLWTawtEE4VhdGWDAPCkeQk5VWFUefk2AOo2KcCzM=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -223,7 +223,7 @@ form.auth .btn{margin-top:4px;background:var(--sun);color:var(--ink)}
 /* scanner */
 dialog{color:var(--ink)}
 dialog:focus{outline:none}
-#cam{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff;overflow:hidden}
+#cam{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff;overflow:hidden;overflow:clip}
 #cam::backdrop{background:#000}
 html:has(#cam[open]),html:has(#cam[open]) body{background:#000}
 html:has(#cam[open]) :is(header,main),html:has(#cam[open]) :is(header,main) *{visibility:hidden}
@@ -500,6 +500,7 @@ details.more summary{cursor:pointer;padding:12px 0;font-weight:600}
 #tray span{position:relative;flex:none;height:62px;aspect-ratio:63/88;border-radius:6px;overflow:hidden;background:#333}
 #tray img{width:100%;height:100%;object-fit:cover;display:block}
 #tray i{position:absolute;inset:auto 0 0;height:5px;background:#8A867B}#tray .ok i{background:#3FCB7C}#tray .ask i{background:var(--sun)}#tray .none i{background:#FF6B73}
+.camright{display:flex;gap:10px}#macro{transition:background-color .18s,color .18s}#macro[aria-pressed=true]{background:var(--sun);color:var(--ink)}#macro[hidden]{display:none}
 #many .round{transition:background-color .18s,color .18s}#many[aria-pressed=true] .round{background:var(--sun);color:var(--ink)}
 .cands{display:flex;gap:9px;overflow-x:auto;margin:0 -20px;padding:4px 20px 14px;border-bottom:1px solid var(--line)}
 .cands button{flex:none;width:86px;border:0;background:none;padding:0;text-align:left;font-size:12.500px;line-height:1.250}
@@ -607,7 +608,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <dialog autofocus tabindex="-1" id="cam" aria-label="Scan a card">
   <video id="video" playsinline muted hidden></video>
   <div class="frame" id="finder"><img id="still" alt="Your card photo" hidden><div class="spot" id="spot"></div></div>
-  <div class="camtop"><label class="pick" id="camLang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.500 3.800 5.300 3.800 8.500s-1.200 6-3.800 8.500c-2.600-2.500-3.800-5.300-3.800-8.500s1.200-6 3.800-8.500z"/></svg><span class="langlong" aria-hidden="true">Any language</span><select class="langsel" aria-label="Card language"></select></label><button class="round" id="camOff" aria-label="Close scanner"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="camtop"><label class="pick" id="camLang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.500 3.800 5.300 3.800 8.500s-1.200 6-3.800 8.500c-2.600-2.500-3.800-5.300-3.800-8.500s1.200-6 3.800-8.500z"/></svg><span class="langlong" aria-hidden="true">Any language</span><select class="langsel" aria-label="Card language"></select></label><span class="camright"><button class="round" id="macro" aria-label="Macro, for cards held close" aria-pressed="true" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.300"/><path d="M8.80 7.59A3.3 3.3 0 1 1 15.20 7.59A3.3 3.3 0 1 1 17.18 13.68A3.3 3.3 0 1 1 12.00 17.45A3.3 3.3 0 1 1 6.82 13.68A3.3 3.3 0 1 1 8.80 7.59z"/></svg></button><button class="round" id="camOff" aria-label="Close scanner"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
   <div class="tip" id="camTip">Fit the card inside the frame</div>
   <div class="cambot" id="camBar"><button class="fromphoto" id="pick2"><span class="round"><svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1"/></svg></span>Photos</button><button id="snap" aria-label="Scan card" disabled></button><button class="fromphoto" id="many" aria-pressed="false"><span class="round"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="11" height="14" rx="2"/><path d="M8.500 3.500H17a3 3 0 0 1 3 3V17"/></svg></span><span id="manyText">Several</span></button></div>
   <div id="tray" hidden></div>
@@ -622,7 +623,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261223-1657";
+const BUILD="20261223-1821";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1159,15 +1160,37 @@ async function lookIn(q,L){
 let stream=null,worker=null;
 const cam=$("cam");
 let camSeq=0;
+/* Up close an iPhone's main lens can't focus, and its switch to macro takes seconds. So the scanner opens straight on the
+   ultra wide lens, the one macro uses. That lens sees much more, so its picture is asked for larger and shown enlarged.
+   Safari names its lenses in the phone's language, and only once the camera may be used. */
+const APPLE=/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const ULTRA=/ultra|сверхшир|超広角|超广角|超廣角|초광각/i,FRONT=/front|vorder|frente|anterior|avant|voor|przed|depan|фронт|перед|前|전면|หน้า/i;
+let macro=store.get("np_macro",true);
+const isNear=s=>APPLE&&ULTRA.test(s.getVideoTracks()[0].label),halt=s=>s.getTracks().forEach(t=>t.stop());
+async function openLens(my){
+  const get=video=>navigator.mediaDevices.getUserMedia({audio:false,video}),back={facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440}},near=id=>({deviceId:{exact:id},width:{ideal:3840},height:{ideal:2160}});
+  if(!APPLE||!macro)return get(back);
+  const known=store.get("np_lens","");
+  if(known)try{const s=await get(near(known));if(isNear(s))return s;halt(s);store.set("np_lens","")}catch(e){if(e.name==="NotAllowedError")throw e;store.set("np_lens","")}
+  if(my!==camSeq)throw new Error("closed");
+  const s=await get(back);if(isNear(s))return s;
+  const id=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).find(d=>d.kind==="videoinput"&&ULTRA.test(d.label)&&!FRONT.test(d.label))?.deviceId;
+  if(!id||my!==camSeq)return s;
+  halt(s); /* an iPhone runs one camera at a time */
+  try{const n=await get(near(id));store.set("np_lens",id);return n}catch{return get(back)}
+}
 async function camOn(many){
   note("");if(many)batch.on=true;
   if(!navigator.mediaDevices?.getUserMedia){note("This browser can’t open the camera here. You can use a photo instead.",true,true);return}
   const my=++camSeq;$("camTip").textContent="Fit the card inside the frame";$("spot").hidden=false;$("still").hidden=true;$("snap").disabled=true;$("camBar").hidden=false;
   dockTo(1);if(!cam.open)cam.showModal();cam.focus();showMany();
   try{
-    const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440}}});
+    const s=await openLens(my);
     if(my!==camSeq||!cam.open){s.getTracks().forEach(t=>t.stop());return}
-    stream=s;const v=$("video");v.srcObject=s;v.hidden=false;await v.play();if(my!==camSeq)return;$("snap").disabled=false;if(!calm())v.animate([{opacity:0},{}],{duration:260,easing:"ease-out"});
+    stream=s;const v=$("video");v.srcObject=s;v.hidden=false;await v.play();if(my!==camSeq)return;
+    const z=isNear(s)?Math.max(1,Math.min(1.6,Math.min(v.videoWidth,v.videoHeight)/1440)):1;v.style.transform=z>1?`scale(${z})`:"";
+    const t=s.getVideoTracks()[0];if(t.getCapabilities?.().focusMode?.includes?.("continuous"))t.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});
+    $("macro").hidden=!store.get("np_lens","");$("macro").setAttribute("aria-pressed",macro);$("snap").disabled=false;if(!calm())v.animate([{opacity:0},{}],{duration:260,easing:"ease-out"});
     getWorker().catch(()=>{});
   }catch(e){if(my!==camSeq)return;camOff();go("scan");note(e.name==="NotAllowedError"?"Camera access is blocked. Allow it in your browser settings, or use a photo.":"The camera didn’t open. You can use a photo instead.",true,true)}
 }
@@ -1330,6 +1353,7 @@ $("many").onclick=()=>{if(batch.list.length){leaveCam();return}batch.on=!batch.o
 /* photos that are still waiting are never lost when the camera closes */
 function leaveCam(){if(scanning){job++;shot=null;endScan()}camOff();if(batch.list.length)review();else{batch.into=null;batch.on=store.get("np_many",false)}}
 $("pick2").onclick=()=>$("file").click();
+$("macro").onclick=()=>{if(scanning)return;macro=!macro;store.set("np_macro",macro);$("macro").setAttribute("aria-pressed",macro);buzz();stream?.getTracks().forEach(t=>t.stop());stream=null;camOn(batch.on);const tip=$("camTip"),was=tip.textContent;tip.textContent=macro?"Macro is on":"Macro is off";setTimeout(()=>{if(/^Macro is/.test(tip.textContent))tip.textContent=was},1600)};
 $("snap").onclick=()=>{
   /* cut out exactly what is inside the frame on screen */
   const v=$("video");if(!v.videoWidth||scanning)return;
