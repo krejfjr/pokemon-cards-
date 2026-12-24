@@ -74,3 +74,7 @@ The font in `fonts/` is Instrument Sans, copyright 2022 The Instrument Sans Proj
 ---
 
 `set-dates.json` holds the release dates of the sets. The Western, Japanese and other Asian dates come from the TCGdex cards database (MIT, see above). The Korean dates were looked up on tcgcollector.com and eyevotcg.com.
+
+---
+
+The pull rates shown on cards and sets are estimates from the TCGplayer Authentication Center, published in the series "Pokémon TCG Pull Rates" by Peter Day (https://www.tcgplayer.com/content/series/pokémon-tcg-pull-rates). Each one links to its article. The number of cards per rarity comes from the TCGdex cards database.
