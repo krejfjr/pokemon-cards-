@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-u2bx+/OVMzW7p5Vac3YRtzov+E7LLQx0MKwKNnOuCgA=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5aAk9AQn2+QmljAS1xLmz9DiYwBhR0CyRcHeMg5/VVs=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -642,7 +642,7 @@ header .wrap{padding-right:20px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px}.top h1{font-size:36px;letter-spacing:-.04em}
 .pills{display:flex;gap:8px}.pills .pick{height:40px;font-size:15px;font-weight:600;padding:0 11px 0 14px;border-radius:99px}.pills .pick>*{position:relative;z-index:2}.pills .pick select{position:absolute}.pills .pick::after{display:none}
 .sec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 14px}.sec h2{font-size:22px}
-.mine{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 30px;scroll-snap-type:x proximity;scroll-padding:20px}.mine::-webkit-scrollbar{display:none}.mine+*{margin-top:0}
+.mine{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 30px;scroll-snap-type:x proximity;scroll-padding:20px}.mine::-webkit-scrollbar{display:none}#mySets:has(.mine)+.sec{margin-top:4px}
 .covers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .cover{position:relative;display:flex;flex-direction:column;justify-content:flex-start;min-width:0;width:100%;border:0;padding:0;text-align:left;border-radius:26px;background:var(--panel);box-shadow:var(--lift);overflow:hidden;color:var(--ink);transition:transform .2s var(--ease)}.cover:active{transform:scale(.97)}
 .cover .pic{position:relative;display:block;flex:none;width:100%;height:148px;overflow:hidden;background:color-mix(in srgb,hsl(var(--h,220) 45% 52%) 80%,#20222C);perspective:600px}
@@ -2234,14 +2234,23 @@ function sortSets(rows,by){
 const INSET={no:"By number",high:"Highest price",low:"Lowest price",name:"A to Z"};let cardsBy="no";
 const setPick=(id,by,no,names=BYSET,what="sets")=>`<label class="pick"><span aria-hidden="true">${names[by]}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="${id}" aria-label="Sort the ${what} by">${Object.entries(names).filter(([k])=>k!==no).map(([k,t])=>`<option value="${k}" ${k===by?"selected":""}>${t}</option>`).join("")}</select></label>`;
 /* the best cards of a set stand on its cover */
-const homes={};
+const covers={};
+const topNos=(l,id)=>!priceList||l==="ko"?[]:Object.entries(priceList[isWest(l)?"w":"e"][id]||{}).filter(([no,n])=>n>0&&!twin(l,id,no)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([no])=>no);
 function stars(l,s){
-  const m=/^(https:\/\/assets\.tcgdex\.net\/.+)\/(logo|symbol)$/.exec(s.logo||s.symbol||"");let base=s.logo&&m?m[1]:homes[l+s.id];if(!base||!priceList||l==="ko")return[];
-  return Object.entries(priceList[isWest(l)?"w":"e"][s.id]||{}).filter(([no,n])=>n>0&&!twin(l,s.id,no)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([no])=>base+"/"+no);
+  if(covers[l+"|"+s.id])return covers[l+"|"+s.id];
+  const m=/^(https:\/\/assets\.tcgdex\.net\/.+)\/logo$/.exec(s.logo||"");return m?topNos(l,s.id).map(no=>m[1]+"/"+no):[];
 }
+/* a set that is too new to have its pictures linked: look its best cards up one by one once it comes into view */
+const coverSeen=new IntersectionObserver(es=>es.forEach(async e=>{
+  if(!e.isIntersecting)return;const el=e.target;coverSeen.unobserve(el);const k=el.dataset.set,[l,id]=k.split("|"),nos=topNos(l,id);if(!nos.length||covers[k])return;
+  const u=(await Promise.all(nos.map(no=>artFor(makeRef(l,id+"-"+no)).then(a=>[a.first,a.shop].find(safeImg),()=>null)))).filter(Boolean);if(!u.length)return;covers[k]=u;
+  document.querySelectorAll(`[data-set="${CSS.escape(k)}"] .pic`).forEach(p=>p.innerHTML=coverPics(u));if(document.querySelector("#allSets .cover")===el){browseGlow=u[0];glowHere()}
+}),{rootMargin:"200px"});
+const coverPics=c=>{const im=(u,k)=>`<img class="${k}" alt="" loading="lazy" decoding="async" src="${img(u,"high")}">`;return c.length?im(c[0],"bk")+(c[1]?im(c[1],"ca l"):"")+(c[2]?im(c[2],"ca r"):"")+im(c[0],"ca"):""};
+const seekCovers=()=>document.querySelectorAll("#setbox .cover:not(:has(img))").forEach(e=>coverSeen.observe(e));
 const ringOf=g=>{const p=g.off?Math.min(1,g.n/g.off):0;return`<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" stroke-dasharray="${(94.25*p).toFixed(1)} 95" transform="rotate(-90 18 18)"/></svg>`};
-const setRow=({l,s,have},n)=>{const g=progress(have,s),c=stars(l,s),hue=[...s.id].reduce((h,x)=>h*31+x.charCodeAt(0),7)%360,im=(u,k)=>`<img class="${k}" alt="" loading="lazy" decoding="async" src="${esc(u)}/high.webp">`;
-  return`<button class="cover" style="--h:${hue}" data-set="${esc(l+"|"+s.id)}"><span class="pic">${c.length?im(c[0],"bk")+(c[1]?im(c[1],"ca l"):"")+(c[2]?im(c[2],"ca r"):"")+im(c[0],"ca"):""}</span><span class="tx"><span><b>${esc(s.name)}</b><small>${have.size&&g.off?`${g.n} of ${g.off}`:g.off?g.off+" cards":cameOut(l,s.id).slice(0,4)}</small></span>${have.size&&g.off?ringOf(g):""}</span></button>`};
+const setRow=({l,s,have},n)=>{const g=progress(have,s),c=stars(l,s),hue=[...s.id].reduce((h,x)=>h*31+x.charCodeAt(0),7)%360;
+  return`<button class="cover" style="--h:${hue}" data-set="${esc(l+"|"+s.id)}"><span class="pic">${coverPics(c)}</span><span class="tx"><span><b>${esc(s.name)}</b><small>${g.n?`${g.n} of ${g.off}`:have.size?plural(have.size,"card")+" of yours":g.off?g.off+" cards":cameOut(l,s.id).slice(0,4)}</small></span>${g.n?ringOf(g):""}</span></button>`};
 /* our Korean list has no dates, but the codes follow the eras: M, SV, S, SM, XY, BW, DP */
 const era=id=>/^M/.test(id)?0:/^SV/i.test(id)?1:/^SM/i.test(id)?3:/^S/.test(id)?2:/^(xy|cp|x30|y30)/i.test(id)?4:/^bw/.test(id)?5:6;
 const newestKo=a=>[...a].sort((x,y)=>era(x.id)-era(y.id)||/^[A-Za-z]+\d/.test(y.id)-/^[A-Za-z]+\d/.test(x.id)||y.id.localeCompare(x.id,"en",{numeric:true}));
@@ -2258,7 +2267,7 @@ async function drawSets(box){
     if(!list||!el.isConnected)return;const f=setFind.trim().toLowerCase(),hit=f?list.filter(r=>(r.s.name+" "+r.s.id+" "+cameOut(r.l,r.s.id).slice(0,4)).toLowerCase().includes(f)):list;
     {const c=stars(hit[0]?.l,hit[0]?.s||{});if(c[0]){browseGlow=c[0];glowHere()}}$("setCount").textContent=hit.length===1?"1 set":hit.length+" sets";
     el.innerHTML=(late(allBy)?'<p class="note" role="alert">Today’s prices didn’t load, so the sets can’t be sorted by value right now.</p>':"")+(sortSets(hit,allBy).slice(0,setShow).map(setRow).join("")+(hit.length>setShow?'<button class="btn small soft glass" id="setMore">Show more</button>':"")||'<p class="muted" style="margin-top:12px">No set matches that.</p>');
-    if($("setMore"))$("setMore").onclick=()=>{setShow+=60;showAll()};
+    seekCovers();if($("setMore"))$("setMore").onclick=()=>{setShow+=60;showAll()};
   };
   const all=async()=>{const l=setLang,my=++setTurn;list=null;el.innerHTML=skRows(6);$("setCount").textContent="";
     try{const got=l==="ko"?newestKo(await getSets(l)):[...await getSets(l)].reverse();await newDates(l,got).catch(()=>{});if(late(allBy))await prices;
@@ -2266,7 +2275,7 @@ async function drawSets(box){
     catch{if(el.isConnected&&my===setTurn)el.innerHTML='<p class="note bad" role="alert">The sets didn’t load. Check your connection and open this page again.</p>'}};
   const showMine=()=>{
     if(!own||!mine.isConnected)return;
-    mine.innerHTML=`<div class="sec" style="margin-top:22px"><h2>Your sets</h2></div><div class="mine">${sortSets(own,"done").map(setRow).join("")}</div>`;
+    mine.innerHTML=`<div class="sec" style="margin-top:22px"><h2>Your sets</h2></div><div class="mine">${sortSets(own,"done").map(setRow).join("")}</div>`;seekCovers();
   };
   prices.then(()=>{if(priceList){showAll();showMine()}});
   $("setLang").onchange=e=>{setLang=e.target.value;$("setLangNow").textContent=LANGS[setLang][1].toUpperCase();setShow=40;all()};
