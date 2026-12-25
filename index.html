@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-djNB/A3M8070PEydYgKgOC/3SOXhbhOVRvyIKaHcQi8=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7BRvoMeFfneHP07MYUaVj2PQotHlStHHqRZbPhoUU1k=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -713,6 +713,13 @@ header .wrap{padding-right:20px}
 .tabs.main .mark{z-index:1;box-shadow:inset 0 0 0 .5px var(--rim2),inset 0 1px 0 var(--rim2),0 4px 12px -4px rgba(0,0,0,.45)}
 @media(prefers-reduced-motion:no-preference){.tabs.main .mark{transition:transform .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1)}.tabs.main.held .mark{transition:none}.tabs.main.held.reach .mark{transition:transform .16s ease-out,width .16s ease-out}}
 .tabs.main{-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8)}
+/* card page: versions as plain pills, prices in one row that opens */
+.info .chips .chip{min-height:46px;padding:0 17px;border-radius:99px;font-weight:500}
+.costs{margin-top:10px}.costs .fold{margin-top:0}.costs .shops,.costs .psa .shops{background:none;border-radius:0;padding:0;margin:0!important}.costs .shops div:first-child{border-top:0}.costs .shops div{padding:12px 0}.costs .psa p{margin:-4px 0 12px;font-size:14px}.costs .psa:not(:empty)+.shops{border-top:1px solid var(--line)}
+.info>.muted:has(+.costs){margin-bottom:18px}.info .market~.costs{margin-top:10px}
+/* the bar with the clock is one plain colour, so the light fades into it instead of ending in a line */
+@media(max-width:819.98px){.amb::after{content:"";position:absolute;inset:0 0 auto;height:222px;background:linear-gradient(var(--bg) 150px,transparent);opacity:0;transition:opacity .3s;pointer-events:none}html:has(#dlg[open]) .amb::after{opacity:1}}
+@media(max-width:819.98px) and (display-mode:standalone){.amb::after{opacity:1}}
 </style>
 </head>
 <body>
@@ -778,7 +785,7 @@ header .wrap{padding-right:20px}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-1931";
+const BUILD="20261225-1946";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1697,7 +1704,7 @@ const phone=()=>!matchMedia("(min-width:820px)").matches;
 const pull=(f,ease)=>{dlg.classList.toggle("ease",!!ease);dlg.style.setProperty("--solo",f)};
 /* how far the details have to travel to leave the screen */
 const travel=()=>{const st=dlg.querySelector(".stage"),t=st.offsetHeight+(parseFloat(getComputedStyle(st).marginBottom)||0),d=Math.max(120,innerHeight-t);
-  dlg.style.setProperty("--d",d+"px");dlg.style.setProperty("--t",t+"px");dlg.style.setProperty("--th",(dlg.querySelector(".info>:is(.chips,.market,.shops,.paid,.link)")?.offsetTop||90)+"px");return d};
+  dlg.style.setProperty("--d",d+"px");dlg.style.setProperty("--t",t+"px");dlg.style.setProperty("--th",(dlg.querySelector(".info>:is(.chips,.market,.costs,.paid,.link)")?.offsetTop||90)+"px");return d};
 const sizes=new ResizeObserver(()=>{if(dlg.open&&!drag&&!solo&&phone())travel()});
 function setSolo(on,ease=true){solo=on;dlg.classList.toggle("solo",on);pull(on?1:0,ease);if(on&&dlg.open&&dlg.querySelector(".info").contains(document.activeElement))dlg.focus({preventScroll:true})}
 dlg.addEventListener("close",()=>{tint();if(dlg.open)return;glowHere();visit++;openNo++;deck=null;place=-1;moving=false;drag=null});
@@ -1787,9 +1794,9 @@ async function openCard(ref,startKey,list=null){
     <div class="info"><button class="grab" data-solo="1" aria-label="Show only the card"></button><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
     ${remark?`<p class="muted remark">${esc(remark)}</p>`:""}
     <p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
-    ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
+    ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}</button>`).join("")}</div>`:""}
     ${v.cm?`<a class="market" href="https://www.cardmarket.com/en/Pokemon/Products?idProduct=${v.cm}" target="_blank" rel="noopener noreferrer">Buy on Cardmarket<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5 6 18"/></svg><span class="sr">, opens in a new tab</span></a>${!isWest(c.lang)&&c.lang!=="ja"?`<p class="muted market-note">This opens the Japanese version, so check the language before you buy.</p>`:""}`:""}
-    ${none?"":`<dl class="shops">${v.was?`<div><dt>30-day average</dt><dd>${esc(money(conv(v.was,"EUR")))}</dd></div>`:""}${v.low?`<div><dt>Lowest offer</dt><dd>${esc(money(conv(v.low,"EUR")))}</dd></div>`:""}<div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}<div class="psa" id="psa">${psaRow(psaFor(c,vs,v))}</div>${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
+    ${prices(c,vs,v,none,openFacts.has("price"))}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
     ${own&&user?`<div class="paid" id="paid">${own.paid==null?'<button class="link" id="paidAdd">Add what you paid</button>':`<button class="link" id="paidAdd">You paid ${esc(fmt(+own.paid,own.paid_cur))}${own.qty>1?" each":""}</button>${value(own)!=null&&paidOf(own)!=null?`<br>${chg((value(own)-paidOf(own))*own.qty,paidOf(own)>0?value(own)/paidOf(own)-1:null)}`:""}`}</div>`:""}
     ${facts(c,vs,openFacts)}
     ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
@@ -1799,7 +1806,7 @@ async function openCard(ref,startKey,list=null){
     dlg.querySelectorAll(".reel img").forEach(i=>{const o=had.get(i.src);if(o){had.delete(i.src);o.alt=i.alt;i.replaceWith(o)}});
     const psa=psaFor(c,vs,v);if(psa&&!psaRow(psa))askGraded(psa).wait.then(()=>{
       const el=$("psa"),h=my===openNo&&dlg.open&&vs[sel]===v&&el&&!el.innerHTML?psaRow(psa):"";if(!h)return;
-      el.innerHTML=h;if(!calm())el.animate([{height:0,opacity:0},{height:el.offsetHeight+"px",opacity:1}],{duration:260,easing:EASE});
+      el.innerHTML=h;el.closest("details").querySelector("em").textContent=psaHint(h);if(!calm()&&el.offsetHeight)el.animate([{height:0,opacity:0},{height:el.offsetHeight+"px",opacity:1}],{duration:260,easing:EASE});
     });
     sizes.disconnect();for(const q of[".stage",".head"])sizes.observe(dlg.querySelector(q));
     dlg.scrollTop=top;const ch=dlg.querySelector(".chips");if(ch){ch.scrollLeft=keep;if(fresh&&sel){const b=ch.children[sel];ch.scrollLeft=b.offsetLeft-(ch.clientWidth-b.offsetWidth)/2}}fresh=false;
@@ -1975,6 +1982,13 @@ async function related(c,by){
 const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
 const fold=(k,label,val,body,open)=>`<details class="fold" data-fold="${k}" ${open?"open":""}><summary><span>${label}</span><em>${val}</em>${CHEV}</summary><div class="in">${body}</div></details>`;
 /* the rows for one card. open remembers what was opened when the page is drawn again */
+/* every price besides the one next to the name */
+const psaHint=h=>h?"with PSA 10":"";
+function prices(c,vs,v,none,open){
+  const row=(a,b)=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`,rest=vs.filter(x=>x!==v&&(x.price_eur!=null||x.price_usd!=null)),psa=psaRow(psaFor(c,vs,v));if(none&&!rest.length)return"";
+  const list=(none?"":(v.was?row("30-day average",money(conv(v.was,"EUR"))):"")+(v.low?row("Lowest offer",money(conv(v.low,"EUR"))):"")+row("Cardmarket, Europe",v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price")+row("TCGplayer, US",v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"))+rest.map(x=>row(x.label,show(x))).join("");
+  return`<div class="costs">${fold("price","Other prices",psaHint(psa),`<div class="psa" id="psa">${psa}</div><dl class="shops">${list}</dl>`,open)}</div>`;
+}
 function facts(c,vs,open){
   const odds=cardPulls(c),t=tipsFor(c,vs),r=rarity(c),[l,id]=refSet(c.ref),have=ownedBySet().get(l+"|"+id)||new Set(),g=progress(have,c.set),wait='<p class="sk tx1" style="margin-top:4px">Loading</p>',strip=`<div class="strip" aria-hidden="true">${'<div style="flex:none;width:96px"><div class="sk pic"></div><div class="sk tx1" style="margin-top:11px"></div><div class="sk tx2"></div></div>'.repeat(4)}</div><div style="height:56px"></div>`,o=k=>open.has(k);
   const twins=vs.filter(v=>v.cm&&v.price_eur!=null&&vs.some(x=>x!==v&&x.cm===v.cm&&x.price_eur===v.price_eur));
@@ -1990,6 +2004,7 @@ let trail=[],factSeq=0;
 dlg.addEventListener("close",()=>{if(!dlg.open){trail=[];factSeq++}});
 /* fills the rows that need the internet. kept holds what was loaded before, so nothing loads twice */
 function wireFacts(c,open,kept,here){
+  const pr=dlg.querySelector("[data-fold=price]");if(pr)pr.addEventListener("toggle",()=>{if(pr.open===open.has("price"))return;pr.open?open.add("price"):open.delete("price");if(pr.open)setTimeout(()=>{if(pr.open&&pr.isConnected)pr.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"})},calm()?0:350)});
   const my=++factSeq,box=dlg.querySelector(".folds"),row=k=>box.querySelector(`[data-fold=${k}]`);
   const age=d=>{const e=row("age");if(!e)return;if(!d){e.remove();return}const ago=goneBy(d),ko=c.lang==="ko",other=isWest(c.lang)&&c.lang!=="en";
     e.querySelector("em").textContent=new Date(d+"T12:00:00").getFullYear();
