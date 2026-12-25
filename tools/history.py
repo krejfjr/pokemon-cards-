@@ -5,9 +5,9 @@ eu  daily Cardmarket prices, from the price guide Cardmarket publishes
 
 Both are written as small files, spread by product number, so a phone only loads one of them:
   meta.json   {"d":[days since 1970, ...]}
-  <n>.json    {"<product>":{"<version>":[index of the first day, cents, cents, ...]}}   0 = no price that day
+  <n>.json    {"d":the same days,"p":{"<product>":{"<version>":[index of the first day, cents, cents, ...]}}}   0 = no price that day
 """
-import datetime, json, os, pathlib, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import datetime, json, os, pathlib, re, subprocess, sys, tempfile, time, traceback, urllib.error, urllib.request
 
 PARTS = 512
 AGENT = {"User-Agent": "Ninepocket/1.0 (+https://krejfjr.github.io/pokemon-cards-/)"}
@@ -43,7 +43,8 @@ def load(folder):
         return [], {}
     days, series = json.loads(f.read_text())["d"], {}
     for part in folder.glob("[0-9]*.json"):
-        for pid, versions in json.loads(part.read_text()).items():
+        got = json.loads(part.read_text())
+        for pid, versions in got.get("p", got).items():
             for k, (first, *cents) in versions.items():
                 series[(int(pid), k)] = {days[first + i]: c for i, c in enumerate(cents) if c}
     return days, series
@@ -59,7 +60,7 @@ def save(folder, days, series):
             a, b = min(ix), max(ix)
             parts[pid % PARTS].setdefault(str(pid), {})[k] = [a] + [ix.get(i, 0) for i in range(a, b + 1)]
     for n, p in enumerate(parts):
-        (folder / f"{n}.json").write_text(json.dumps(p, separators=(",", ":")))
+        (folder / f"{n}.json").write_text(json.dumps({"d": days, "p": p}, separators=(",", ":")))
     (folder / "meta.json").write_text(json.dumps({"d": days}, separators=(",", ":")))
     size = sum(f.stat().st_size for f in folder.glob("*.json"))
     print(f"{len(days)} days {date(days[0])} to {date(days[-1])}, {len(series)} series, {size / 1e6:.1f} MB")
@@ -81,18 +82,27 @@ def add(series, day, rows):
 
 
 def archive(day):
-    """one day of all prices, None if there is no file for that day"""
-    raw = get(f"{CSV}archive/tcgplayer/prices-{date(day)}.ppmd.7z")
-    if not raw:
-        return None
+    """one day of all prices, None if there is no usable file for that day. Files are kept, so none is fetched twice"""
+    keep = pathlib.Path(os.environ.get("KEEP", tempfile.gettempdir()))
+    keep.mkdir(parents=True, exist_ok=True)
+    file = keep / f"{date(day)}.7z"
+    if not file.exists():
+        raw = get(f"{CSV}archive/tcgplayer/prices-{date(day)}.ppmd.7z")
+        time.sleep(1)
+        if not raw:
+            return None
+        file.write_bytes(raw)
     rows = []
     with tempfile.TemporaryDirectory() as t:
-        t = pathlib.Path(t)
-        (t / "a.7z").write_bytes(raw)
-        subprocess.run(["7z", "x", "-y", "-bd", f"-o{t}/x", str(t / "a.7z")] + [f"-ir!{date(day)}/{c}/*" for c in POKEMON],
-                       check=True, stdout=subprocess.DEVNULL)
-        for f in (t / "x").rglob("prices"):
-            rows += json.loads(f.read_text()).get("results") or []
+        out = subprocess.run(["7z", "x", "-y", "-bd", f"-o{t}", str(file)] + [f"-ir!{date(day)}/{c}/*" for c in POKEMON],
+                             capture_output=True, text=True)
+        if out.returncode:
+            print("7z", date(day), out.returncode, (out.stderr or out.stdout)[-300:].replace("\n", " "))
+        for f in pathlib.Path(t).rglob("prices"):
+            try:
+                rows += json.loads(f.read_text()).get("results") or []
+            except ValueError:
+                print("unreadable", f.relative_to(t))
     return rows
 
 
@@ -111,7 +121,6 @@ def us(folder):
                 continue
             print(date(d), add(series, d, rows), flush=True)
             days.append(d)
-            time.sleep(1)
         if len(days) < 20 or len(series) < 20000:
             sys.exit(f"only {len(days)} days and {len(series)} series")
     elif today - days[-1] >= 7:
@@ -125,7 +134,7 @@ def us(folder):
             sys.exit(f"only {n} prices")
         days.append(today)
         days = thin(days, 371, 28)
-    else:
+    elif "p" in json.loads((folder / "0.json").read_text()):
         return print("nothing to do")
     save(folder, days, series)
 
@@ -149,7 +158,7 @@ def euro(row, reverse):
 
 def eu(folder):
     days, series = load(folder)
-    if days and days[-1] >= today:
+    if days and days[-1] >= today and "p" in json.loads((folder / "0.json").read_text()):
         return print("nothing to do")
     links = json.loads(pathlib.Path("price-ids.json").read_text())
     ids = {abs(i) for side in ("w", "e") for s in links[side].values() for v in s.values() for i in (v if isinstance(v, list) else [v]) if i}
@@ -165,7 +174,13 @@ def eu(folder):
                     n += 1
     if n < 10000:
         sys.exit(f"only {n} prices")
-    save(folder, thin(days + [today], 45, 7), series)
+    save(folder, thin(sorted({*days, today}), 45, 7), series)
 
 
-{"us": us, "eu": eu}[sys.argv[1]](pathlib.Path(sys.argv[2]))
+if __name__ == "__main__":
+    try:
+        {"us": us, "eu": eu}[sys.argv[1]](pathlib.Path(sys.argv[2]))
+    except Exception:
+        # shown on the page of the run
+        print("::error::" + traceback.format_exc().replace("%", "%25").replace("\n", "%0A"))
+        sys.exit(1)

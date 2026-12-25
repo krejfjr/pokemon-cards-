@@ -23,15 +23,25 @@ jobs:
     env:
       BRANCH: history-${{ matrix.side }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Fetch what is there
         run: |
           if git ls-remote --exit-code --heads origin "$BRANCH"; then
             git fetch -q --depth 1 origin "$BRANCH"
             mkdir ../old && git archive FETCH_HEAD | tar -x -C ../old
           fi
+      - uses: actions/cache@v4
+        if: matrix.side == 'us'
+        with:
+          path: ~/archives
+          key: archives-${{ github.run_id }}
+          restore-keys: archives-
       - name: Add new prices
+        shell: bash
+        env:
+          PYTHONUNBUFFERED: 1
         run: |
+          export KEEP=~/archives
           command -v 7z || sudo apt-get install -y -q p7zip-full
           mkdir -p ../old && python3 tools/history.py ${{ matrix.side }} ../old | tee ../log
       - name: Save
