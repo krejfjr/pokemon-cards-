@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1e5B79ENHwga6R2k/9HXMG3k2dnPtzDnFPZ52uUhIiw=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3zPc7W3ROGPF4vde0BtyU2r1n136GCfX2Y5PaQNQAJ8=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -634,7 +634,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-1504";
+const BUILD="20261225-1719";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -914,9 +914,11 @@ const TYPE={normal:"Normal",holo:"Holo",reverse:"Reverse holo"};
 /* How far a version is from the ordinary card: 9 for ones that never count. The server function that looks up
    PSA 10 prices (regular in rules.ts) uses the same rule, because those prices are for the ordinary card only */
 const offOf=v=>/^reverse$/i.test(v.type)||/1st|shadowless/.test([v.subtype,...(v.stamp||[])].join())||(v.size&&v.size.toLowerCase()!=="standard")?9:(v.stamp?.length?1:0)+(v.subtype&&v.subtype!=="unlimited"?1:0);
+/* The shadowless Base Set cards have PSA 10 prices of their own. The server keeps them under base1.s-4, base1.1st-4 and base1.red-58 */
+const oldOf=v=>{const s=(v.stamp||[]).join();if(v.size&&v.size.toLowerCase()!=="standard")return"";return v.subtype==="shadowless"?{"":"s","1st-edition":"1st"}[s]||"":v.subtype==="shadowless-red-cheek"&&!s?"red":""};
 const plainOf=vs=>vs.reduce((a,v)=>v.off<(a?.off??9)?v:a,null);
 function variants(c){
-  let list=(c.variants_detailed||[]).map(v=>({type:String(v.type).toLowerCase(),p:v.pricing,id:v.thirdParty?.cardmarket,off:offOf(v),extra:[v.subtype,...(v.stamp||[]),v.size&&v.size.toLowerCase()!=="standard"?v.size:null,v.foil].filter(Boolean)}));
+  let list=(c.variants_detailed||[]).map(v=>({type:String(v.type).toLowerCase(),p:v.pricing,id:v.thirdParty?.cardmarket,off:offOf(v),old:oldOf(v),extra:[v.subtype,...(v.stamp||[]),v.size&&v.size.toLowerCase()!=="standard"?v.size:null,v.foil].filter(Boolean)}));
   if(!list.length)list=Object.entries({normal:"normal",holo:"holo",reverse:"reverse"}).filter(([k])=>c.variants&&c.variants[k]).map(([k])=>({type:k,p:c.pricing,extra:[]}));
   if(!list.length)list=[{type:"normal",p:c.pricing,extra:[]}];
   /* the ordinary version comes first: reverse holos can cost many times as much */
@@ -927,7 +929,7 @@ function variants(c){
   for(const v of list){
     const key=[v.type,...v.extra].join("|").slice(0,80);if(seen.has(key))continue;seen.add(key);
     const label=(TYPE[v.type]||words(v.type))+(v.extra.length?", "+v.extra.map(words).join(", "):"");
-    const o={key,label:label.slice(0,120),off:v.off??(v.type==="reverse"?9:0),...priceOf(v.type,v.p,only)};o.cm=[o.cm,v.id,whole].find(n=>/^\d+$/.test(n))||null;out.push(o);
+    const o={key,label:label.slice(0,120),off:v.off??(v.type==="reverse"?9:0),old:v.old||"",...priceOf(v.type,v.p,only)};o.cm=[o.cm,v.id,whole].find(n=>/^\d+$/.test(n))||null;out.push(o);
   }
   return out;
 }
@@ -1079,7 +1081,7 @@ async function rankByName(list,read,L=lang){
 /* PSA 10 prices of English cards. The server looks each one up at PokeInvest and keeps it; only cards worth
    about ten or more are asked for. gradedOff is set when the server says that prices aren't switched on */
 const graded=new Map();let gradedOff=false;
-const psaFor=(c,vs,v)=>!gradedOff&&c.lang==="en"&&v===plainOf(vs)&&Math.max(v.price_eur||0,v.price_usd||0)>=10;
+const psaFor=(c,vs,v)=>gradedOff||c.lang!=="en"||Math.max(v.price_eur||0,v.price_usd||0)<10?"":v===plainOf(vs)?c.ref:v.old&&/^base1-\w+$/.test(c.ref)?c.ref.replace("-",`.${v.old}-`):"";
 function askGraded(ref){
   if(!graded.has(ref)){
     const job={v:null};graded.set(ref,job);
@@ -1616,7 +1618,7 @@ async function openCard(ref,startKey,list=null){
     <p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
     ${v.cm?`<a class="market" href="https://www.cardmarket.com/en/Pokemon/Products?idProduct=${v.cm}" target="_blank" rel="noopener noreferrer">Buy on Cardmarket<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5 6 18"/></svg><span class="sr">, opens in a new tab</span></a>${!isWest(c.lang)&&c.lang!=="ja"?`<p class="muted market-note">This opens the Japanese version, so check the language before you buy.</p>`:""}`:""}
-    ${none?"":`<dl class="shops">${v.was?`<div><dt>30-day average</dt><dd>${esc(money(conv(v.was,"EUR")))}</dd></div>`:""}${v.low?`<div><dt>Lowest offer</dt><dd>${esc(money(conv(v.low,"EUR")))}</dd></div>`:""}<div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}<div class="psa" id="psa">${psaFor(c,vs,v)?psaRow(c.ref):""}</div>${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
+    ${none?"":`<dl class="shops">${v.was?`<div><dt>30-day average</dt><dd>${esc(money(conv(v.was,"EUR")))}</dd></div>`:""}${v.low?`<div><dt>Lowest offer</dt><dd>${esc(money(conv(v.low,"EUR")))}</dd></div>`:""}<div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}<div class="psa" id="psa">${psaRow(psaFor(c,vs,v))}</div>${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
     ${own&&user?`<div class="paid" id="paid">${own.paid==null?'<button class="link" id="paidAdd">Add what you paid</button>':`<button class="link" id="paidAdd">You paid ${esc(fmt(+own.paid,own.paid_cur))}${own.qty>1?" each":""}</button>${value(own)!=null&&paidOf(own)!=null?`<br>${chg((value(own)-paidOf(own))*own.qty,paidOf(own)>0?value(own)/paidOf(own)-1:null)}`:""}`}</div>`:""}
     ${facts(c,vs,openFacts)}
     ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
@@ -1624,8 +1626,8 @@ async function openCard(ref,startKey,list=null){
     if(fresh&&first&&lowSrc&&safeImg(c.image)&&!photo)dlg.querySelector(".big").style.background=`url("${lowSrc}") 0 0/100% 100%`;
     if(!fresh&&cost0!==show(v)&&!calm())dlg.querySelector(".head .price").animate([{opacity:0,transform:"translateY(8px)"},{}],{duration:220,easing:EASE});
     dlg.querySelectorAll(".reel img").forEach(i=>{const o=had.get(i.src);if(o){had.delete(i.src);o.alt=i.alt;i.replaceWith(o)}});
-    if(psaFor(c,vs,v)&&!psaRow(c.ref))askGraded(c.ref).wait.then(()=>{
-      const el=$("psa"),h=my===openNo&&dlg.open&&vs[sel]===v&&el&&!el.innerHTML?psaRow(c.ref):"";if(!h)return;
+    const psa=psaFor(c,vs,v);if(psa&&!psaRow(psa))askGraded(psa).wait.then(()=>{
+      const el=$("psa"),h=my===openNo&&dlg.open&&vs[sel]===v&&el&&!el.innerHTML?psaRow(psa):"";if(!h)return;
       el.innerHTML=h;if(!calm())el.animate([{height:0,opacity:0},{height:el.offsetHeight+"px",opacity:1}],{duration:260,easing:EASE});
     });
     sizes.disconnect();for(const q of[".stage",".head"])sizes.observe(dlg.querySelector(q));
