@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OG+rpyAb+3pqfiFnznYi7afcYks+pVtkJG3oNB7uV00=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-69+RJDWv0emDDKoPz3M+sDwwJJu1M8j7pZoCSCFGQfE=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -802,7 +802,7 @@ header{padding-top:var(--clock)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-2148";
+const BUILD="20261225-2157";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -2399,10 +2399,10 @@ const newestKo=a=>[...a].sort((x,y)=>era(x.id)-era(y.id)||/^[A-Za-z]+\d/.test(y.
 let setTurn=0;const pickName=(el,by)=>el.parentNode.querySelector("span").textContent=BYSET[by];
 async function drawSets(box){
   if(setOpen)return drawSet(box);
-  box.innerHTML=`<div class="top"><h1>Browse</h1><div class="icons"><button id="setSeek" aria-label="Find a set" aria-expanded="${!!setFind}">${ICON.search}</button></div></div>
-    <div class="combo" id="setSeekBox" style="margin-top:14px" ${setFind?"":"hidden"}><input id="setFind" type="search" placeholder="Find a set" aria-label="Find a set" value="${esc(setFind)}"></div>
+  box.innerHTML=`<div class="top"><h1>Browse</h1></div>
+    <div class="combo" style="margin-top:14px"><input id="setFind" type="search" placeholder="Find a set" aria-label="Find a set" autocomplete="off" enterkeyhint="search" value="${esc(setFind)}"><button class="go" id="setClear" aria-label="Clear" ${setFind?"":"hidden"}>${ICON.x}</button></div>
     <div id="mySets"></div><div class="sec"><h2>All sets</h2><div class="pills"><label class="pick"><span aria-hidden="true" id="setLangNow">${LANGS[setLang][1].toUpperCase()}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="setLang" aria-label="Language of the sets">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===setLang?"selected":""}>${v[0]}</option>`).join("")}</select></label>${setPick("allBy",allBy,"done")}</div></div><p class="sr" id="setCount" role="status"></p><div id="allSets" class="covers"></div>`;
-  $("setSeek").onclick=()=>{const b=$("setSeekBox"),on=b.hidden;b.hidden=!on;$("setSeek").setAttribute("aria-expanded",on);if(on)$("setFind").focus();else if(setFind){setFind=$("setFind").value="";$("setFind").oninput({target:$("setFind")})}};
+  $("setClear").onclick=()=>{const q=$("setFind");q.value="";q.oninput({target:q});q.focus()};$("setFind").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
   const have=ownedBySet(),mine=$("mySets"),el=$("allSets");let list=null,own=null;
   const prices=priceList?Promise.resolve():getPrices().then(p=>{priceList=p},()=>{}),late=by=>(by==="worth"||by==="cheap")&&!priceList;
   const showAll=()=>{
@@ -2422,7 +2422,7 @@ async function drawSets(box){
   prices.then(()=>{if(priceList){showAll();showMine()}});
   $("setLang").onchange=e=>{setLang=e.target.value;$("setLangNow").textContent=LANGS[setLang][1].toUpperCase();setShow=40;all()};
   $("allBy").onchange=async e=>{allBy=e.target.value;pickName(e.target,allBy);setShow=40;if(late(allBy)){el.innerHTML=skRows(6);await prices}showAll()};
-  $("setFind").oninput=e=>{setFind=e.target.value;setShow=40;showAll()};const first=all();
+  $("setFind").oninput=e=>{setFind=e.target.value;$("setClear").hidden=!setFind;setShow=40;showAll()};const first=all();
   if(loading)return first;
   if(!have.size){return first}
   const ls=[...new Set([...have.keys()].map(k=>k.split("|")[0]))],lists={};
@@ -2915,13 +2915,18 @@ $("privacy").onclick=()=>openSheet("Privacy",`<div class="plain">
   <div><b>Deleting</b><p>“Delete account” on the account page removes everything straight away.</p></div></div>`);
 /* ---------- a newer version of the site ---------- */
 let looked=0;
+/* nothing on the home page would be lost by loading it again */
+const idle=()=>view==="scan"&&!topDialog()&&$("busy").hidden&&!$("q").value&&!$("results").childElementCount&&document.activeElement!==$("q")&&!readLink()&&!invite&&!recovering;
 async function lookForNew(){
-  if(Date.now()-looked<6e5)return;looked=Date.now();
+  if(Date.now()-looked<6e4)return;looked=Date.now();
   try{const{v}=await(await fetch("version.json?t="+Date.now(),{cache:"no-store"})).json();
-    if(!/^[\w.-]{4,40}$/.test(v)||v===BUILD||store.get("np_seen","")===v||topDialog())return;store.set("np_seen",v);
-    toast("There’s a newer version",{t:"Refresh",f:()=>location.replace(location.pathname+"?v="+v+location.hash)})}catch{}
+    if(!/^[\w.-]{4,40}$/.test(v)||v===BUILD||topDialog())return;
+    const load=()=>{store.set("np_tried",[v,Date.now()]);location.replace(location.pathname+"?v="+v+location.hash)},[tried,when]=store.get("np_tried",[]);
+    /* never twice in a row for the same version, in case the server still hands out the old page */
+    if(idle()&&!(tried===v&&Date.now()-when<36e5)){load();return}
+    if(store.get("np_seen","")===v)return;store.set("np_seen",v);toast("There’s a newer version",{t:"Refresh",f:load})}catch{}
 }
-setTimeout(lookForNew,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)lookForNew()});
+setTimeout(lookForNew,900);document.addEventListener("visibilitychange",()=>{if(!document.hidden)lookForNew()});
 addEventListener("offline",()=>toast("You’re offline. Changes can’t be saved until you’re back."));
 const showLang=()=>{document.querySelectorAll(".langsel").forEach(x=>x.value=lang);document.querySelector(".langnow").textContent=lang==="any"?"Any":LANGS[lang][1].toUpperCase();document.querySelectorAll(".langlong").forEach(x=>x.textContent=lang==="any"?"Any language":langName(lang))};
 document.querySelectorAll(".langsel").forEach(x=>{x.innerHTML='<option value="any">Any language</option>'+Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");x.onchange=()=>{lang=x.value;store.set("np_lang",lang);showLang()}});showLang();
