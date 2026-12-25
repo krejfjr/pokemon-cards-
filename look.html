@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9d5+BNAzXeU6Ez9VvOXKvEybzj/KIjiQYDymdv2od1g=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qBcPViGTXqLrmvtW9xDDhwoiciST4Z+miSyt5stA8lQ=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -1653,7 +1653,7 @@ let browseGlow="";
 const setTheme=t=>{root.dataset.theme=t;store.set("np_look",t);tint()};
 root.dataset.theme=/[?&]dark/.test(location.search)?"dark":/[?&]light/.test(location.search)?"light":store.get("np_look","light");
 $("theme").onclick=()=>setTheme(root.dataset.theme==="dark"?"light":"dark");
-document.addEventListener("error",e=>{const t=e.target;if(t.matches?.(".cover img")){const c=t.closest(".cover"),k=c.dataset.set;t.remove();if(!c.querySelector("img")&&!covers[k])coverSeen.observe(c)}},true);
+document.addEventListener("error",e=>{const t=e.target;if(t.matches?.(".cover img")){const alt=t.dataset.alt;if(alt){t.removeAttribute("data-alt");t.src=alt;return}const c=t.closest(".cover"),k=c.dataset.set;t.remove();if(!c.querySelector("img")&&!covers[k])coverSeen.observe(c)}},true);
 /* solo: only the card shows, the details are pulled down out of view */
 let solo=false;
 const phone=()=>!matchMedia("(min-width:820px)").matches;
@@ -2242,12 +2242,12 @@ function stars(l,s){
   const m=/^(https:\/\/assets\.tcgdex\.net\/.+)\/logo$/.exec(s.logo||"");return m?topNos(l,s.id).slice(0,3).map(no=>m[1]+"/"+no):[];
 }
 /* a set that is too new to have its pictures linked: look its best cards up one by one once it comes into view */
-const coverSeen=new IntersectionObserver(es=>es.forEach(async e=>{
+const spare=new Map();const coverSeen=new IntersectionObserver(es=>es.forEach(async e=>{
   if(!e.isIntersecting)return;const el=e.target;coverSeen.unobserve(el);const k=el.dataset.set,[l,id]=k.split("|"),nos=topNos(l,id);if(!nos.length||covers[k])return;
-  const u=[];for(const no of nos){const a=await artFor(makeRef(l,id+"-"+no)).catch(()=>null),x=a&&[a.first,a.shop].find(safeImg);if(x)u.push(x);if(u.length===3)break}if(!u.length)return;covers[k]=u;
+  const u=[];for(const no of nos){const a=await artFor(makeRef(l,id+"-"+no)).catch(()=>null),x=a&&[a.first,a.shop].find(safeImg);if(x){u.push(x);if(x!==a.shop&&safeImg(a.shop))spare.set(x,a.shop)}if(u.length===3)break}if(!u.length)return;covers[k]=u;
   document.querySelectorAll(`[data-set="${CSS.escape(k)}"] .pic`).forEach(p=>p.innerHTML=coverPics(u));if(document.querySelector("#allSets .cover")===el){browseGlow=u[0];glowHere()}
 }),{rootMargin:"200px"});
-const coverPics=c=>{const im=(u,k)=>`<img class="${k}" alt="" loading="lazy" decoding="async" src="${img(u,"high")}">`;return c.length?im(c[0],"bk")+(c[1]?im(c[1],"ca l"):"")+(c[2]?im(c[2],"ca r"):"")+im(c[0],"ca"):""};
+const coverPics=c=>{const im=(u,k)=>`<img class="${k}"${spare.has(u)?` data-alt="${img(spare.get(u),"high")}"`:""} alt="" loading="lazy" decoding="async" src="${img(u,"high")}">`;return c.length?im(c[0],"bk")+(c[1]?im(c[1],"ca l"):"")+(c[2]?im(c[2],"ca r"):"")+im(c[0],"ca"):""};
 const seekCovers=()=>document.querySelectorAll("#setbox .cover:not(:has(img))").forEach(e=>coverSeen.observe(e));
 const ringOf=g=>{const p=g.off?Math.min(1,g.n/g.off):0;return`<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" stroke-dasharray="${(94.25*p).toFixed(1)} 95" transform="rotate(-90 18 18)"/></svg>`};
 const setRow=({l,s,have},n)=>{const g=progress(have,s),c=stars(l,s),hue=[...s.id].reduce((h,x)=>h*31+x.charCodeAt(0),7)%360;
