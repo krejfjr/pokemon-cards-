@@ -10,6 +10,7 @@ Both are written as small files, spread by product number, so a phone only loads
 import datetime, json, os, pathlib, re, subprocess, sys, tempfile, time, traceback, urllib.error, urllib.request
 
 PARTS = 512
+RULES = 2  # raise this to build the US history again
 AGENT = {"User-Agent": "Ninepocket/1.0 (+https://krejfjr.github.io/pokemon-cards-/)"}
 CSV = "https://tcgcsv.com/"
 GUIDE = "https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json"
@@ -44,9 +45,10 @@ def get(url, tries=4):
 def load(folder):
     """-> days, {(product, version): {day: cents}}"""
     f = folder / "meta.json"
-    if not f.exists():
+    meta = json.loads(f.read_text()) if f.exists() else {}
+    if not meta or (folder.name == "us" and meta.get("rules") != RULES):
         return [], {}
-    days, series = json.loads(f.read_text())["d"], {}
+    days, series = meta["d"], {}
     for part in folder.glob("[0-9]*.json"):
         got = json.loads(part.read_text())
         for pid, versions in got.get("p", got).items():
@@ -66,20 +68,15 @@ def save(folder, days, series):
             parts[pid % PARTS].setdefault(str(pid), {})[k] = [a] + [ix.get(i, 0) for i in range(a, b + 1)]
     for n, p in enumerate(parts):
         (folder / f"{n}.json").write_text(json.dumps({"d": days, "p": p}, separators=(",", ":")))
-    (folder / "meta.json").write_text(json.dumps({"d": days}, separators=(",", ":")))
+    (folder / "meta.json").write_text(json.dumps({"d": days, "rules": RULES}, separators=(",", ":")))
     size = sum(f.stat().st_size for f in folder.glob("*.json"))
     print(f"{len(days)} days {date(days[0])} to {date(days[-1])}, {len(series)} series, {size / 1e6:.1f} MB")
-
-
-def cents(p):
-    v = p.get("marketPrice") or p.get("midPrice") or 0
-    return round(v * 100)
 
 
 def add(series, day, rows):
     n = 0
     for p in rows:
-        c = cents(p)
+        c = round((p.get("marketPrice") or 0) * 100)  # what it sold for; asking prices can be anything
         if c > 0:
             series.setdefault((p["productId"], slug(p.get("subTypeName") or "normal")), {})[day] = c
             n += 1
@@ -139,7 +136,7 @@ def us(folder):
             sys.exit(f"only {n} prices")
         days.append(today)
         days = thin(days, 371, 28)
-    elif "p" in json.loads((folder / "0.json").read_text()):
+    else:
         return print("nothing to do")
     save(folder, days, series)
 

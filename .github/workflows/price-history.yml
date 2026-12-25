@@ -28,7 +28,7 @@ jobs:
         run: |
           if git ls-remote --exit-code --heads origin "$BRANCH"; then
             git fetch -q --depth 1 origin "$BRANCH"
-            mkdir ../old && git archive FETCH_HEAD | tar -x -C ../old
+            mkdir ../${{ matrix.side }} && git archive FETCH_HEAD | tar -x -C ../${{ matrix.side }}
           fi
       - uses: actions/cache/restore@v4
         if: matrix.side == 'us'
@@ -43,7 +43,7 @@ jobs:
         run: |
           export KEEP=~/archives
           command -v 7z || sudo apt-get install -y -q p7zip-full
-          mkdir -p ../old && python3 tools/history.py ${{ matrix.side }} ../old | tee ../log
+          mkdir -p ../${{ matrix.side }} && python3 tools/history.py ${{ matrix.side }} ../${{ matrix.side }} | tee ../log
       - uses: actions/cache/save@v4
         if: always() && matrix.side == 'us'
         continue-on-error: true
@@ -54,7 +54,7 @@ jobs:
         run: |
           if tail -1 ../log | grep -q "nothing to do"; then exit 0; fi
           remote=$(git remote get-url origin); auth=$(git config --get http.https://github.com/.extraheader)
-          cd ../old && rm -rf .git && git init -q -b "$BRANCH"
+          cd ../${{ matrix.side }} && rm -rf .git && git init -q -b "$BRANCH"
           git config http.https://github.com/.extraheader "$auth"
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Prices up to $(date -u +%F)" && git push -q --force "$remote" "$BRANCH"

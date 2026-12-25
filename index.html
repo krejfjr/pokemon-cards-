@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DXPuhv5nyTx9FcL78wvldxP2eATDbN/82RgqrbgXYTM=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7EXWjuZzM2cd8Vq/hf/DrcoLE4adPYnWZySk1yZiEKs=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -720,6 +720,10 @@ header .wrap{padding-right:20px}
 /* the bar with the clock is one plain colour, so the light fades into it instead of ending in a line */
 @media(max-width:819.98px){.amb::after{content:"";position:absolute;inset:0 0 auto;height:222px;background:linear-gradient(var(--bg) 150px,transparent);opacity:0;transition:opacity .3s;pointer-events:none}html:has(#dlg[open]) .amb::after{opacity:1}}
 @media(max-width:819.98px) and (display-mode:standalone){.amb::after{opacity:1}}
+/* price graph */
+.costs .fold+.fold{margin-top:10px}.costs .range{margin:0 0 10px}.costs .range+.range{margin-left:8px}.costs .range button{font-size:14px;padding:0 13px;min-height:36px}.costs .range .mark{background:var(--edge);box-shadow:none}
+.costs .since .chg{font-size:15px}.costs .since .chg svg{width:16px;height:16px;transform:none!important}.costs .chart{margin-top:10px;touch-action:pan-y}.costs .src{margin-top:12px!important;font-size:14px}
+.costs .since{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;font-size:15px}.costs .since .muted{font-size:15px}
 </style>
 </head>
 <body>
@@ -785,7 +789,7 @@ header .wrap{padding-right:20px}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-2000";
+const BUILD="20261225-2038";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1050,13 +1054,13 @@ function sane(row,s){
   return all.find(n=>!(low&&n<low/3))??all[0]??null;
 }
 function priceOf(type,p,only){
-  const cm=p&&p.cardmarket,tp=p&&p.tcgplayer;let eur=null,usd=null;
+  const cm=p&&p.cardmarket,tp=p&&p.tcgplayer;let eur=null,usd=null,sub="",shop=null;
   if(cm)eur=sane(cm,type==="reverse"?"-holo":"");
   if(tp){const keys={reverse:["reverse-holofoil"],holo:["holofoil","unlimited-holofoil","1st-edition-holofoil"],normal:["normal","unlimited","1st-edition"]}[type]||[type];
     /* a card with one version can be filed as normal here and as holofoil there */
     if(only&&type!=="reverse"&&!keys.some(k=>tp[k]))keys.push(...Object.keys(tp).filter(k=>!/reverse/.test(k)&&tp[k]?.productId));
-    for(const k of keys)if(tp[k]){usd=pos(tp[k].marketPrice)??pos(tp[k].midPrice);if(usd!=null)break}}
-  return{price_eur:eur,price_usd:usd,cm:cm?.idProduct,was:cm?pos(cm["avg30"+(type==="reverse"?"-holo":"")]):null,low:cm?pos(cm["low"+(type==="reverse"?"-holo":"")]):null,rev:type==="reverse"};
+    for(const k of keys)if(tp[k]){usd=pos(tp[k].marketPrice)??pos(tp[k].midPrice);if(usd!=null){sub=k;shop=tp[k].productId;break}}}
+  return{price_eur:eur,price_usd:usd,sub,shop,cm:cm?.idProduct,was:cm?pos(cm["avg30"+(type==="reverse"?"-holo":"")]):null,low:cm?pos(cm["low"+(type==="reverse"?"-holo":"")]):null,rev:type==="reverse"};
 }
 /* a chosen version of a card, the way it is saved */
 const entry=(c,v,photo)=>({card_id:c.ref,variant_key:v.key,variant_label:v.label,name:c.name,set_name:c.set?.name||"",number:String(c.localId),image:safeImg(c.image),price_eur:v.price_eur,price_usd:v.price_usd,priced_at:new Date().toISOString(),cm_id:v.cm?+v.cm:null,cm_rev:!!v.rev,was_eur:v.was??null,...(photo?{photo}:{})});
@@ -1070,7 +1074,7 @@ const offOf=v=>/^reverse$/i.test(v.type)||/1st|shadowless/.test([v.subtype,...(v
 const oldOf=v=>{const s=(v.stamp||[]).join();if(v.size&&v.size.toLowerCase()!=="standard")return"";return v.subtype==="shadowless"?{"":"s","1st-edition":"1st"}[s]||"":v.subtype==="shadowless-red-cheek"&&!s?"red":""};
 const plainOf=vs=>vs.reduce((a,v)=>v.off<(a?.off??9)?v:a,null);
 function variants(c){
-  let list=(c.variants_detailed||[]).map(v=>({type:String(v.type).toLowerCase(),p:v.pricing,id:v.thirdParty?.cardmarket,off:offOf(v),old:oldOf(v),extra:[v.subtype,...(v.stamp||[]),v.size&&v.size.toLowerCase()!=="standard"?v.size:null,v.foil].filter(Boolean)}));
+  let list=(c.variants_detailed||[]).map(v=>({type:String(v.type).toLowerCase(),p:v.pricing,id:v.thirdParty?.cardmarket,shop:v.thirdParty?.tcgplayer,first:(v.stamp||[]).includes("1st-edition"),off:offOf(v),old:oldOf(v),extra:[v.subtype,...(v.stamp||[]),v.size&&v.size.toLowerCase()!=="standard"?v.size:null,v.foil].filter(Boolean)}));
   if(!list.length)list=Object.entries({normal:"normal",holo:"holo",reverse:"reverse"}).filter(([k])=>c.variants&&c.variants[k]).map(([k])=>({type:k,p:c.pricing,extra:[]}));
   if(!list.length)list=[{type:"normal",p:c.pricing,extra:[]}];
   /* the ordinary version comes first: reverse holos can cost many times as much */
@@ -1081,7 +1085,7 @@ function variants(c){
   for(const v of list){
     const key=[v.type,...v.extra].join("|").slice(0,80);if(seen.has(key))continue;seen.add(key);
     const label=(TYPE[v.type]||words(v.type))+(v.extra.length?", "+v.extra.map(words).join(", "):"");
-    const o={key,label:label.slice(0,120),off:v.off??(v.type==="reverse"?9:0),old:v.old||"",...priceOf(v.type,v.p,only)};o.cm=[o.cm,v.id,whole].find(n=>/^\d+$/.test(n))||null;out.push(o);
+    const o={key,label:label.slice(0,120),off:v.off??(v.type==="reverse"?9:0),old:v.old||"",...priceOf(v.type,v.p,only)};o.cm=[o.cm,v.id,whole].find(n=>/^\d+$/.test(n))||null;o.shop=[o.shop,v.shop].find(n=>/^\d+$/.test(n))||null;o.first=!!v.first;out.push(o);
   }
   return out;
 }
@@ -1714,7 +1718,7 @@ dlg.addEventListener("pointerdown",e=>{
   const tick=e.target.closest(".tick");quiet=false;if(tick)tick.checked=tick.matches(".low");
   const stage=!!e.target.closest(".stage,.peek,.low"),many=deck?.length>1;
   if(moving||e.button||e.target.closest("[data-close]")||(e.pointerType==="mouse"&&!stage)||(stage&&!many&&!solo))return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:"",dx:0,dy:0,stage,solo,top:tick?.matches(".top"),past:false,side:many&&!e.target.closest(".chips,.strip,.buy"),down:!stage&&phone()&&dlg.scrollTop<=0};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:"",dx:0,dy:0,stage,solo,top:tick?.matches(".top"),past:false,side:many&&!e.target.closest(".chips,.strip,.buy,.chart"),down:!stage&&phone()&&dlg.scrollTop<=0};
 });
 /* Safari starts scrolling when a swipe is a little slanted, unless the touch is claimed here */
 dlg.addEventListener("touchmove",e=>{
@@ -1796,7 +1800,7 @@ async function openCard(ref,startKey,list=null){
     <p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}</button>`).join("")}</div>`:""}
     ${v.cm?`<a class="market" href="https://www.cardmarket.com/en/Pokemon/Products?idProduct=${v.cm}" target="_blank" rel="noopener noreferrer">Buy on Cardmarket<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5 6 18"/></svg><span class="sr">, opens in a new tab</span></a>${!isWest(c.lang)&&c.lang!=="ja"?`<p class="muted market-note">This opens the Japanese version, so check the language before you buy.</p>`:""}`:""}
-    ${prices(c,vs,v,none,openFacts.has("price"))}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
+    ${prices(c,vs,v,none,openFacts.has("price"),openFacts.has("graph"))}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
     ${own&&user?`<div class="paid" id="paid">${own.paid==null?'<button class="link" id="paidAdd">Add what you paid</button>':`<button class="link" id="paidAdd">You paid ${esc(fmt(+own.paid,own.paid_cur))}${own.qty>1?" each":""}</button>${value(own)!=null&&paidOf(own)!=null?`<br>${chg((value(own)-paidOf(own))*own.qty,paidOf(own)>0?value(own)/paidOf(own)-1:null)}`:""}`}</div>`:""}
     ${facts(c,vs,openFacts)}
     ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
@@ -1810,7 +1814,7 @@ async function openCard(ref,startKey,list=null){
     });
     sizes.disconnect();for(const q of[".stage",".head"])sizes.observe(dlg.querySelector(q));
     dlg.scrollTop=top;const ch=dlg.querySelector(".chips");if(ch){ch.scrollLeft=keep;if(fresh&&sel){const b=ch.children[sel];ch.scrollLeft=b.offsetLeft-(ch.clientWidth-b.offsetWidth)/2}}fresh=false;
-    wireFacts(c,openFacts,kept,()=>({ref:c.ref,key:vs[sel].key,list:deck,shot,name:fullName(c.lang,c.name),top:dlg.scrollTop}));
+    if(openFacts.has("graph"))drawGraph(v);wireFacts(c,v,openFacts,kept,()=>({ref:c.ref,key:vs[sel].key,list:deck,shot,name:fullName(c.lang,c.name),top:dlg.scrollTop}));
     if($("trail"))$("trail").onclick=()=>{const t=trail.pop();shot=t.shot;openCard(t.ref,t.key,t.list)};
     const big=dlg.querySelector(".big");
     big.onpointermove=e=>{if(moving||drag?.on||(many&&e.pointerType!=="mouse"))return;const r=big.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;big.style.setProperty("--x",x*100+"%");big.style.setProperty("--y",y*100+"%");if(!matchMedia("(prefers-reduced-motion:reduce)").matches)big.style.transform=`perspective(700px) rotateY(${(x-.5)*22}deg) rotateX(${(.5-y)*22}deg)`};
@@ -1984,10 +1988,10 @@ const fold=(k,label,val,body,open)=>`<details class="fold" data-fold="${k}" ${op
 /* the rows for one card. open remembers what was opened when the page is drawn again */
 /* every price besides the one next to the name */
 const psaHint=h=>h?"with PSA 10":"";
-function prices(c,vs,v,none,open){
-  const row=(a,b)=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`,rest=vs.filter(x=>x!==v&&(x.price_eur!=null||x.price_usd!=null)),psa=psaRow(psaFor(c,vs,v));if(none&&!rest.length)return"";
+function prices(c,vs,v,none,open,graphOpen){
+  const row=(a,b)=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`,rest=vs.filter(x=>x!==v&&(x.price_eur!=null||x.price_usd!=null)),psa=psaRow(psaFor(c,vs,v));const graph=v.shop||v.cm?fold("graph","Price graph","",'<div class="sk" style="height:300px;border-radius:16px"></div>',graphOpen):"";if(none&&!rest.length)return graph&&`<div class="costs">${graph}</div>`;
   const list=(none?"":(v.was?row("30-day average",money(conv(v.was,"EUR"))):"")+(v.low?row("Lowest offer",money(conv(v.low,"EUR"))):"")+row("Cardmarket, Europe",v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price")+row("TCGplayer, US",v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"))+rest.map(x=>row(x.label,show(x))).join("");
-  return`<div class="costs">${fold("price","Other prices",psaHint(psa),`<div class="psa" id="psa">${psa}</div><dl class="shops">${list}</dl>`,open)}</div>`;
+  return`<div class="costs">${fold("price","Other prices",psaHint(psa),`<div class="psa" id="psa">${psa}</div><dl class="shops">${list}</dl>`,open)}${graph}</div>`;
 }
 function facts(c,vs,open){
   const odds=cardPulls(c),t=tipsFor(c,vs),r=rarity(c),[l,id]=refSet(c.ref),have=ownedBySet().get(l+"|"+id)||new Set(),g=progress(have,c.set),wait='<p class="sk tx1" style="margin-top:4px">Loading</p>',strip=`<div class="strip" aria-hidden="true">${'<div style="flex:none;width:96px"><div class="sk pic"></div><div class="sk tx1" style="margin-top:11px"></div><div class="sk tx2"></div></div>'.repeat(4)}</div><div style="height:56px"></div>`,o=k=>open.has(k);
@@ -2003,8 +2007,8 @@ function facts(c,vs,open){
 let trail=[],factSeq=0;
 dlg.addEventListener("close",()=>{if(!dlg.open){trail=[];factSeq++}});
 /* fills the rows that need the internet. kept holds what was loaded before, so nothing loads twice */
-function wireFacts(c,open,kept,here){
-  const pr=dlg.querySelector("[data-fold=price]");if(pr)pr.addEventListener("toggle",()=>{if(pr.open===open.has("price"))return;pr.open?open.add("price"):open.delete("price");if(pr.open)setTimeout(()=>{if(pr.open&&pr.isConnected)pr.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"})},calm()?0:350)});
+function wireFacts(c,v,open,kept,here){
+  for(const pr of dlg.querySelectorAll(".costs .fold"))pr.addEventListener("toggle",()=>{const k=pr.dataset.fold;if(pr.open===open.has(k))return;pr.open?open.add(k):open.delete(k);if(pr.open&&k==="graph")drawGraph(v);if(pr.open)setTimeout(()=>{if(pr.open&&pr.isConnected)pr.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"})},calm()?0:350)});
   const my=++factSeq,box=dlg.querySelector(".folds"),row=k=>box.querySelector(`[data-fold=${k}]`);
   const age=d=>{const e=row("age");if(!e)return;if(!d){e.remove();return}const ago=goneBy(d),ko=c.lang==="ko",other=isWest(c.lang)&&c.lang!=="en";
     e.querySelector("em").textContent=new Date(d+"T12:00:00").getFullYear();
@@ -2227,23 +2231,62 @@ function drawChart(total){
   pts.push({t:Date.parse(today),v:total});
   if(pts.length<2){box.innerHTML='<p class="note">Your chart starts today. Its first line appears tomorrow, and it grows by a point every day.</p>';return}
   const age=(pts[pts.length-1].t-pts[0].t)/864e5,p=span?pts.filter(x=>x.t>=pts[pts.length-1].t-span*864e5):pts;
-  const W=Math.max(260,box.clientWidth),H=200,T=14,B=24,vs=p.map(x=>x.v),hi0=Math.max(...vs),lo0=Math.min(...vs),pad=Math.max((hi0-lo0)*.12,hi0*.02,.01),hi=hi0+pad,lo=Math.max(0,lo0-pad);
+  box.innerHTML=`${age>30?`<div class="range" role="group" aria-label="Time shown">${[[30,"30 days"],[90,"90 days"],[0,"All"]].map(([n,l])=>`<button data-span="${n}" aria-pressed="${n===span}">${l}</button>`).join("")}</div>`:""}<div class="chart"></div>
+    <details class="more"><summary>Show the numbers</summary><table class="nums"><tr><th>Day</th><th>Value</th></tr>${[...p].reverse().map(x=>`<tr><td>${dayMonth(x.t)}</td><td>${esc(money(x.v))}</td></tr>`).join("")}</table></details>`;
+  box.querySelectorAll("[data-span]").forEach(b=>b.onclick=()=>{span=+b.dataset.span;drawChart(total)});
+  plot(box.querySelector(".chart"),p,"Value");
+}
+const dayMonth=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+/* a line through p, a list of {t,v}. A finger on it shows the day */
+function plot(c,p,what){
+  const W=Math.max(220,c.clientWidth),H=200,T=14,B=24,vs=p.map(x=>x.v),hi0=Math.max(...vs),lo0=Math.min(...vs),pad=Math.max((hi0-lo0)*.12,hi0*.02,.01),hi=hi0+pad,lo=Math.max(0,lo0-pad);
   const lab=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:cur,currencyDisplay:"narrowSymbol",maximumFractionDigits:hi-lo<8?2:0,minimumFractionDigits:hi-lo<8?2:0}).format(n);
   const L=Math.max(lab(hi).length,lab(lo).length)*7.4+10,t0=p[0].t,t1=p[p.length-1].t,X=t=>L+(t-t0)/Math.max(1,t1-t0)*(W-L-8),Y=v=>T+(hi-v)/(hi-lo||1)*(H-T-B);
-  const d=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),line=p.map((x,i)=>(i?"L":"M")+X(x.t).toFixed(1)+" "+Y(x.v).toFixed(1)).join("");
-  box.innerHTML=`${age>30?`<div class="range" role="group" aria-label="Time shown">${[[30,"30 days"],[90,"90 days"],[0,"All"]].map(([n,l])=>`<button data-span="${n}" aria-pressed="${n===span}">${l}</button>`).join("")}</div>`:""}
-    <div class="chart" role="img" aria-label="Value from ${d(t0)}, ${esc(money(p[0].v))}, to today, ${esc(money(total))}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+  const long=t1-t0>3e10,d=long?t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):dayMonth,line=p.map((x,i)=>(i?"L":"M")+X(x.t).toFixed(1)+" "+Y(x.v).toFixed(1)).join("");
+  c.setAttribute("role","img");c.setAttribute("aria-label",`${what} from ${d(t0)}, ${money(p[0].v)}, to today, ${money(p[p.length-1].v)}`);
+  c.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
     ${[hi,(hi+lo)/2,lo].map(v=>`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="0" y="${Y(v)+4}">${esc(lab(v))}</text>`).join("")}
     <path d="${line}L${X(t1).toFixed(1)} ${H-B}L${X(t0).toFixed(1)} ${H-B}Z" style="fill:var(--sun)" fill-opacity=".28"/><path d="${line}" fill="none" style="stroke:var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     <circle cx="${X(t1)}" cy="${Y(p[p.length-1].v)}" r="5" style="fill:var(--ink);stroke:var(--panel)" stroke-width="2"/><g class="hair" hidden><line y1="${T}" y2="${H-B}" style="stroke:var(--soft)"/><circle r="5" style="fill:var(--ink);stroke:var(--panel)" stroke-width="2"/></g>
-    <text x="${L}" y="${H-4}">${d(t0)}</text><text x="${W}" y="${H-4}" text-anchor="end">Today</text></svg><div class="tipbox" hidden></div></div>
-    <details class="more"><summary>Show the numbers</summary><table class="nums"><tr><th>Day</th><th>Value</th></tr>${[...p].reverse().map(x=>`<tr><td>${d(x.t)}</td><td>${esc(money(x.v))}</td></tr>`).join("")}</table></details>`;
-  box.querySelectorAll("[data-span]").forEach(b=>b.onclick=()=>{span=+b.dataset.span;drawChart(total)});
-  const c=box.querySelector(".chart"),g=c.querySelector(".hair"),tip=c.querySelector(".tipbox");
+    <text x="${L}" y="${H-4}">${long?new Date(t0).toLocaleDateString("en-GB",{month:"short",year:"numeric"}):d(t0)}</text><text x="${W}" y="${H-4}" text-anchor="end">Today</text></svg><div class="tipbox" hidden></div>`;
+  const g=c.querySelector(".hair"),tip=c.querySelector(".tipbox");
   const at=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,q=p.reduce((a,b)=>Math.abs(X(b.t)-x)<Math.abs(X(a.t)-x)?b:a),px=X(q.t);
     g.removeAttribute("hidden");g.querySelector("line").setAttribute("x1",px);g.querySelector("line").setAttribute("x2",px);g.querySelector("circle").setAttribute("cx",px);g.querySelector("circle").setAttribute("cy",Y(q.v));
     tip.hidden=false;tip.innerHTML=`<b>${esc(money(q.v))}</b>${d(q.t)}`;const w=tip.offsetWidth/2;tip.style.left=Math.max(w,Math.min(r.width-w,px))+"px"};
-  c.onpointerdown=c.onpointermove=at;c.onpointerleave=()=>{g.setAttribute("hidden","");tip.hidden=true};
+  c.onpointerdown=c.onpointermove=at;c.onpointerleave=c.onpointercancel=()=>{g.setAttribute("hidden","");tip.hidden=true};
+}
+
+/* ---------- the price of one card over time ---------- */
+/* A job in this repository collects these prices: TCGplayer every week, Cardmarket every day (tools/history.py) */
+const pastBox={},past=(side,id)=>memo(pastBox,side+id%512,async()=>{const r=await fetch(`https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-${side}/${id%512}.json`);if(!r.ok)throw new Error("history");return r.json()});
+async function pastOf(v,side){
+  const id=side==="us"?v.shop:v.cm;if(!id)return[];
+  const f=await past(side,+id),all=f.p?.[id]||{},now=side==="us"?v.price_usd:v.price_eur,unit=side==="us"?"USD":"EUR";let k=v.rev?"r":"n";
+  if(side==="us"){const old=Object.keys(all);k=all[v.sub]?v.sub:old.find(x=>/^1st/.test(x)===v.first&&/reverse/.test(x)===v.rev)}
+  const[first,...cents]=all[k]||[0],p=cents.map((c,i)=>({t:f.d[first+i]*864e5,v:conv(c/100,unit)})).filter(x=>x.v>0),today=Math.floor(Date.now()/864e5)*864e5;
+  if(now>0&&p.length){const n={t:today,v:conv(now,unit)};if(p[p.length-1].t>=today)p[p.length-1]=n;else p.push(n)}
+  return p.some(x=>x.v==null)?[]:p;
+}
+let pastSpan=365,pastSide="";
+async function drawGraph(v){
+  const el=dlg.querySelector("[data-fold=graph]"),into=el?.querySelector(".in"),here=()=>into.isConnected&&el.open;if(!into)return;
+  let us,eu;
+  try{[us,eu]=await Promise.all([pastOf(v,"us"),pastOf(v,"eu").catch(()=>[])])}
+  catch{if(into.isConnected)into.innerHTML='<p class="muted">The graph didn’t load. Close the row and open it again.</p>';return}
+  if(!here())return;
+  const age=p=>p.length?(p[p.length-1].t-p[0].t)/864e5:0;
+  if(us.length<3&&age(eu)<3){into.innerHTML=`<p class="muted">There is no price history for this ${v.first||v.rev?"version":"card"} yet.${v.cm?" We write down its price every day from now on, so the graph fills up by itself.":""}</p>`;return}
+  const both=us.length>2&&age(eu)>=7,show=()=>{
+    const side=both?pastSide||(age(eu)>=60?"eu":"us"):us.length>2?"us":"eu",all=side==="us"?us:eu,end=all[all.length-1].t,cut=pastSpan&&age(all)>pastSpan?all.filter(x=>x.t>=end-pastSpan*864e5):all,p=cut.length>2?cut:all;
+    const n=p[p.length-1].v-p[0].v,days=Math.round((end-p[0].t)/864e5),time=days>=350&&days<=372?"a year":days>=60?Math.round(days/30.4)+" months":days+" days";
+    into.innerHTML=`${both?`<div class="range" role="group" aria-label="Market">${[["us","US"],["eu","Europe"]].map(([k,l])=>`<button data-side="${k}" aria-pressed="${k===side}">${l}</button>`).join("")}</div>`:""}
+      ${age(all)>90?`<div class="range" role="group" aria-label="Time in the graph">${[[90,"3 months"],[365,"1 year"],[0,"All"]].map(([k,l])=>`<button data-past="${k}" aria-pressed="${k===pastSpan}">${l}</button>`).join("")}</div>`:""}
+      <p class="since">${chg(n,p[0].v?n/p[0].v:null)} <span class="muted">in ${time}</span></p><div class="chart"></div>
+      <p class="muted src">${side==="us"?'US price from TCGplayer at today’s exchange rate, so it can differ from the price above. History from <a href="https://tcgcsv.com" target="_blank" rel="noopener">TCGCSV</a>.':"European price from Cardmarket."}</p>`;
+    plot(into.querySelector(".chart"),p,"Price");
+    into.querySelectorAll("[data-past]").forEach(b=>b.onclick=()=>{pastSpan=+b.dataset.past;show()});into.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{pastSide=b.dataset.side;show()});
+  };
+  show();if(!calm())into.querySelector(".chart").animate([{opacity:0},{}],{duration:260,easing:EASE});
 }
 
 /* ---------- wishlist ---------- */

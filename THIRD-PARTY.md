@@ -82,3 +82,7 @@ The pull rates shown on cards and sets are estimates from the TCGplayer Authenti
 ---
 
 PSA 10 prices are by PokeInvest (https://www.pokeinvest.io), from completed sales. They are looked up card by card by a server function, are not part of this repository, and are shown with a link to PokeInvest.
+
+## TCGCSV
+
+The price graph uses past TCGplayer prices kept by [TCGCSV](https://tcgcsv.com). Thank you!
