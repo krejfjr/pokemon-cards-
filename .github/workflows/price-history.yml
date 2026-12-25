@@ -1,0 +1,44 @@
+# Keeps the prices behind the graph on the card page. The files live on branches of their own
+# (history-us, history-eu) that only ever hold the newest version, so the site itself stays small.
+name: Price history
+on:
+  schedule:
+    - cron: "47 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/history.py, .github/workflows/price-history.yml]
+permissions:
+  contents: write
+concurrency:
+  group: price-history
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [us, eu]
+    env:
+      BRANCH: history-${{ matrix.side }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch what is there
+        run: |
+          if git ls-remote --exit-code --heads origin "$BRANCH"; then
+            git fetch -q --depth 1 origin "$BRANCH"
+            mkdir ../old && git archive FETCH_HEAD | tar -x -C ../old
+          fi
+      - name: Add new prices
+        run: |
+          command -v 7z || sudo apt-get install -y -q p7zip-full
+          mkdir -p ../old && python3 tools/history.py ${{ matrix.side }} ../old | tee ../log
+      - name: Save
+        run: |
+          if tail -1 ../log | grep -q "nothing to do"; then exit 0; fi
+          remote=$(git remote get-url origin); auth=$(git config --get http.https://github.com/.extraheader)
+          cd ../old && rm -rf .git && git init -q -b "$BRANCH"
+          git config http.https://github.com/.extraheader "$auth"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Prices up to $(date -u +%F)" && git push -q --force "$remote" "$BRANCH"
