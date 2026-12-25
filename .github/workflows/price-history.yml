@@ -30,7 +30,7 @@ jobs:
             git fetch -q --depth 1 origin "$BRANCH"
             mkdir ../old && git archive FETCH_HEAD | tar -x -C ../old
           fi
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         if: matrix.side == 'us'
         with:
           path: ~/archives
@@ -44,6 +44,12 @@ jobs:
           export KEEP=~/archives
           command -v 7z || sudo apt-get install -y -q p7zip-full
           mkdir -p ../old && python3 tools/history.py ${{ matrix.side }} ../old | tee ../log
+      - uses: actions/cache/save@v4
+        if: always() && matrix.side == 'us'
+        continue-on-error: true
+        with:
+          path: ~/archives
+          key: archives-${{ github.run_id }}
       - name: Save
         run: |
           if tail -1 ../log | grep -q "nothing to do"; then exit 0; fi

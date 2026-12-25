@@ -1,6 +1,6 @@
 """Price history for the graph on the card page.
 
-us  weekly TCGplayer market prices, from TCGCSV (https://tcgcsv.com, thank you!)
+us  TCGplayer market prices, once a week, from TCGCSV (https://tcgcsv.com, thank you!)
 eu  daily Cardmarket prices, from the price guide Cardmarket publishes
 
 Both are written as small files, spread by product number, so a phone only loads one of them:
@@ -30,6 +30,11 @@ def get(url, tries=4):
                 return None
             if n == tries - 1:
                 raise
+            if e.code == 429:
+                # we were asked to slow down: TCGCSV pauses an address for ten minutes
+                wait = e.headers.get("Retry-After") or ""
+                time.sleep(max(660, int(wait) if wait.isdigit() else 0))
+                continue
         except OSError:
             if n == tries - 1:
                 raise
@@ -88,7 +93,7 @@ def archive(day):
     file = keep / f"{date(day)}.7z"
     if not file.exists():
         raw = get(f"{CSV}archive/tcgplayer/prices-{date(day)}.ppmd.7z")
-        time.sleep(1)
+        time.sleep(8)
         if not raw:
             return None
         file.write_bytes(raw)
@@ -109,9 +114,9 @@ def archive(day):
 def us(folder):
     days, series = load(folder)
     if not days:
-        # once: weekly for the last year, every four weeks before that. The archive starts on 8 February 2024
+        # once: every two weeks for the last year, every four weeks before that. The archive starts on 8 February 2024
         start = (datetime.date(2024, 2, 8) - ZERO).days
-        want = [d for i, d in enumerate(range(today - 1, start - 1, -7)) if i <= 52 or i % 4 == 0]
+        want = [d for i, d in enumerate(range(today - 1, start - 1, -7)) if i % (2 if i <= 52 else 4) == 0]
         for d in sorted(want):
             rows = archive(d)
             if not rows:
@@ -121,7 +126,7 @@ def us(folder):
                 continue
             print(date(d), add(series, d, rows), flush=True)
             days.append(d)
-        if len(days) < 20 or len(series) < 20000:
+        if len(days) < 40 or len(series) < 20000:
             sys.exit(f"only {len(days)} days and {len(series)} series")
     elif today - days[-1] >= 7:
         n = 0
