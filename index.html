@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XEpzkVzD6bgI+f5H/7qkdKOcF1Z9wZ4QLaUQW8qU9QE=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cDm+5heZEileTGbazSzqA2VjA4DzA7RV+EFUK/bsID0=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -382,8 +382,9 @@ img[data-src]{opacity:0}.fly .sk{animation:none}.fly .side{opacity:0}.land .fly 
  #dlg{--solo:0;--w0:min(60vw,38dvh,320px);--w1:round(down,min(100vw - 24px,(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.7273,560px),1px);
   --drop:calc(max((100dvh - var(--w1)*1.375)/2,72px + env(safe-area-inset-top)) - 16px - env(safe-area-inset-top))}
  /* While the card moves (.full) it is laid out at its full size and scaled, so the move is pure transform, which the phone
-    does without the page. At rest it has its real size at both ends. --z0 is small width by full width, without a unit. */
- #dlg{--z0:tan(atan2(var(--w0),var(--w1)));--zoom:calc(var(--z0) + (1 - var(--z0))*var(--solo));--grow:calc((var(--w1) - var(--w0))*1.375)}
+    does without the page. At rest it has its real size at both ends. --z0 is small width by full width; lift() works it out,
+    because Safari gets tan(atan2()) of two lengths wrong. */
+ #dlg{--z0:.64;--zoom:calc(var(--z0) + (1 - var(--z0))*var(--solo));--grow:calc((var(--w1) - var(--w0))*1.375)}
  .big{width:var(--w0);cursor:pointer}.zoom{margin:0 -20px}
  #dlg.full{--gap:round(16px/var(--z0),1px)}#dlg.full .big{width:var(--w1)}
  #dlg.full .zoom{margin-bottom:calc(var(--grow)*-1);transform-origin:50% 0;transform:translateY(calc(var(--drop)*var(--solo))) scale(var(--zoom));will-change:transform}
@@ -738,16 +739,25 @@ header .wrap{padding-right:20px}
 textarea.field{border-radius:22px;padding:14px 20px;min-height:130px;resize:vertical;font:inherit;font-size:17px;color:inherit}
 .feet{display:flex;gap:22px}.mail{margin-top:10px}.mail p{white-space:pre-wrap;overflow-wrap:anywhere}.mail small{display:block;margin:8px 0 12px}
 .prefs .fold+.fold{border-top:1px solid var(--line)}
-/* iPhones blur a strip under the clock that reaches past the area they report, so everything starts a third lower than that. Zero where there is no clock on the page. */
-:root{--clock:calc(env(safe-area-inset-top)*1.36)}
+/* An iPhone lays its own blur over the top of an app on the Home Screen, down into the page, unless a fixed, full-width,
+   solid element of more than 10px touches the top edge. Then it paints the strip with the clock in that colour instead. */
+#edge{display:none}
+@media(max-width:819.98px),(hover:none) and (pointer:coarse){#edge{display:block;position:fixed;inset:0 0 auto;height:12px;background-color:var(--bg);box-shadow:0 2px 7px 1px var(--bg);z-index:40;pointer-events:none}}
+:root{--clock:env(safe-area-inset-top)}
+@media(max-width:819.98px){
+ :root{--clock:calc(env(safe-area-inset-top) + 14px)}
+ .amb::after{opacity:1;height:240px;background:linear-gradient(var(--bg) 164px,transparent)} /* the light starts softly under it */
+ .fan{--w:clamp(118px,(100svh - 530px - env(safe-area-inset-top))*.727,min(60vw,252px))}[data-home=in] .fan{--w:clamp(124px,(100svh - 492px - env(safe-area-inset-top))*.727,min(60vw,252px))}
+}
 header{padding-top:var(--clock)}
-.fan{--w:clamp(118px,(100svh - 516px - env(safe-area-inset-top))*.727,min(60vw,252px))}[data-home=in] .fan{--w:clamp(124px,(100svh - 452px - env(safe-area-inset-top)*2)*.727,min(60vw,252px))}
 /* the set's name on a card opens the set */
 .toset{position:relative;display:inline-flex;align-items:center;gap:1px;max-width:100%;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;vertical-align:baseline}
 .toset svg{flex:none;width:18px;height:18px;stroke-width:2.2;color:var(--soft)}.toset::after{content:"";position:absolute;inset:-9px -8px}.toset:active{opacity:.6}
+html:has(#cam[open]) #edge{background-color:#000}
 </style>
 </head>
 <body>
+<div id="edge" aria-hidden="true"></div>
 <div class="amb" id="amb" aria-hidden="true"><i></i><i></i></div>
 <header><div class="wrap">
   <button class="brand" data-go="scan" aria-label="Ninepocket home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#16140F"/><rect x="9" y="7.5" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="19.25" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="19.75" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="30.5" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><g transform="rotate(11 30 19)"><rect x="21.500" y="7" width="17" height="23.500" rx="3.200" fill="#FFCB2B" stroke="#16140F" stroke-width="2.600"/><path d="M30 13.200l1.750 3.750 4.050.5-3 2.800.8 4.050-3.600-2-3.600 2 .8-4.050-3-2.800 4.050-.5z" fill="#16140F"/></g></svg>Ninepocket</button>
@@ -811,7 +821,7 @@ header{padding-top:var(--clock)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-2314";
+const BUILD="20261225-2346";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1720,7 +1730,7 @@ let browseGlow="";
 const LOOKS=["dark","light","ocean","forest","berry","ember"];
 function setLook(t,keep){
   if(!LOOKS.includes(t))t="dark";
-  const put=()=>{if(t==="dark")delete root.dataset.theme;else root.dataset.theme=t;tint();const x=document.querySelector(`#looks [value=${t}]`);if(x)x.checked=true};
+  const put=()=>{if(t==="dark")delete root.dataset.theme;else root.dataset.theme=t;tint();const e=$("edge");e.replaceWith(e.cloneNode());const x=document.querySelector(`#looks [value=${t}]`);if(x)x.checked=true};
   if(keep)store.set("np_colour",t);
   if(keep&&!calm()&&document.startViewTransition)document.startViewTransition(put);else put();
 }
@@ -1746,7 +1756,8 @@ matchMedia("(min-width:820px)").addEventListener("change",()=>{seat();if(solo)se
 const sizes=new ResizeObserver(()=>{if(dlg.open&&!drag&&!solo&&phone())travel()});
 let landing=0;
 /* .full comes on before a move and goes when the details are back */
-const lift=()=>{clearTimeout(landing);if(!dlg.classList.contains("full")){dlg.classList.add("full");dlg.querySelector(".zoom")?.getBoundingClientRect()}};
+const lift=()=>{clearTimeout(landing);const b=dlg.querySelector(".big");if(!b||!phone()||dlg.classList.contains("full"))return;
+  const wide=()=>parseFloat(getComputedStyle(b).width),small=wide();dlg.classList.remove("ease");dlg.classList.add("full");dlg.style.setProperty("--z0",(small/wide()).toFixed(5));dlg.querySelector(".zoom").getBoundingClientRect()};
 const rest=()=>{clearTimeout(landing);if(!solo&&!drag)dlg.classList.remove("full","ease")};
 dlg.addEventListener("transitionend",e=>{if(e.propertyName==="transform"&&e.target.matches(".zoom"))rest()});
 function setSolo(on,ease=true){const was=solo;if(on||ease)lift();if(!on){if(ease)landing=setTimeout(rest,520);else dlg.classList.remove("full")}solo=on;dlg.classList.toggle("solo",on);pull(on?1:0,ease);if(was!==on)pastHead();if(on&&dlg.open&&document.activeElement?.closest(".info,.buy"))dlg.focus({preventScroll:true})}
