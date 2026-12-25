@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KkwAQTipEhQ/yewCJXDfUqxK5UuGtKIaF6ORx15PWXM=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OG+rpyAb+3pqfiFnznYi7afcYks+pVtkJG3oNB7uV00=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -623,7 +623,7 @@ header .wrap{padding-right:20px}
 .icons{gap:8px;margin-right:0}.icons svg{position:relative;z-index:2}.icons [aria-expanded=true]{background:var(--ink);color:var(--inv)}
 .seg,.range,.tabs{--h:40px}
 :is(.seg,.range) .mark,.tabs .mark{background:var(--panel);box-shadow:var(--lift)}
-.note,.verdict,.sharelink,.dupes{background:var(--panel);box-shadow:var(--lift);border-radius:22px}.note.bad{background:#FBE9EA;color:#7E141C}
+.note,.verdict,.sharelink,.dupes{background:var(--panel);box-shadow:var(--lift);border-radius:22px}.note.bad{background:color-mix(in srgb,var(--bad) 18%,var(--panel));color:var(--ink)}
 .qty,.owned,.badge{color:var(--on)!important}.badge.bad{color:#fff!important}.pn{background:rgba(255,255,255,.93);color:var(--on)}.lg{background:rgba(20,20,26,.82);color:#fff}
 .sk{background:linear-gradient(100deg,var(--wash) 38%,var(--line) 50%,var(--wash) 62%) 0 0/300% 100%}
 #toast{background:rgba(24,24,30,.86);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);color:#fff;box-shadow:var(--drop),inset 0 0 0 .5px rgba(255,255,255,.25)}
@@ -707,7 +707,7 @@ header .wrap{padding-right:20px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 @media(hover:hover) and (pointer:fine){.btn:not(.sun,.soft,.danger):hover:not(:disabled){background:color-mix(in srgb,var(--ink) 86%,var(--bg))}form.auth .btn:hover:not(:disabled){background:linear-gradient(180deg,var(--a1),var(--a2))!important}}
 /* binder: all five fit side by side in one glass row that stays at the top; the pill slides like the one in the bottom bar */
-.tabs.main{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5;gap:0;margin:0 -7px;padding:4px;border-radius:99px;overflow:visible;max-width:560px}
+.tabs.main{position:sticky;top:calc(8px + var(--clock));z-index:5;gap:0;margin:0 -7px;padding:4px;border-radius:99px;overflow:visible;max-width:560px}
 .tabs.main,.tabs.main *{touch-action:pan-y}
 .tabs.main button{flex:1 1 auto;padding:0 2px;min-height:42px;font-size:clamp(13px,3.850vw,15px);font-weight:600;white-space:nowrap;z-index:2;-webkit-touch-callout:none}
 .tabs.main .mark{z-index:1;box-shadow:inset 0 0 0 .5px var(--rim2),inset 0 1px 0 var(--rim2),0 4px 12px -4px rgba(0,0,0,.45)}
@@ -724,6 +724,18 @@ header .wrap{padding-right:20px}
 .costs .fold+.fold{margin-top:10px}.costs .range{margin:0 0 10px}.costs .range+.range{margin-left:8px}.costs .range button{font-size:14px;padding:0 13px;min-height:36px}.costs .range .mark{background:var(--edge);box-shadow:none}
 .costs .since .chg{font-size:15px}.costs .since .chg svg{width:16px;height:16px;transform:none!important}.costs .chart{margin-top:10px;touch-action:pan-y}.costs .src{margin-top:12px!important;font-size:14px}
 .costs .since{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;font-size:15px}.costs .since .muted{font-size:15px}
+/* account page */
+#accBox h2{font-size:20px;margin:30px 0 10px}#accBox .prefs{margin-top:0}#accBox .pl{margin-top:20px}#accBox .pl dd{font-size:clamp(18px,5.200vw,24px)}#accBox .rows{margin-top:16px}#accBox .row .tx small{display:block}
+#accName{overflow-wrap:anywhere}
+.prefs .fold{display:block;background:none;border-radius:0;margin:0;padding:0}.prefs .fold summary{min-height:56px;font-size:17px}.prefs .fold .in{padding:0 0 18px}.prefs .fold form.auth{margin-top:4px}.prefs .fold .field{background:var(--wash);border-color:transparent}.prefs .fold .muted{font-size:14px;margin:0}
+.prefs button.bad{color:var(--bad)}.prefs>button svg{transform:rotate(-90deg)}.prefs #navAdmin svg{transform:none}.prefs button em{flex:1;text-align:right;font-style:normal;color:var(--soft)}
+textarea.field{border-radius:22px;padding:14px 20px;min-height:130px;resize:vertical;font:inherit;font-size:17px;color:inherit}
+.feet{display:flex;gap:22px}.mail{margin-top:10px}.mail p{white-space:pre-wrap;overflow-wrap:anywhere}.mail small{display:block;margin:8px 0 12px}
+.prefs .fold+.fold{border-top:1px solid var(--line)}
+/* iPhones blur a strip under the clock that reaches past the area they report, so everything starts a third lower than that. Zero where there is no clock on the page. */
+:root{--clock:calc(env(safe-area-inset-top)*1.36)}
+header{padding-top:var(--clock)}
+.fan{--w:clamp(118px,(100svh - 516px - env(safe-area-inset-top))*.727,min(60vw,252px))}[data-home=in] .fan{--w:clamp(124px,(100svh - 452px - env(safe-area-inset-top)*2)*.727,min(60vw,252px))}
 </style>
 </head>
 <body>
@@ -766,9 +778,10 @@ header .wrap{padding-right:20px}
 <section id="v-share" class="wrap" hidden></section>
 <section id="v-account" class="wrap" hidden><div id="accBox"></div>
   <div class="prefs" id="prefs"><fieldset class="looks" id="looks"><legend>Colours</legend><div><label style="--l1:#3A3D4D;--l2:#0A0B10;--l3:#FFCB2B"><input type="radio" name="look" value="dark" checked><i></i>Dark</label><label style="--l1:#FFFFFF;--l2:#DFE1E9;--l3:#FFCB2B"><input type="radio" name="look" value="light"><i></i>Light</label><label style="--l1:#1C86C8;--l2:#05111E;--l3:#5CBEFF"><input type="radio" name="look" value="ocean"><i></i>Ocean</label><label style="--l1:#17905F;--l2:#06130E;--l3:#5EDB98"><input type="radio" name="look" value="forest"><i></i>Forest</label><label style="--l1:#A02F90;--l2:#140817;--l3:#FF8AC2"><input type="radio" name="look" value="berry"><i></i>Berry</label><label style="--l1:#C04A26;--l2:#160907;--l3:#FF9A5A"><input type="radio" name="look" value="ember"><i></i>Ember</label></div></fieldset><label class="money"><span>Currency</span><span class="now" aria-hidden="true"><span id="curNow">£ Pounds</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span><select id="cur"><option value="GBP">£ Pounds</option><option value="EUR">€ Euros</option><option value="USD">$ US dollars</option></select></label>
-  <button data-go="admin" id="navAdmin" hidden><span>Admin</span><svg viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></svg></button></div></section>
+  <label class="money"><span>Card language</span><span class="now" aria-hidden="true"><span class="langlong">Any language</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span><select class="langsel" aria-label="Card language for scanning"></select></label>
+  <button data-go="admin" id="navAdmin" hidden><span>Admin</span><em id="admNew"></em><svg viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></svg></button></div></section>
 <section id="v-admin" class="wrap" hidden></section>
-<footer class="wrap muted"><p>Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. PSA 10 prices by <a href="https://www.pokeinvest.io" target="_blank" rel="noopener">PokeInvest</a>. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</p><button class="link" id="privacy">Privacy</button></footer>
+<footer class="wrap muted"><p>Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. PSA 10 prices by <a href="https://www.pokeinvest.io" target="_blank" rel="noopener">PokeInvest</a>. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</p><span class="feet"><button class="link" id="privacy">Privacy</button><button class="link" id="help" hidden>Help and contact</button></span></footer>
 </main>
 
 <dialog autofocus tabindex="-1" id="cam" aria-label="Scan a card">
@@ -789,7 +802,7 @@ header .wrap{padding-right:20px}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-2051";
+const BUILD="20261225-2148";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1060,7 +1073,7 @@ function priceOf(type,p,only){
     /* a card with one version can be filed as normal here and as holofoil there */
     if(only&&type!=="reverse"&&!keys.some(k=>tp[k]))keys.push(...Object.keys(tp).filter(k=>!/reverse/.test(k)&&tp[k]?.productId));
     for(const k of keys)if(tp[k]){usd=pos(tp[k].marketPrice)??pos(tp[k].midPrice);if(usd!=null){sub=k;shop=tp[k].productId;break}}}
-  return{price_eur:eur,price_usd:usd,sub,shop,cm:cm?.idProduct,was:cm?pos(cm["avg30"+(type==="reverse"?"-holo":"")]):null,low:cm?pos(cm["low"+(type==="reverse"?"-holo":"")]):null,rev:type==="reverse"};
+  return{price_eur:eur,price_usd:usd,sub,shop,cm:cm?.idProduct,was:cm?pos(cm["avg30"+(type==="reverse"?"-holo":"")]):null,low:cm?pos(cm["low"+(type==="reverse"?"-holo":"")]):null,w7:cm?pos(cm["avg7"+(type==="reverse"?"-holo":"")]):null,rev:type==="reverse"};
 }
 /* a chosen version of a card, the way it is saved */
 const entry=(c,v,photo)=>({card_id:c.ref,variant_key:v.key,variant_label:v.label,name:c.name,set_name:c.set?.name||"",number:String(c.localId),image:safeImg(c.image),price_eur:v.price_eur,price_usd:v.price_usd,priced_at:new Date().toISOString(),cm_id:v.cm?+v.cm:null,cm_rev:!!v.rev,was_eur:v.was??null,...(photo?{photo}:{})});
@@ -2252,7 +2265,7 @@ function plot(c,p,what){
   const g=c.querySelector(".hair"),tip=c.querySelector(".tipbox");
   const at=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,q=p.reduce((a,b)=>Math.abs(X(b.t)-x)<Math.abs(X(a.t)-x)?b:a),px=X(q.t);
     g.removeAttribute("hidden");g.querySelector("line").setAttribute("x1",px);g.querySelector("line").setAttribute("x2",px);g.querySelector("circle").setAttribute("cx",px);g.querySelector("circle").setAttribute("cy",Y(q.v));
-    tip.hidden=false;tip.innerHTML=`<b>${esc(money(q.v))}</b>${d(q.t)}`;const w=tip.offsetWidth/2;tip.style.left=Math.max(w,Math.min(r.width-w,px))+"px"};
+    tip.hidden=false;tip.innerHTML=`<b>${esc(money(q.v))}</b>${q.note||(q===p[p.length-1]?"Today":d(q.t))}`;const w=tip.offsetWidth/2;tip.style.left=Math.max(w,Math.min(r.width-w,px))+"px"};
   c.onpointerdown=c.onpointermove=at;c.onpointerleave=c.onpointercancel=()=>{g.setAttribute("hidden","");tip.hidden=true};
 }
 
@@ -2261,9 +2274,15 @@ function plot(c,p,what){
 const pastBox={},past=(side,id)=>memo(pastBox,side+id%512,async()=>{const r=await fetch(`https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-${side}/${id%512}.json`);if(!r.ok)throw new Error("history");return r.json()});
 async function pastOf(v,side){
   const id=side==="us"?v.shop:v.cm;if(!id)return[];
-  const f=await past(side,+id),all=f.p?.[id]||{},now=side==="us"?v.price_usd:v.price_eur,unit=side==="us"?"USD":"EUR";let k=v.rev?"r":"n";
+  const f=await past(side,+id).catch(e=>{if(side==="us")throw e;return{d:[],p:{}}}),all=f.p?.[id]||{},now=side==="us"?v.price_usd:v.price_eur,unit=side==="us"?"USD":"EUR";let k=v.rev?"r":"n";
   if(side==="us"){const old=Object.keys(all);k=all[v.sub]?v.sub:old.find(x=>/^1st/.test(x)===v.first&&/reverse/.test(x)===v.rev)}
   const[first,...cents]=all[k]||[0],p=cents.map((c,i)=>({t:f.d[first+i]*864e5,v:conv(c/100,unit)})).filter(x=>x.v>0),today=Math.floor(Date.now()/864e5)*864e5;
+  if(side==="eu"){
+    /* until there are enough days of our own, the first month is drawn from the averages Cardmarket gives */
+    const from=p.length?p[0].t:today,near=x=>now>0&&x>now/4&&x<now*4;
+    const old=[[15,v.was,"30-day average"],[4,v.w7,"7-day average"]].filter(([d,x])=>near(x)&&today-d*864e5<from).map(([d,x,note])=>({t:today-d*864e5,v:conv(x,unit),note}));
+    p.unshift(...old);if(now>0&&!p.some(x=>!x.note))p.push({t:today,v:conv(now,unit)});
+  }
   if(now>0&&p.length){const n={t:today,v:conv(now,unit)};if(p[p.length-1].t>=today)p[p.length-1]=n;else p.push(n)}
   /* a version the shop has no price for today: old numbers far away from what it is worth say nothing */
   if(side==="us"&&!v.sub&&p.length&&v.price_eur>0){const q=p[p.length-1].v/conv(v.price_eur,"EUR");if(q<.25||q>4)return[]}
@@ -2273,18 +2292,18 @@ let pastSpan=365,pastSide="";
 async function drawGraph(v){
   const el=dlg.querySelector("[data-fold=graph]"),into=el?.querySelector(".in"),here=()=>into.isConnected&&el.open;if(!into)return;
   let us,eu;
-  try{[us,eu]=await Promise.all([pastOf(v,"us"),pastOf(v,"eu").catch(()=>[])])}
-  catch{if(into.isConnected)into.innerHTML='<p class="muted">The graph didn’t load. Close the row and open it again.</p>';return}
+  let lost=false;try{[us,eu]=await Promise.all([pastOf(v,"us").catch(()=>{lost=true;return[]}),pastOf(v,"eu").catch(()=>[])])}catch{lost=true;us=eu=[]}
+  if(lost&&eu.length<3){if(into.isConnected)into.innerHTML='<p class="muted">The graph didn’t load. Close the row and open it again.</p>';return}
   if(!here())return;
   const age=p=>p.length?(p[p.length-1].t-p[0].t)/864e5:0;
-  if(us.length<3&&age(eu)<3){into.innerHTML=`<p class="muted">There is no price history for this ${v.first||v.rev?"version":"card"} yet.${v.cm?" We write down its price every day from now on, so the graph fills up by itself.":""}</p>`;return}
-  const both=us.length>2&&age(eu)>=7,show=()=>{
-    const side=both?pastSide||(age(eu)>=60?"eu":"us"):us.length>2?"us":"eu",all=side==="us"?us:eu,end=all[all.length-1].t,cut=pastSpan&&age(all)>pastSpan?all.filter(x=>x.t>=end-pastSpan*864e5):all,p=cut.length>2?cut:all;
+  if(us.length<3&&eu.length<3){into.innerHTML=`<p class="muted">There is no price history for this ${v.first||v.rev?"version":"card"} yet.${v.cm?" We write down its price every day from now on, so the graph fills up by itself.":""}</p>`;return}
+  const both=us.length>2&&eu.length>2,show=()=>{
+    const side=both?pastSide||"eu":us.length>2?"us":"eu",all=side==="us"?us:eu,end=all[all.length-1].t,cut=pastSpan&&age(all)>pastSpan?all.filter(x=>x.t>=end-pastSpan*864e5):all,p=cut.length>2?cut:all;
     const n=p[p.length-1].v-p[0].v,days=Math.round((end-p[0].t)/864e5),time=days>=350&&days<=372?"a year":days>=60?Math.round(days/30.4)+" months":days+" days";
-    into.innerHTML=`${both?`<div class="range" role="group" aria-label="Market">${[["us","US"],["eu","Europe"]].map(([k,l])=>`<button data-side="${k}" aria-pressed="${k===side}">${l}</button>`).join("")}</div>`:""}
+    into.innerHTML=`${both?`<div class="range" role="group" aria-label="Market">${[["eu","Europe"],["us","US"]].map(([k,l])=>`<button data-side="${k}" aria-pressed="${k===side}">${l}</button>`).join("")}</div>`:""}
       ${age(all)>90?`<div class="range" role="group" aria-label="Time in the graph">${[[90,"3 months"],[365,"1 year"],[0,"All"]].map(([k,l])=>`<button data-past="${k}" aria-pressed="${k===pastSpan}">${l}</button>`).join("")}</div>`:""}
-      <p class="since">${chg(n,p[0].v?n/p[0].v:null)} <span class="muted">in ${time}</span></p><div class="chart"></div>
-      <p class="muted src">${side==="us"?'US price from TCGplayer at today’s exchange rate, so it can differ from the price above. History from <a href="https://tcgcsv.com" target="_blank" rel="noopener">TCGCSV</a>.':"European price from Cardmarket."}</p>`;
+      <p class="since">${chg(n,p[0].v?n/p[0].v:null)} <span class="muted">${p[0].note?"against the "+p[0].note:"in "+time}${both?"":side==="us"?", US price":", Europe"}</span></p><div class="chart"></div>
+      <p class="muted src">${side==="us"?'US price from TCGplayer at today’s exchange rate. Cards often cost more or less there than in Europe. History from <a href="https://tcgcsv.com" target="_blank" rel="noopener">TCGCSV</a>.':`European price from Cardmarket, the same as at the top.${all[0].note?" The last month is drawn from its averages, and a new price is added every day.":""}`}</p>`;
     plot(into.querySelector(".chart"),p,"Price");
     into.querySelectorAll("[data-past]").forEach(b=>b.onclick=()=>{pastSpan=+b.dataset.past;show()});into.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{pastSide=b.dataset.side;show()});
   };
@@ -2582,7 +2601,7 @@ async function openShare(){
 function drawShare(s){
   openSheet("Share your binder",`<p class="muted" style="margin-top:6px">Anyone with the link can look at your cards. They can’t change anything, and they never see your email, your own photos or what you paid.</p>
     ${s?`<p class="sharelink" id="shareLink">${esc(linkFor(s.token))}</p><div class="pair"><button class="btn small" id="shareGo">${ICON.share}${navigator.share?"Send link":"Copy link"}</button>${navigator.share?'<button class="btn small soft" id="shareCopy">Copy link</button>':`<a class="btn small soft" style="text-decoration:none" href="${esc(linkFor(s.token))}" target="_blank" rel="noopener">Open it</a>`}</div>`:""}
-    <form class="auth" id="shareForm"><label><span>Name shown on it (optional)</span><input class="field" name="t" maxlength="30" value="${esc(s?.title||"")}" autocomplete="off"></label><div class="checks" style="margin-top:0"><label><input type="checkbox" name="v" ${s?.show_value===false?"":"checked"}>Show prices and the total</label><label><input type="checkbox" name="w" ${s?.show_wishes===false?"":"checked"}>Show my wishlist too</label></div><button class="btn ${s?"soft":""}">${s?"Save changes":"Create link"}</button></form>
+    <form class="auth" id="shareForm"><label><span>Name shown on it (optional)</span><input class="field" name="t" maxlength="30" value="${esc(s?s.title||"":myName())}" autocomplete="off"></label><div class="checks" style="margin-top:0"><label><input type="checkbox" name="v" ${s?.show_value===false?"":"checked"}>Show prices and the total</label><label><input type="checkbox" name="w" ${s?.show_wishes===false?"":"checked"}>Show my wishlist too</label></div><button class="btn ${s?"soft":""}">${s?"Save changes":"Create link"}</button></form>
     ${s?'<div class="swap"><button class="link" id="shareNew">Make a new link</button><button class="link bad" id="shareOff">Stop sharing</button></div>':""}`);
   const save=async fresh=>{const f=$("shareForm"),b=f.querySelector(".btn");busy(b,true);const v={title:f.t.value.trim(),show_value:f.v.checked,show_wishes:f.w.checked},{data,error}=await sb.rpc("share_on",{p_title:v.title,p_value:v.show_value,p_wishes:v.show_wishes,p_new:fresh});busy(b,false);if(error){toast("That didn’t save. Try again.");return}drawShare({token:data,...v});toast(fresh?"The old link no longer works":s?"Changes saved":"Your link is ready")};
   $("shareForm").onsubmit=e=>{e.preventDefault();save(false)};if(!s)return;
@@ -2663,12 +2682,81 @@ function drawAccount(){
     p.innerHTML=`<h1>Choose a new password</h1>${msg}<form class="auth"><label><span>New password</span><input class="field" type="password" name="p" minlength="8" maxlength="72" required autocomplete="new-password"></label><button class="btn">Save password</button></form>`;
     p.querySelector("form").onsubmit=submit(async f=>{const{error}=await sb.auth.updateUser({password:f.p.value});if(error)throw error;recovering=false;authMsg="Password saved."});return}
   if(!user){authForm(p,false);return}
-  p.innerHTML=`<h1>Your account</h1>${msg}<p style="margin-top:14px"><b>${esc(user.email)}</b>${isAdmin?' <span class="badge">Admin</span>':""}</p><p class="muted" style="margin-top:4px">Your binder is saved here. Sign in on any device to open it.</p>
-    <div style="margin-top:26px"><button class="btn soft" id="out">Sign out</button></div>${isAdmin?"":'<div style="margin-top:26px"><button class="link bad" id="del">Delete account and binder</button></div>'}`;
-  $("out").parentElement.before($("prefs"));
+  const open=new Set([...document.querySelectorAll("#v-account details[open]")].map(d=>d.dataset.fold)),row=(k,label,val,body)=>fold(k,label,`<span id="now-${k}">${esc(val)}</span>`,body,open.has(k)),button=(id,label,bad)=>`<button id="${id}" ${bad?'class="bad"':""}><span>${label}</span>${CHEV}</button>`;
+  p.innerHTML=`<h1 id="accName">${esc(myName()||"Your account")}</h1>${msg}<p class="muted" style="margin-top:4px">${esc(user.email)}${isAdmin?' <span class="badge">Admin</span>':""}</p><div id="accNums"></div>
+    <h2>Profile</h2><div class="prefs">${row("name","Name",myName()||"Add a name",`<form class="auth" id="fName"><label><span>Your name</span><input class="field" name="n" maxlength="30" autocomplete="nickname" value="${esc(myName())}"></label><p class="muted">People you share your binder with see it.</p><button class="btn">Save name</button></form>`)}
+      ${row("mail","Email","Change",`<form class="auth" id="fMail"><label><span>New email</span><input class="field" type="email" name="e" required maxlength="254" autocomplete="email" autocapitalize="off"></label><label><span>Your password</span><input class="field" type="password" name="p" required autocomplete="current-password"></label><button class="btn">Change email</button></form>`)}
+      ${row("pass","Password","Change",`<form class="auth" id="fPass"><input type="email" name="u" autocomplete="username" value="${esc(user.email)}" hidden><label><span>Password you use now</span><input class="field" type="password" name="p" required autocomplete="current-password"></label><label><span>New password</span><input class="field" type="password" name="q" minlength="8" maxlength="72" required autocomplete="new-password" placeholder="At least 8 characters"></label><p class="muted">Other phones and computers will be signed out.</p><button class="btn">Change password</button></form>`)}</div>
+    <h2>App</h2><div id="appSlot"></div>
+    <h2>Your data</h2><div class="prefs">${button("getAll","Download my collection")}${HELP?button("helpRow","Help and contact"):""}${button("outAll","Sign out everywhere")}${button("del","Delete account",true)}</div>
+    <div style="margin-top:26px"><button class="btn soft" id="out">Sign out</button></div>`;
+  $("appSlot").replaceWith($("prefs"));drawNums();
+  $("fName").onsubmit=saving(async f=>{
+    const was=myName(),name=f.n.value.replace(/\s+/g," ").trim(),{data,error}=await sb.auth.updateUser({data:{name}});if(error)throw error;user=data.user;
+    /* a shared binder that carried the old name gets the new one */
+    const s=await sb.from("shares").select("title,show_value,show_wishes").maybeSingle();if(s.data&&(s.data.title||"")===was)await sb.rpc("share_on",{p_title:name,p_value:s.data.show_value,p_wishes:s.data.show_wishes,p_new:false});
+    return name?"Name saved":"Name removed"},"name");
+  $("fMail").onsubmit=saving(async f=>{
+    const{data}=await sb.auth.getSession(),r=await fetch(SUPABASE_URL+"/functions/v1/account",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+data.session?.access_token,"Content-Type":"application/json"},body:JSON.stringify({email:f.e.value.trim(),password:f.p.value})});
+    if(!r.ok)throw new Error(MAIL[(await r.json().catch(()=>({}))).error]||"That didn’t work. Try again.");
+    const s=await sb.auth.refreshSession();user=s.data?.user||{...user,email:f.e.value.trim().toLowerCase()};return"Email changed. Use the new one to sign in."},"mail");
+  $("fPass").onsubmit=saving(async f=>{
+    /* asked on the side, so this page doesn't take it for a new sign-in */
+    const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:user.email,password:f.p.value})});
+    if(!r.ok)throw new Error(r.status===429?AUTH.over_request_rate_limit:MAIL.password);
+    const{error}=await sb.auth.updateUser({password:f.q.value});if(error)throw error;await sb.auth.signOut({scope:"others"});return"Password changed"},"pass");
+  $("getAll").onclick=saveSheet;if(HELP)$("helpRow").onclick=askHelp;
+  $("outAll").onclick=async()=>{if(!await ask("Sign out everywhere?","Every phone and computer, this one too, has to sign in again. Your cards stay saved.","Sign out"))return;const{error}=await sb.auth.signOut({scope:"global"});toast(error?"That didn’t work. Try again.":"Signed out everywhere")};
   $("out").onclick=async()=>{busy($("out"),true);const{error}=await sb.auth.signOut({scope:"local"});if(error){busy($("out"),false);toast("Couldn’t sign out. Try again.")}};
-  if(!isAdmin)$("del").onclick=async()=>{if(!await ask("Delete your account?","Your account and every card in your binder will be gone. This can’t be undone.","Delete",true))return;
+  $("del").onclick=async()=>{
+    if(isAdmin){openSheet("Delete account",'<p style="margin-top:10px">You’re the admin of this site, so your account can’t be deleted here. Nobody could look after the site any more.</p><p class="muted" style="margin-top:10px">Everyone else can delete their account at this place.</p>');return}
+    if(!await ask("Delete your account?","Your account and every card in your binder will be gone. This can’t be undone.","Delete",true))return;
     const{error}=await sb.rpc("delete_my_account");if(error){toast("The account wasn’t deleted. Try again.");return}await sb.auth.signOut({scope:"local"});toast("Account deleted")};
+}
+const HELP=false; /* the contact form needs its table on the server first */
+const myName=()=>String(user?.user_metadata?.name||"").slice(0,30);
+const MAIL={exists:"That email already has an account.",email:"Check the new email address.",password:"That isn’t your password. Check it and try again.",slow:"Too many tries. Wait an hour and try again.",same:"That’s already your email.",signed_out:"Sign in again, then change your email."};
+/* a form inside a row: closes the row when it worked, says what is wrong when it didn't */
+const saving=(fn,k)=>async e=>{
+  e.preventDefault();const f=e.target,b=f.querySelector(".btn");f.querySelector(".note")?.remove();busy(b,true);
+  try{const said=await fn(f);toast(said);if(view!=="account")return;f.closest("details").open=false;drawAccount()}
+  catch(x){busy(b,false);b.insertAdjacentHTML("beforebegin",`<p class="note bad" role="alert">${esc(AUTH[x.code]||(/fetch|load failed|network/i.test(x.message)?"Couldn’t reach the server. Check your connection.":x.message))}</p>`)}
+};
+/* a few numbers about the binder; drawn again when the cards arrive */
+function drawNums(){
+  const el=$("accNums");if(!el||!user)return;
+  if(loading){el.innerHTML='<div class="sk" style="height:48px;margin-top:20px"></div>';return}
+  const n=items.reduce((s,i)=>s+i.qty,0),total=items.reduce((s,i)=>s+(value(i)||0)*i.qty,0),top=items.reduce((a,i)=>(value(i)||0)>(a?value(a):0)?i:a,null),since=new Date(user.created_at||Date.now()).toLocaleDateString("en-GB",{month:"short",year:"numeric"});
+  el.innerHTML=`<dl class="pl"><div><dt>Cards</dt><dd>${n.toLocaleString("en-GB")}</dd></div><div><dt>Worth</dt><dd>${esc(rates||cur==="EUR"?round(total):"…")}</dd></div><div><dt>Joined</dt><dd>${since}</dd></div></dl>
+    ${top?`<div class="rows"><button class="row" data-card="${esc(top.card_id)}" data-key="${esc(top.variant_key)}">${pic(top)}<span class="tx"><small>Your most valuable card</small><b>${nameOf(top)}</b></span><span class="amt">${esc(show(top))}</span></button></div>`:""}`;fillArt();
+}
+/* the whole binder as a table that Excel, Numbers and Google Sheets open */
+function saveSheet(){
+  if(!items.length){toast("Your binder is empty");return}
+  const cell=x=>{let t=x==null?"":String(x);if(typeof x!=="number"&&/^[=+\-@\t\r]/.test(t))t="'"+t;return/[",\n\r;]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t},r2=n=>n==null?"":Math.round(n*100)/100;
+  const rows=[["Name","English name","Set","Number","Version","Language","Copies",`Price (${cur})`,`Together (${cur})`,"You paid","Paid in","Added"],...[...items].sort((a,b)=>(value(b)||0)-(value(a)||0)).map(i=>{const l=readRef(i.card_id)[0],v=value(i);return[i.name,english(l,i.name)||i.name,i.set_name,i.number,i.variant_label,langName(l),+i.qty,r2(v),v==null?"":r2(v*i.qty),i.paid==null?"":+i.paid,i.paid_cur||"",String(i.added_at||"").slice(0,10)]})];
+  const file=new File(["\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n")],`Ninepocket ${new Date().toISOString().slice(0,10)}.csv`,{type:"text/csv"});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[file]})){navigator.share({files:[file]}).catch(e=>{if(e.name!=="AbortError")toast("That didn’t work. Try again.")});return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast("Your collection is downloaded");
+}
+/* ---------- help and contact ---------- */
+function askHelp(){
+  openSheet("Help and contact",`<p class="muted" style="margin-top:6px">Found a mistake, or have an idea? Write it here. It goes straight to the person who runs this site.</p>
+    <form class="auth" id="helpForm"><label><span>Your message</span><textarea class="field" name="t" rows="5" maxlength="2000" required></textarea></label>${user?`<div class="checks" style="margin-top:0"><label><input type="checkbox" name="r" checked>Send my email too, so I can get an answer</label></div>`:`<label><span>Your email, if you’d like an answer</span><input class="field" type="email" name="e" maxlength="254" autocomplete="email" autocapitalize="off"></label>`}<button class="btn">Send</button></form>`);
+  $("helpForm").onsubmit=async e=>{
+    e.preventDefault();const f=e.target,b=f.querySelector(".btn");f.querySelector(".note")?.remove();busy(b,true);
+    const{data,error}=await sb.rpc("message_send",{p_body:f.t.value.trim(),p_reply:user?(f.r.checked?"me":null):f.e.value.trim()||null,p_about:`${BUILD}, ${navigator.userAgent}`.slice(0,300)}).then(x=>x,()=>({error:1}));busy(b,false);
+    if(!error&&data==="ok"){sheet.close();toast("Thank you, your message is sent");return}
+    b.insertAdjacentHTML("beforebegin",`<p class="note bad" role="alert">${data==="slow"?"You’ve sent a lot of messages. Try again in an hour.":data==="email"?"Check your email address.":data==="text"?"Write something first.":"Your message wasn’t sent. Check your connection and try again."}</p>`);
+  };
+}
+if(HELP&&sb)$("help").hidden=false;$("help").onclick=askHelp;
+let mails=[];
+async function loadMails(){if(!HELP||!isAdmin)return;const{data,error}=await sb.rpc("admin_messages");if(error||!isAdmin)return;mails=data;$("admNew").textContent=mails.length?mails.length===1?"1 message":mails.length+" messages":"";drawMails()}
+function drawMails(){
+  const el=$("admMail");if(!el)return;
+  el.innerHTML=mails.length?`<h2>Messages</h2>`+mails.map(m=>`<div class="note mail"><p>${esc(m.body)}</p><small class="muted">${day(m.at)}${m.from?`, <a href="mailto:${esc(encodeURIComponent(m.from).replace("%40","@"))}?subject=${encodeURIComponent("Ninepocket")}">${esc(m.from)}</a>`:", no answer wanted"}</small><button class="btn small soft" data-done="${+m.id}">Done</button></div>`).join(""):"";
+  el.querySelectorAll("[data-done]").forEach(b=>b.onclick=async()=>{busy(b,true);const{error}=await sb.rpc("admin_message_done",{p_id:+b.dataset.done});if(error){busy(b,false);toast("That didn’t work. Try again.");return}loadMails()});
 }
 function submit(fn){return async e=>{e.preventDefault();const f=e.target,b=f.querySelector("button");busy(b,true);authBad=false;authMsg="";
   try{await fn(f)}catch(x){authBad=true;authMsg=AUTH[x.code]||(/fetch|load failed|network/i.test(x.message)?"Couldn’t reach the server. Check your connection.":x.message)}
@@ -2714,9 +2802,9 @@ function drawAdmin(){
   if(adm.err&&!o){el.innerHTML=`<div class="panelpage"><h1>Admin</h1><p class="note bad" role="alert">${esc(adm.err)}</p><button class="btn" id="admAgain" style="margin-top:16px">Load again</button></div>`;$("admAgain").onclick=()=>loadAdmin();return}
   if(!o){el.innerHTML='<div class="panelpage"><h1>Admin</h1></div><div class="sk" style="height:64px;margin:18px 0 34px"></div>'+skRows(4);return}
   if(!$("admList")){
-    el.innerHTML=`<div class="panelpage" style="max-width:none"><h1>Admin</h1></div><dl class="stats" id="admStats"></dl>
+    el.innerHTML=`<div class="panelpage" style="max-width:none"><h1>Admin</h1></div><dl class="stats" id="admStats"></dl><div class="block" id="admMail"></div>
       <div class="block"><h2>Accounts</h2><form class="combo" id="admForm" role="search" style="margin-top:12px;max-width:560px"><input id="admQ" type="search" placeholder="Search by email" aria-label="Search accounts by email" enterkeyhint="search"><button class="go" aria-label="Search">${ICON.search}</button></form><div id="admList"></div></div>
-      <div class="block" id="admTop"></div><div class="block" id="admPsa"></div>`;drawPsa();
+      <div class="block" id="admTop"></div><div class="block" id="admPsa"></div>`;drawPsa();drawMails();
     $("admForm").onsubmit=e=>{e.preventDefault();adm.q=$("admQ").value.trim();loadAdmin()};
     $("admQ").value=adm.q;$("admQ").oninput=e=>{if(!e.target.value&&adm.q){adm.q="";loadAdmin()}};
   }
@@ -2754,7 +2842,7 @@ async function enter(){
 async function checkAdmin(){
   const id=user?.id;isAdmin=false;if(!id)return;
   const{data}=await sb.rpc("am_i_admin");if(user?.id!==id)return;
-  isAdmin=data===true;render();
+  isAdmin=data===true;render();loadMails();
 }
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{
   /* Work is moved out of this callback because Supabase holds a lock while it runs */
@@ -2775,7 +2863,9 @@ function render(all){
   drawFan();$("navAcc").innerHTML=me?ICON.me:"<span>Sign in</span>";me?$("navAcc").setAttribute("aria-label","Account"):$("navAcc").removeAttribute("aria-label");$("navAdmin").hidden=!isAdmin;$("freeLine").hidden=!!me;root.dataset.home=me?"in":"out";
   if(view==="binder"){if(starting)loading=true;all?drawBinder():softBinder();refreshPrices();if(tab==="trade")refreshTrade()}if(view==="browse"){if(starting)loading=true;all?drawBrowse():softBrowse()}if(view==="share")drawShared();
   /* a half filled in form is left alone */
-  if(view==="account"&&(all||user||recovering||![...$("accBox").querySelectorAll("form input")].some(i=>i.value)))drawAccount();
+  const typing=[...$("accBox").querySelectorAll("details[open] input:not([hidden])")].some(i=>i===document.activeElement||(i.type!=="text"&&i.value));
+  if(view==="account"&&user&&!all&&!recovering&&typing)drawNums();
+  else if(view==="account"&&(all||user||recovering||$("accName")||![...$("accBox").querySelectorAll("form input")].some(i=>i.value)))drawAccount();
   if(view==="admin")drawAdmin();if(begun)glowHere();
 }
 /* Every page is a step the back button knows. y is how far down it was left. */
@@ -2798,7 +2888,7 @@ function go(v,back){
   }
   root.dataset.view=v;tint();for(const k of["scan","browse","binder","share","account","admin"])$("v-"+k).hidden=k!==v;
   document.querySelectorAll("nav [data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));if(!cam.open)dockHome();
-  if(v!=="scan"&&stream)camOff();if(v==="admin")loadAdmin();render(true);
+  if(v!=="scan"&&stream)camOff();if(v==="admin"){loadAdmin();loadMails()}render(true);
   if(moved){scrollTo(0,back?.y||0);if(!calm()&&!noFade)$("v-"+v).animate([{opacity:0,transform:"translateY(10px)"},{}],{duration:240,easing:EASE})}
   else if(begun&&!back)scrollTo({top:0,behavior:calm()?"auto":"smooth"});
   begun=true;root.dataset.ready=1;glowHere();
@@ -2816,7 +2906,7 @@ addEventListener("popstate",e=>{
   }finally{noFade=false}
 });
 $("privacy").onclick=()=>openSheet("Privacy",`<div class="plain">
-  <div><b>With an account</b><p>The site saves your email, a scrambled version of your password, your cards and what you paid, your own card photos, your wishlist and what your binder was worth each day. It’s stored with Supabase in London.</p></div>
+  <div><b>With an account</b><p>The site saves your email, your name if you add one, a scrambled version of your password, your cards and what you paid, your own card photos, your wishlist and what your binder was worth each day. It’s stored with Supabase in London.</p></div>
   <div><b>Without an account</b><p>Your cards stay on this device.</p></div>
   <div><b>Scanning</b><p>Cards are read on your phone. A photo is only sent to the site if you save it with a card.</p></div>
   <div><b>Who can see it</b><p>The site owner can see your email, when you joined and last signed in, and how many cards you have and their value. Other people see your cards only if you share your link.</p></div>
@@ -2833,7 +2923,7 @@ async function lookForNew(){
 }
 setTimeout(lookForNew,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)lookForNew()});
 addEventListener("offline",()=>toast("You’re offline. Changes can’t be saved until you’re back."));
-const showLang=()=>{document.querySelectorAll(".langsel").forEach(x=>x.value=lang);document.querySelector(".langnow").textContent=lang==="any"?"Any":LANGS[lang][1].toUpperCase();document.querySelector(".langlong").textContent=lang==="any"?"Any language":langName(lang)};
+const showLang=()=>{document.querySelectorAll(".langsel").forEach(x=>x.value=lang);document.querySelector(".langnow").textContent=lang==="any"?"Any":LANGS[lang][1].toUpperCase();document.querySelectorAll(".langlong").forEach(x=>x.textContent=lang==="any"?"Any language":langName(lang))};
 document.querySelectorAll(".langsel").forEach(x=>{x.innerHTML='<option value="any">Any language</option>'+Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");x.onchange=()=>{lang=x.value;store.set("np_lang",lang);showLang()}});showLang();
 const drawCur=()=>{$("cur").value=cur;$("curNow").textContent={GBP:"£ Pounds",EUR:"€ Euros",USD:"$ US dollars"}[cur]};
 $("cur").onchange=e=>{cur=e.target.value;store.set("np_cur",cur);drawCur();render();drawCosts()};drawCur();
