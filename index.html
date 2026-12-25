@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5R9/xubD/HyOyqRgSnCYKa5mJ71AYdlEUT18THfEoRw=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-djNB/A3M8070PEydYgKgOC/3SOXhbhOVRvyIKaHcQi8=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -635,7 +635,7 @@ header .wrap{padding-right:20px}
 /* binder */
 .tabs{gap:2px;padding-top:4px;padding-bottom:4px}
 .tabs button{min-height:40px;padding:0 15px;font-size:15px;font-weight:500;position:relative;z-index:1}
-.tabs .mark{top:4px;bottom:4px;height:auto;border-radius:99px}#tabbox .tabs{gap:2px}
+.tabs .mark{top:4px;bottom:4px;height:auto;border-radius:99px;box-shadow:inset 0 0 0 .5px var(--edge)}#tabbox .tabs{gap:2px}
 .pocket .art{box-shadow:var(--card)}.lack .art{box-shadow:inset 0 0 0 1px var(--edge)}
 .sheet9{gap:26px 16px}
 .rows{border-top:0;display:grid;gap:10px}.rows>.row{border:0;background:var(--panel);box-shadow:var(--lift);border-radius:20px;padding:10px 16px 10px 10px}button.row:active{background:var(--wash)}
@@ -706,6 +706,13 @@ header .wrap{padding-right:20px}
 .looks input:focus-visible~i{outline:3px solid var(--focus);outline-offset:6px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 @media(hover:hover) and (pointer:fine){.btn:not(.sun,.soft,.danger):hover:not(:disabled){background:color-mix(in srgb,var(--ink) 86%,var(--bg))}form.auth .btn:hover:not(:disabled){background:linear-gradient(180deg,var(--a1),var(--a2))!important}}
+/* binder: all five fit side by side in one glass row that stays at the top; the pill slides like the one in the bottom bar */
+.tabs.main{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5;gap:0;margin:0 -7px;padding:4px;border-radius:99px;overflow:visible;max-width:560px}
+.tabs.main,.tabs.main *{touch-action:pan-y}
+.tabs.main button{flex:1 1 auto;padding:0 2px;min-height:42px;font-size:clamp(13px,3.850vw,15px);font-weight:600;white-space:nowrap;z-index:2;-webkit-touch-callout:none}
+.tabs.main .mark{z-index:1;box-shadow:inset 0 0 0 .5px var(--rim2),inset 0 1px 0 var(--rim2),0 4px 12px -4px rgba(0,0,0,.45)}
+@media(prefers-reduced-motion:no-preference){.tabs.main .mark{transition:transform .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1)}.tabs.main.held .mark{transition:none}.tabs.main.held.reach .mark{transition:transform .16s ease-out,width .16s ease-out}}
+.tabs.main{-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8)}
 </style>
 </head>
 <body>
@@ -771,7 +778,7 @@ header .wrap{padding-right:20px}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-1924";
+const BUILD="20261225-1931";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -864,6 +871,7 @@ function placeMarks(jump){
     const k=box.getAttribute("aria-label"),x=on.offsetLeft,w=on.offsetWidth,was=marks[k];let m=box.querySelector(".mark");
     if(!m){m=document.createElement("i");m.className="mark";box.append(m)}
     const at=(x,w)=>({transform:`translateX(${x}px)`,width:w+"px"});Object.assign(m.style,at(x,w));marks[k]={x,w};
+    if(box.id==="binTabs"){if(jump===true||!was){m.style.transition="none";m.offsetWidth;m.style.transition=""}return}
     if(was&&jump!==true&&was.x!==x&&!calm())m.animate([at(was.x,was.w),at(x,w)],{duration:300,easing:EASE});
   });
 }
@@ -2139,13 +2147,37 @@ const browseMark=()=>[loading,items.length,items.reduce((s,i)=>s+i.qty,0),cur,!!
 function softBrowse(){const a=document.activeElement;if(browsed===browseMark()||(a?.tagName==="INPUT"&&$("v-browse").contains(a)))return;drawBrowse()}
 /* drawing again must not take a text field away from someone who is typing */
 function softBinder(){const a=document.activeElement;if(a?.tagName==="INPUT"&&$("v-binder").contains(a)){if(a.id==="find")drawPages();return}drawBinder()}
+/* the pill of the binder row follows the finger, as in the bottom bar */
+function slideTabs(row){
+  const bs=[...row.children];let h=null,slid=false;
+  const press=n=>bs.forEach((b,i)=>b.setAttribute("aria-pressed",i===n));
+  row.addEventListener("pointerdown",e=>{
+    if(!e.isPrimary||e.button)return;const at=bs.map(b=>({x:b.offsetLeft,w:b.offsetWidth,c:b.offsetLeft+b.offsetWidth/2})),now=bs.findIndex(b=>b.dataset.tab===tab),x=e.clientX-row.getBoundingClientRect().left,mine=x>=at[now].x&&x<=at[now].x+at[now].w;
+    h={id:e.pointerId,x:e.clientX,left:e.clientX-x,at,grip:mine?x-at[now].c:0,mine,on:false,near:now};
+  });
+  row.addEventListener("pointermove",e=>{
+    if(!h||e.pointerId!==h.id)return;
+    if(!h.on){if(Math.abs(e.clientX-h.x)<6)return;h.on=true;try{row.setPointerCapture(e.pointerId)}catch{}row.classList.add("held");if(!h.mine){row.classList.add("reach");setTimeout(()=>row.classList.remove("reach"),170)}}
+    const{at}=h,end=at.length-1;let c=e.clientX-h.left-h.grip,over=0;if(c<at[0].c){over=(c-at[0].c)*.1;c=at[0].c}if(c>at[end].c){over=(c-at[end].c)*.1;c=at[end].c}
+    let i=0;while(i<end-1&&c>at[i+1].c)i++;const a=at[i],b=at[i+1],p=(c-a.c)/(b.c-a.c),m=row.querySelector(".mark"),n=p<.5?i:i+1;
+    m.style.width=a.w+(b.w-a.w)*p+"px";m.style.transform=`translateX(${a.x+(b.x-a.x)*p+over}px)`;
+    if(n!==h.near){h.near=n;press(n);buzz()}
+  });
+  const end=e=>{
+    if(!h||e.pointerId!==h.id)return;const{on,near}=h;h=null;if(!on)return;slid=true;setTimeout(()=>slid=false,60);row.classList.remove("held","reach");
+    const to=e.type==="pointerup"?bs[near].dataset.tab:tab;if(to!==tab)setTab(to);else{press(bs.findIndex(b=>b.dataset.tab===tab));placeMarks()}
+  };
+  row.addEventListener("pointerup",end);row.addEventListener("pointercancel",end);
+  row.addEventListener("click",e=>{if(slid){e.stopPropagation();e.preventDefault()}},true);
+}
 function drawBinder(){
   const el=$("v-binder");
   if(loadError){el.innerHTML=`<div class="panelpage"><h1>Your binder</h1><p class="note bad" role="alert">${esc(loadError)}</p><button class="btn" id="retry" style="margin-top:16px">Load again</button></div>`;$("retry").onclick=()=>enter();return}
-  const x=el.querySelector(".tabs")?.scrollLeft||0;
-  el.innerHTML=`<div class="tabs" role="group" aria-label="Your binder">${Object.entries(TABS).map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join("")}</div><div id="tabbox"></div>`;
-  const bar=el.querySelector(".tabs"),on=bar.querySelector("[aria-pressed=true]");bar.scrollLeft=x;
-  if(on.offsetLeft<bar.scrollLeft+20||on.offsetLeft+on.offsetWidth>bar.scrollLeft+bar.clientWidth-20)bar.scrollLeft=on.offsetLeft-bar.clientWidth/2+on.offsetWidth/2;
+  /* the row itself stays, only what is under it is drawn again */
+  const row=$("binTabs");
+  if(row&&$("tabbox")){const n=document.createElement("div");n.id="tabbox";$("tabbox").replaceWith(n);row.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===tab))}
+  else{el.innerHTML=`<div class="tabs main glass" id="binTabs" role="group" aria-label="Your binder">${Object.entries(TABS).map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join("")}</div><div id="tabbox"></div>`;slideTabs($("binTabs"))}
+  queueMicrotask(()=>placeMarks());
   if(loading){$("tabbox").innerHTML=tab==="cards"?`<div class="sk" style="height:50px;width:56%;margin:22px 0 40px"></div>${skCards(9,"sheet9")}`:`<div class="sk" style="height:34px;width:60%;margin:22px 0 26px"></div>${skRows(5)}`;return}
   ({cards:drawCards,value:drawValue,wish:drawWishes,dex:drawDex,trade:drawTrade})[tab]($("tabbox"));
 }
