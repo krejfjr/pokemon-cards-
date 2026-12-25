@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XlxHTKkspUhu7kzyOy4VFTbUNp3f20kp9IEK/JBRAlY=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ob92/oLBEHSoW2cCNM1JAxqRuZ1wMM36nQOfLltfto4=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -51,10 +51,10 @@ header .wrap{display:flex;align-items:center;gap:4px;min-height:64px;padding-rig
 .tools [aria-current=page]{background:var(--wash)}
 .bar1{position:fixed;inset:auto 0 0;z-index:5;background:var(--paper);box-shadow:0 -6px 14px 4px var(--paper);display:grid;place-items:center;height:calc(var(--dock) + env(safe-area-inset-bottom));padding:0 20px calc(8px + env(safe-area-inset-bottom))}
 /* three places and one yellow marker. The marker can be dragged, and lies over whatever is open */
-.dock{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:400px;padding:4px;border-radius:99px;background:var(--wash);touch-action:none;-webkit-touch-callout:none}
-.dock button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;height:52px;padding:0;border:0;border-radius:99px;background:none;color:var(--soft);font-weight:500;font-size:16px}
+.dock{position:relative;display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:420px;padding:4px;border-radius:99px;background:var(--wash);touch-action:none;-webkit-touch-callout:none}
+.dock button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;height:52px;padding:0;border:0;border-radius:99px;background:none;color:var(--soft);font-weight:500;font-size:16px}
 .dock .on{color:var(--ink);font-weight:600}
-.pill{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);transform:translateX(calc(var(--at,0)*100%));transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .2s;will-change:transform}
+.pill{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/4);transform:translateX(calc(var(--at,0)*100%));transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .2s;will-change:transform}
 .pill::before{content:"";position:absolute;inset:0;border-radius:99px;background:var(--sun);transition:transform .2s var(--ease)}
 .held .pill{transition:opacity .2s}.held.reach .pill{transition:transform .16s ease-out,opacity .2s}.held .pill::before{transform:scale(1.04,1.1)}
 .dock.none .pill{opacity:0}
@@ -436,7 +436,7 @@ img[data-src]{opacity:0}.fly .sk{animation:none}.fly .side{opacity:0}.land .fly 
 .tabs .mark{position:absolute;left:0;bottom:3px;height:2.500px;border-radius:9px;background:var(--ink)}
 #tabbox .tabs{gap:22px}
 .tabs [aria-pressed=true]{color:var(--ink);font-weight:600}
-#tabbox{padding-top:6px}
+#tabbox{padding-top:6px}#setbox{padding-top:8px}@media (max-width:359px){#camOn svg{display:none}}
 .lede{font-size:clamp(28px,7.600vw,42px);padding-top:18px}
 .lede+.worth{margin:10px 0 10px -2px}
 .delta{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:10px 0 0;font-weight:500;text-align:left}
@@ -537,7 +537,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
  body{padding-bottom:40px}
  header .wrap{min-height:80px;padding-right:20px;gap:8px}
  .brand{order:0}.bar1{order:1;position:static;box-shadow:none;height:auto;padding:0}
- .dock{width:324px}.dock button{height:42px}
+ .dock{width:400px}.dock button{height:42px}
  .tools{order:3}
  #dlg[open]{animation:in-pop .24s var(--ease)}#dlg.out{animation:out-pop .16s ease-out forwards;margin:auto}
  #join[open],#sheet[open]{animation:in-pop .24s var(--ease)}#join.out,#sheet.out{animation:out-pop .16s ease-out forwards;margin:auto}
@@ -549,7 +549,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
  .toplist{grid-template-columns:repeat(6,minmax(0,1fr))}
  [data-deck]:has(>.sheet9),.sheet9[data-deck]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 18px;margin-top:14px}
  [data-deck]>.sheet9{display:contents}
- #v-binder .combo{max-width:560px}
+ :is(#v-binder,#v-browse) .combo{max-width:560px}
  .sheet9 .cap b{font-size:17px}.sheet9 .cap span{font-size:14px}.sheet9 .pn{font-size:11px}
  #dlg{width:900px;height:min(660px,94dvh);margin:auto;border-radius:26px}
  #dlg .dlg{display:grid;grid-template-columns:1fr 1.080fr;height:100%}
@@ -577,7 +577,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <header><div class="wrap">
   <button class="brand" data-go="scan" aria-label="Ninepocket home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#16140F"/><rect x="9" y="7.5" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="19.25" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="19.75" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="30.5" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><g transform="rotate(11 30 19)"><rect x="21.500" y="7" width="17" height="23.500" rx="3.200" fill="#FFCB2B" stroke="#16140F" stroke-width="2.600"/><path d="M30 13.200l1.750 3.750 4.050.5-3 2.800.8 4.050-3.600-2-3.600 2 .8-4.050-3-2.800 4.050-.5z" fill="#16140F"/></g></svg>Ninepocket</button>
   <nav class="tools" aria-label="Account"><button data-go="account" id="navAcc"><span>Sign in</span></button></nav>
-  <nav class="bar1" aria-label="Main"><div class="dock" id="dock"><i class="pill"></i><button class="on" data-go="scan">Home</button><button id="camOn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button><button data-go="binder">Binder</button></div></nav>
+  <nav class="bar1" aria-label="Main"><div class="dock" id="dock"><i class="pill"></i><button class="on" data-go="scan">Home</button><button data-go="browse">Browse</button><button id="camOn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button><button data-go="binder">Binder</button></div></nav>
 </div></header>
 
 <main>
@@ -607,6 +607,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
   </div>
   <div class="wrap" id="results"></div>
 </section>
+<section id="v-browse" class="wrap" hidden><div id="setbox"></div></section>
 <section id="v-binder" class="wrap" hidden></section>
 <section id="v-share" class="wrap" hidden></section>
 <section id="v-account" class="wrap" hidden><div id="accBox"></div>
@@ -634,7 +635,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-1732";
+const BUILD="20261225-1808";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1222,7 +1223,7 @@ async function camOn(many){
   note("");if(many)batch.on=true;
   if(!navigator.mediaDevices?.getUserMedia){note("This browser can’t open the camera here. You can use a photo instead.",true,true);return}
   const my=++camSeq;$("camTip").textContent="Fit the card inside the frame";$("spot").hidden=false;$("still").hidden=true;$("snap").disabled=true;$("camBar").hidden=false;
-  dockTo(1);if(!cam.open)cam.showModal();cam.focus();showMany();
+  dockTo(CAM);if(!cam.open)cam.showModal();cam.focus();showMany();
   try{
     const s=await openLens(my);
     if(my!==camSeq||!cam.open){s.getTracks().forEach(t=>t.stop());return}
@@ -1363,12 +1364,12 @@ async function scan(card){
 function endScan(){scanning=false;$("busy").hidden=true;$("camLang").hidden=false;$("finder").classList.remove("busy","hit")}
 $("camOn").onclick=()=>camOn();
 /* The yellow marker at the bottom. Slide it, or tap a word and it goes there by itself. */
-const dock=$("dock"),stops=[...dock.querySelectorAll("button")];let dockAt=0,held=null,slid=false;
+const dock=$("dock"),stops=[...dock.querySelectorAll("button")];const STOPS=stops.length,CAM=stops.indexOf($("camOn"));let dockAt=0,held=null,slid=false;
 const light=n=>stops.forEach((b,i)=>b.classList.toggle("on",i===n));
 function dockTo(n){dockAt=n;dock.classList.toggle("none",n<0);if(n>=0)dock.style.setProperty("--at",n);light(n)}
-function dockHome(){if(!held?.on)dockTo({scan:0,binder:2}[view]??-1)}
+function dockHome(){if(!held?.on)dockTo(stops.findIndex(b=>b.dataset.go===view))}
 dock.addEventListener("pointerdown",e=>{
-  if(!e.isPrimary||e.button)return;const q=dock.getBoundingClientRect(),w=(q.width-8)/3,x=e.clientX-q.left-4,mine=dockAt>=0&&Math.floor(x/w)===dockAt;
+  if(!e.isPrimary||e.button)return;const q=dock.getBoundingClientRect(),w=(q.width-8)/STOPS,x=e.clientX-q.left-4,mine=dockAt>=0&&Math.floor(x/w)===dockAt;
   held={id:e.pointerId,x:e.clientX,left:q.left+4,w,grip:mine?x-dockAt*w:w/2,mine,on:false,near:dockAt};
 });
 dock.addEventListener("pointermove",e=>{
@@ -1377,14 +1378,14 @@ dock.addEventListener("pointermove",e=>{
     if(Math.abs(e.clientX-held.x)<6)return;held.on=true;try{dock.setPointerCapture(e.pointerId)}catch{}
     dock.classList.remove("none");dock.classList.add("held");if(!held.mine){dock.classList.add("reach");setTimeout(()=>dock.classList.remove("reach"),170)}
   }
-  const raw=(e.clientX-held.grip-held.left)/held.w,p=raw<0?raw*.12:raw>2?2+(raw-2)*.12:raw,n=Math.max(0,Math.min(2,Math.round(p)));
+  const raw=(e.clientX-held.grip-held.left)/held.w,p=raw<0?raw*.12:raw>STOPS-1?STOPS-1+(raw-STOPS+1)*.12:raw,n=Math.max(0,Math.min(STOPS-1,Math.round(p)));
   dock.style.setProperty("--at",p);if(n!==held.near){held.near=n;light(n);buzz()}
 });
 const letGo=e=>{
   if(!held||e.pointerId!==held.id)return;const{on,near}=held;held=null;if(!on)return;
   slid=true;setTimeout(()=>slid=false,60);dock.classList.remove("held","reach");
   if(e.type!=="pointerup"){dockHome();return}
-  dockTo(near);if(near===1)camOn();else if(view!==stops[near].dataset.go)go(stops[near].dataset.go);
+  dockTo(near);if(near===CAM)camOn();else if(view!==stops[near].dataset.go)go(stops[near].dataset.go);
 };
 dock.addEventListener("pointerup",letGo);dock.addEventListener("pointercancel",letGo);
 dock.addEventListener("click",e=>{if(slid){e.stopPropagation();e.preventDefault()}},true);$("camOff").onclick=()=>leaveCam();
@@ -1855,7 +1856,7 @@ document.addEventListener("click",e=>{
   const k=e.target.closest("[data-tab]");if(k){setTab(k.dataset.tab);return}
   const st=e.target.closest("[data-set]");if(st){const[l,id]=st.dataset.set.split("|");openSet(l,id);return}
   const lk=e.target.closest("[data-look]");if(lk){lookFor(lk.dataset.look);return}
-  const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="scan"&&view==="scan")clearResults();go(g.dataset.go)}
+  const g=e.target.closest("[data-go]");if(g){if(g.dataset.go==="scan"&&view==="scan")clearResults();if(g.dataset.go==="browse"&&view==="browse"&&setOpen){shutSet();return}go(g.dataset.go)}
 });
 
 /* ---------- collection ---------- */
@@ -1946,7 +1947,7 @@ function drawPages(){
 
 /* ---------- everything behind the binder tabs ---------- */
 let tab="cards",wishes=[],days=[];
-const TABS={cards:"My binder",value:"Value",wish:"Wishlist",sets:"Sets",dex:"Pokédex",trade:"Trade"};
+const TABS={cards:"My binder",value:"Value",wish:"Wishlist",dex:"Pokédex",trade:"Trade"};
 const RATE=c=>c==="EUR"?1:rates?.[c];
 /* money in another currency, null while the rates are still missing */
 const conv=(n,from,to=cur)=>n==null?null:from===to?+n:RATE(from)&&RATE(to)?n/RATE(from)*RATE(to):null;
@@ -1954,16 +1955,26 @@ const money=n=>n==null?"…":fmt(n,cur);
 const refSet=ref=>{const[l,id]=readRef(ref),i=id.lastIndexOf("-");return[l,id.slice(0,i),id.slice(i+1)]};
 /* the new page comes in from the side its tab is on */
 const setTab=t=>{
-  const k=Object.keys(TABS),dir=Math.sign(k.indexOf(t)-k.indexOf(tab)),again=t===tab&&!setOpen;tab=t;setOpen=null;if(view!=="binder"){go("binder");return}
+  const k=Object.keys(TABS),dir=Math.sign(k.indexOf(t)-k.indexOf(tab)),again=t===tab;tab=t;if(view!=="binder"){go("binder");return}
   if(again){scrollTo({top:0,behavior:calm()?"auto":"smooth"});return}
   stamp();drawBinder();scrollTo(0,0);if(!calm())$("tabbox")?.animate([{opacity:0,transform:`translateX(${dir*22}px)`},{}],{duration:240,easing:EASE});
 };
+/* the sets have a page of their own, and a set opens on top of the list */
 function openSet(l,id){
   const o={l,id,f:"all"};
-  if(view!=="binder"){tab="sets";setOpen=o;go("binder")}else{leaveMark();o.step=tab==="sets"&&!setOpen;tab="sets";setOpen=o;newStep();drawBinder();scrollTo(0,0);slideIn(1)}
+  if(view!=="browse"){setOpen=o;go("browse")}else{leaveMark();o.step=!setOpen;setOpen=o;newStep();drawBrowse();scrollTo(0,0);slideIn(1)}
 }
-const slideIn=d=>{if(!calm())$("tabbox")?.animate([{opacity:0,transform:`translateX(${d*28}px)`},{}],{duration:260,easing:EASE})};
-function shutSet(){if(setOpen?.step&&!popping){history.back();return}setOpen=null;stamp();drawBinder();scrollTo(0,0);slideIn(-1)}
+const slideIn=d=>{if(!calm())$("setbox").animate([{opacity:0,transform:`translateX(${d*28}px)`},{}],{duration:260,easing:EASE})};
+function shutSet(){if(setOpen?.step&&!popping){history.back();return}setOpen=null;stamp();drawBrowse();scrollTo(0,0);slideIn(-1)}
+let browsed="";
+function drawBrowse(){
+  const box=$("setbox"),mark=browsed=browseMark();
+  box.style.minHeight=box.offsetHeight+"px"; /* so the page doesn't jump while it is drawn again */
+  Promise.resolve(drawSets(box)).catch(()=>{}).then(()=>{if(browsed===mark)box.style.minHeight=""});
+}
+/* only what changes these pages is a reason to draw them again */
+const browseMark=()=>[loading,items.length,items.reduce((s,i)=>s+i.qty,0),cur,!!rates,setOpen?.l,setOpen?.id].join("|");
+function softBrowse(){const a=document.activeElement;if(browsed===browseMark()||(a?.tagName==="INPUT"&&$("v-browse").contains(a)))return;drawBrowse()}
 /* drawing again must not take a text field away from someone who is typing */
 function softBinder(){const a=document.activeElement;if(a?.tagName==="INPUT"&&$("v-binder").contains(a)){if(a.id==="find")drawPages();return}drawBinder()}
 function drawBinder(){
@@ -1974,7 +1985,7 @@ function drawBinder(){
   const bar=el.querySelector(".tabs"),on=bar.querySelector("[aria-pressed=true]");bar.scrollLeft=x;
   if(on.offsetLeft<bar.scrollLeft+20||on.offsetLeft+on.offsetWidth>bar.scrollLeft+bar.clientWidth-20)bar.scrollLeft=on.offsetLeft-bar.clientWidth/2+on.offsetWidth/2;
   if(loading){$("tabbox").innerHTML=tab==="cards"?`<div class="sk" style="height:50px;width:56%;margin:22px 0 40px"></div>${skCards(9,"sheet9")}`:`<div class="sk" style="height:34px;width:60%;margin:22px 0 26px"></div>${skRows(5)}`;return}
-  ({cards:drawCards,value:drawValue,wish:drawWishes,sets:drawSets,dex:drawDex,trade:drawTrade})[tab]($("tabbox"));
+  ({cards:drawCards,value:drawValue,wish:drawWishes,dex:drawDex,trade:drawTrade})[tab]($("tabbox"));
 }
 const needAccount=(h,p)=>`<h1 class="lede">${h}</h1><div class="note">${p}<button class="btn small" data-go="account">Create a free account</button></div>`;
 const chg=(n,pct)=>`<span class="chg ${n<0?"down":"up"}">${n<0?ICON.down:ICON.up}<span>${n<0?"Down":"Up"} ${esc(money(Math.abs(n)))}${pct==null?"":` (${Math.abs(pct)<.1?(Math.abs(pct)*100).toFixed(1):Math.round(Math.abs(pct)*100)}%)`}</span></span>`;
@@ -2054,7 +2065,7 @@ function album(list,priced=true){
 }
 
 /* ---------- set progress ---------- */
-let setOpen=null,setShow=40,setLang="en",setFind="";
+let setOpen=null,setShow=40,setLang="en",setFind="",setSide="all";
 const inMain=(no,off)=>/^\d+$/.test(no)&&+no>=1&&+no<=off;
 const setSize=s=>s?.cardCount?.official||s?.cardCount?.total||0;
 function ownedBySet(){const m=new Map();for(const i of items){const[l,id,no]=refSet(i.card_id),k=l+"|"+id;if(!m.has(k))m.set(k,new Set());m.get(k).add(no)}return m}
@@ -2090,15 +2101,18 @@ function sortSets(rows,by){
 /* cards inside a set */
 const INSET={no:"By number",high:"Highest price",low:"Lowest price",name:"A to Z"};let cardsBy="no";
 const setPick=(id,by,no,names=BYSET,what="sets")=>`<label class="pick"><span aria-hidden="true">${names[by]}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="${id}" aria-label="Sort the ${what} by">${Object.entries(names).filter(([k])=>k!==no).map(([k,t])=>`<option value="${k}" ${k===by?"selected":""}>${t}</option>`).join("")}</select></label>`;
-const setRow=({l,s,have})=>{const g=progress(have,s),y=cameOut(l,s.id).slice(0,4),w=worthText(setWorth(l,s));return`<button class="setrow" data-set="${esc(l+"|"+s.id)}"><span><b>${esc(s.name)}</b><em>${g.off?`${g.n} of ${g.off}`:have.size===1?"1 card":have.size+" cards"}</em></span><small><span>${y?y+", ":""}${esc(s.id)}, ${esc(langName(l))}${g.off&&g.extra?`, plus ${g.extra} special`:""}</span><i>${esc(w)}</i></small><div class="meter"><i style="width:${g.off?Math.min(100,g.n/g.off*100):0}%"></i></div></button>`};
+const setRow=({l,s,have})=>{const g=progress(have,s),y=cameOut(l,s.id).slice(0,4),w=worthText(setWorth(l,s));return`<button class="setrow" data-set="${esc(l+"|"+s.id)}"><span><b>${esc(s.name)}</b><em>${g.off?have.size?`${g.n} of ${g.off}`:g.off+" cards":!have.size?"":have.size===1?"1 card":have.size+" cards"}</em></span><small><span>${y?y+", ":""}${esc(s.id)}, ${esc(langName(l))}${g.off&&g.extra?`, plus ${g.extra} special`:""}</span><i>${esc(w)}</i></small>${have.size?`<div class="meter"><i style="width:${g.off?Math.min(100,g.n/g.off*100):0}%"></i></div>`:""}</button>`};
 /* our Korean list has no dates, but the codes follow the eras: M, SV, S, SM, XY, BW, DP */
 const era=id=>/^M/.test(id)?0:/^SV/i.test(id)?1:/^SM/i.test(id)?3:/^S/.test(id)?2:/^(xy|cp|x30|y30)/i.test(id)?4:/^bw/.test(id)?5:6;
 const newestKo=a=>[...a].sort((x,y)=>era(x.id)-era(y.id)||/^[A-Za-z]+\d/.test(y.id)-/^[A-Za-z]+\d/.test(x.id)||y.id.localeCompare(x.id,"en",{numeric:true}));
 let setTurn=0;const pickName=(el,by)=>el.parentNode.querySelector("span").textContent=BYSET[by];
 async function drawSets(box){
   if(setOpen)return drawSet(box);
-  box.innerHTML=`<h1 class="lede">Set progress</h1><p class="muted" style="margin-top:6px">The price is for one of every card in the set.</p><div id="mySets" style="margin-top:10px">${skRows(2)}</div>
-    <div class="block"><h2>All sets</h2><div class="combo" style="margin-top:12px"><label class="pick"><span aria-hidden="true" id="setLangNow">${LANGS[setLang][1].toUpperCase()}</span><select id="setLang" aria-label="Language of the sets">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===setLang?"selected":""}>${v[0]}</option>`).join("")}</select></label><input id="setFind" type="search" placeholder="Find a set" aria-label="Find a set" value="${esc(setFind)}"></div><div class="bhead" style="margin-top:8px"><p id="setCount" role="status"></p>${setPick("allBy",allBy,"done")}</div><div id="allSets" class="rows"></div></div>`;
+  box.innerHTML=`<h1 class="lede">Browse sets</h1><p class="muted" style="margin-top:4px">The price is for one of every card in the set.</p>
+    <div class="seg" role="group" aria-label="Sets shown"><button data-side="all" aria-pressed="${setSide==="all"}">All sets</button><button data-side="mine" aria-pressed="${setSide==="mine"}">Your sets</button></div>
+    <div id="mySets" style="margin-top:12px" ${setSide==="mine"?"":"hidden"}>${skRows(4)}</div>
+    <div id="everySet" ${setSide==="all"?"":"hidden"}><div class="combo" style="margin-top:16px"><label class="pick"><span aria-hidden="true" id="setLangNow">${LANGS[setLang][1].toUpperCase()}</span><select id="setLang" aria-label="Language of the sets">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===setLang?"selected":""}>${v[0]}</option>`).join("")}</select></label><input id="setFind" type="search" placeholder="Find a set" aria-label="Find a set" value="${esc(setFind)}"></div><div class="bhead" style="margin-top:8px"><p id="setCount" role="status"></p>${setPick("allBy",allBy,"done")}</div><div id="allSets" class="rows"></div></div>`;
+  box.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{setSide=b.dataset.side;box.querySelectorAll("[data-side]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("mySets").hidden=setSide!=="mine";$("everySet").hidden=setSide!=="all";placeMarks()});
   const have=ownedBySet(),mine=$("mySets"),el=$("allSets");let list=null,own=null;
   const prices=priceList?Promise.resolve():getPrices().then(p=>{priceList=p},()=>{}),late=by=>(by==="worth"||by==="cheap")&&!priceList;
   const showAll=()=>{
@@ -2122,12 +2136,13 @@ async function drawSets(box){
   prices.then(()=>{if(priceList){showAll();showMine()}});
   $("setLang").onchange=e=>{setLang=e.target.value;$("setLangNow").textContent=LANGS[setLang][1].toUpperCase();setShow=40;all()};
   $("allBy").onchange=async e=>{allBy=e.target.value;pickName(e.target,allBy);setShow=40;if(late(allBy)){el.innerHTML=skRows(6);await prices}showAll()};
-  $("setFind").oninput=e=>{setFind=e.target.value;setShow=40;showAll()};all();
-  if(!have.size){mine.innerHTML='<p class="muted" style="margin-top:8px">Sets you have cards from show up here, with how many you’ve got and which ones are missing.</p>';return}
+  $("setFind").oninput=e=>{setFind=e.target.value;setShow=40;showAll()};const first=all();
+  if(loading)return first;
+  if(!have.size){mine.innerHTML='<p class="muted" style="margin-top:8px">Sets you have cards from show up here, with how many you’ve got and which ones are missing.</p>';return first}
   const ls=[...new Set([...have.keys()].map(k=>k.split("|")[0]))],lists={};
   await Promise.all([loadDates().catch(()=>{}),...ls.map(async l=>lists[l]=await getSets(l).catch(()=>[]))]);
   own=(await Promise.all([...have].map(async([k,h])=>{const[l,id]=k.split("|"),s=lists[l].find(x=>x.id===id)||await getSet(id,l).catch(()=>null);return s&&{l,s:{...s,id},have:h}}))).filter(Boolean);
-  showMine();
+  showMine();return first;
 }
 async function drawSet(box){
   const o=setOpen,{l,id}=o;
@@ -2135,7 +2150,7 @@ async function drawSet(box){
     box.innerHTML=`<button class="back" id="setBack">${ICON.back}All sets</button><div class="sk" style="height:32px;width:62%;margin:12px 0 40px"></div>${skCards(9,"sheet9")}`;$("setBack").onclick=shutSet;
     try{const[s,all]=await Promise.all([getSet(id,l),getSets(l).catch(()=>[]),loadDates().catch(()=>{})]);if(!s)throw 0;const m=all.find(x=>x.id===id);o.name=s.name||m?.name||id;o.meta=s.cardCount?s:m;o.cards=s.cards||[]}
     catch{if(setOpen===o&&box.isConnected)box.innerHTML=box.firstElementChild.outerHTML+'<p class="note bad" role="alert">This set didn’t load. Check your connection and try again.</p>';return}
-    getPrices().then(p=>{priceList=p;for(const c of o.cards){const e=listed(p,{...c,lang:l});if(e)c.eur=e}o.priced=true;if(setOpen===o&&view==="binder")drawBinder()}).catch(()=>{});
+    getPrices().then(p=>{priceList=p;for(const c of o.cards){const e=listed(p,{...c,lang:l});if(e)c.eur=e}o.priced=true;if(setOpen===o&&view==="browse")drawBrowse()}).catch(()=>{});
     if(setOpen!==o||!box.isConnected)return;
   }
   const by={};for(const i of items){const[a,b,no]=refSet(i.card_id);if(a===l&&b===id&&!by[no])by[no]=i}
@@ -2152,7 +2167,7 @@ async function drawSet(box){
     ${list.length>1?`<div class="bhead" style="margin-top:12px"><p>${list.length} cards</p>${setPick("inSet",cardsBy,"",INSET,"cards")}</div>`:""}
     ${list.length?`<div class="sheet9" data-deck>${list.map((c,n)=>{const i=by[c.localId],x=shown[n],pr=i?show(i):c.eur?money(conv(c.eur,"EUR")):o.priced?"No price":"";return`<button class="pocket ${i?"":"lack"}" data-card="${esc(x.card_id)}" ${i?`data-key="${esc(i.variant_key)}"`:""} aria-label="${esc(`${c.localId}, ${fullName(l,c.name)}, ${i?"in your binder":"missing"}${pr?", "+pr:""}`)}"><div class="art" ${safePhoto(i?.photo)||safeImg(x.image)?"":`data-fill="${esc(x.card_id)}"`}>${esc(c.name)}${safePhoto(i?.photo)?`<img loading="lazy" alt="" src="${safePhoto(i.photo)}">`:safeImg(x.image)?`<img loading="lazy" alt="" src="${img(x.image)}">`:""}${i?.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(c.localId)}${pr?`, ${esc(pr)}`:""}</b><span class="nm">${named(l,c.name)}</span></div></button>`}).join("")}</div>`:`<p class="muted" style="margin-top:18px">${o.f==="miss"?"Nothing is missing.":"You don’t have a card from this set yet."}</p>`}`;
   $("setBack").onclick=shutSet;const pr=box.querySelector(".pulls details");if(pr)pr.ontoggle=()=>o.pulls=pr.open;
-  box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{o.f=b.dataset.f;drawBinder()});if($("inSet"))$("inSet").onchange=e=>{cardsBy=e.target.value;drawBinder()};fillArt();
+  box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{o.f=b.dataset.f;drawBrowse()});if($("inSet"))$("inSet").onchange=e=>{cardsBy=e.target.value;drawBrowse()};fillArt();
 }
 
 /* ---------- Pokédex ---------- */
@@ -2490,13 +2505,13 @@ let starting=false;try{starting=!!sb&&!!localStorage.getItem("sb-bzqhchbyvmrntvi
 function render(all){
   const me=user||starting;
   drawFan();$("navAcc").innerHTML=me?ICON.me:"<span>Sign in</span>";me?$("navAcc").setAttribute("aria-label","Account"):$("navAcc").removeAttribute("aria-label");$("navAdmin").hidden=!isAdmin;$("freeLine").hidden=!!me;root.dataset.home=me?"in":"out";
-  if(view==="binder"){if(starting)loading=true;all?drawBinder():softBinder();refreshPrices();if(tab==="trade")refreshTrade()}if(view==="share")drawShared();
+  if(view==="binder"){if(starting)loading=true;all?drawBinder():softBinder();refreshPrices();if(tab==="trade")refreshTrade()}if(view==="browse"){if(starting)loading=true;all?drawBrowse():softBrowse()}if(view==="share")drawShared();
   /* a half filled in form is left alone */
   if(view==="account"&&(all||user||recovering||![...$("accBox").querySelectorAll("form input")].some(i=>i.value)))drawAccount();
   if(view==="admin")drawAdmin();
 }
 /* Every page is a step the back button knows. y is how far down it was left. */
-const place0=()=>({v:view,t:tab,...(view==="binder"&&setOpen?{s:{l:setOpen.l,id:setOpen.id,step:setOpen.step}}:{})});
+const place0=()=>({v:view,t:tab,...(view==="browse"&&setOpen?{s:{l:setOpen.l,id:setOpen.id,step:setOpen.step}}:{})});
 const stamp=()=>{const st=place0();if(!guard)hist(()=>history.replaceState(st,""))};
 const leaveMark=()=>{const y=scrollY;if(!guard)hist(()=>history.replaceState({...history.state,y},""))};
 /* a new page. The step of a dialog that has just closed is used up for it. */
@@ -2508,12 +2523,12 @@ let begun=false;try{history.scrollRestoration="manual"}catch{}
 function go(v,back){
   const was=view,moved=begun&&v!==was,clean=location.pathname+location.search;
   if(moved&&!back)leaveMark();
-  view=v;if(v!=="share")guestBook=null;if(was==="binder"&&v!=="binder"&&!back)setOpen=null;
+  view=v;if(v!=="share")guestBook=null;if(was==="browse"&&v!=="browse"&&!back)setOpen=null;
   if(!begun)history.replaceState(place0(),"");
   else if(!back&&!topDialog()){
     if(guard||moved)newStep(v==="share"?location.href:clean);else stamp();
   }
-  root.dataset.view=v;tint();for(const k of["scan","binder","share","account","admin"])$("v-"+k).hidden=k!==v;
+  root.dataset.view=v;tint();for(const k of["scan","browse","binder","share","account","admin"])$("v-"+k).hidden=k!==v;
   document.querySelectorAll("nav [data-go]").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));if(!cam.open)dockHome();
   if(v!=="scan"&&stream)camOff();if(v==="admin")loadAdmin();render(true);
   if(moved){scrollTo(0,back?.y||0);if(!calm()&&!noFade)$("v-"+v).animate([{opacity:0,transform:"translateY(10px)"},{}],{duration:240,easing:EASE})}
@@ -2528,8 +2543,8 @@ addEventListener("popstate",e=>{
     if(st?.guard){guard=true;closed(dlg);return} /* going forward to something that was closed */
     guard=false;if(!st)return;
     if(readLink()){if(view!=="share")openShared(readLink(),{y:st.y});return}
-    const had=!!setOpen,same=st.v===view;tab=TABS[st.t]?st.t:tab;setOpen=st.v==="binder"&&st.s?{...st.s,f:"all"}:null;go(st.v,{y:st.y});
-    if(same){scrollTo(0,st.y||0);if(st.v==="binder"&&had!==!!setOpen&&!noFade)slideIn(setOpen?1:-1)}
+    const had=!!setOpen,same=st.v===view;tab=TABS[st.t]?st.t:tab;setOpen=st.v==="browse"&&st.s?{...st.s,f:"all"}:null;go(st.v,{y:st.y});
+    if(same){scrollTo(0,st.y||0);if(st.v==="browse"&&had!==!!setOpen&&!noFade)slideIn(setOpen?1:-1)}
   }finally{noFade=false}
 });
 $("privacy").onclick=()=>openSheet("Privacy",`<div class="plain">
