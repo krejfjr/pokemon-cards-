@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1xduU340uTm07175uvuNPPAfmcPAOcAml3pBJ34kTw0=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9d5+BNAzXeU6Ez9VvOXKvEybzj/KIjiQYDymdv2od1g=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -1653,7 +1653,7 @@ let browseGlow="";
 const setTheme=t=>{root.dataset.theme=t;store.set("np_look",t);tint()};
 root.dataset.theme=/[?&]dark/.test(location.search)?"dark":/[?&]light/.test(location.search)?"light":store.get("np_look","light");
 $("theme").onclick=()=>setTheme(root.dataset.theme==="dark"?"light":"dark");
-document.addEventListener("error",e=>{const t=e.target;if(t.matches?.(".cover img")){const c=t.className;t.remove()}},true);
+document.addEventListener("error",e=>{const t=e.target;if(t.matches?.(".cover img")){const c=t.closest(".cover"),k=c.dataset.set;t.remove();if(!c.querySelector("img")&&!covers[k])coverSeen.observe(c)}},true);
 /* solo: only the card shows, the details are pulled down out of view */
 let solo=false;
 const phone=()=>!matchMedia("(min-width:820px)").matches;
