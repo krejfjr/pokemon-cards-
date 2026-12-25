@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7BRvoMeFfneHP07MYUaVj2PQotHlStHHqRZbPhoUU1k=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DXPuhv5nyTx9FcL78wvldxP2eATDbN/82RgqrbgXYTM=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -785,7 +785,7 @@ header .wrap{padding-right:20px}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-1946";
+const BUILD="20261225-2000";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -2280,8 +2280,9 @@ const setSize=s=>s?.cardCount?.official||s?.cardCount?.total||0;
 function ownedBySet(){const m=new Map();for(const i of items){const[l,id,no]=refSet(i.card_id),k=l+"|"+id;if(!m.has(k))m.set(k,new Set());m.get(k).add(no)}return m}
 const progress=(have,s)=>{const off=setSize(s),n=[...have].filter(x=>inMain(x,off)).length;return{off,n,extra:have.size-n}};
 /* When a set came out, in the language it is shown in. A set too new for our list is asked for one by one. */
-const dateBox={},loadDates=()=>memo(dateBox,"d",async()=>{const r=await fetch("set-dates.json?v=2");if(!r.ok)throw new Error("dates");return dateBox.now=await r.json()});
+const dateBox={},loadDates=()=>memo(dateBox,"d",async()=>{const r=await fetch("set-dates.json?v=3");if(!r.ok)throw new Error("dates");return dateBox.now=await r.json()});
 const cameOut=(l,id)=>{const d=dateBox.now?.[l==="ko"?"ko":isWest(l)?"w":"e"]?.[id];return typeof d==="object"?d[l]||Object.values(d)[0]:d||""};
+const hollow=new Set(),noCards=(l,id)=>hollow.has(l+"|"+id)||!!dateBox.now?.none?.[isWest(l)?"en":l]?.includes(id);
 async function newDates(l,list){
   const d=await loadDates(),box=d[l==="ko"?"ko":isWest(l)?"w":"e"];if(l==="ko")return;
   await Promise.all(list.filter(s=>!cameOut(l,s.id)).slice(0,12).map(async s=>{const x=await getSet(s.id,l).catch(()=>null);if(/^\d{4}/.test(x?.releaseDate||""))box[s.id]=x.releaseDate}));
@@ -2348,7 +2349,7 @@ async function drawSets(box){
   };
   const all=async()=>{const l=setLang,my=++setTurn;list=null;el.innerHTML=skRows(6);$("setCount").textContent="";
     try{const got=l==="ko"?newestKo(await getSets(l)):[...await getSets(l)].reverse();await newDates(l,got).catch(()=>{});if(late(allBy))await prices;
-      if(!el.isConnected||my!==setTurn)return;list=got.map(s=>({l,s,have:have.get(l+"|"+s.id)||new Set()}));showAll()}
+      if(!el.isConnected||my!==setTurn)return;list=got.map(s=>({l,s,have:have.get(l+"|"+s.id)||new Set()})).filter(r=>r.have.size||!noCards(l,r.s.id));showAll()}
     catch{if(el.isConnected&&my===setTurn)el.innerHTML='<p class="note bad" role="alert">The sets didn’t load. Check your connection and open this page again.</p>'}};
   const showMine=()=>{
     if(!own||!mine.isConnected)return;
@@ -2369,11 +2370,12 @@ async function drawSet(box){
   const o=setOpen,{l,id}=o;
   if(!o.cards){
     box.innerHTML=`<button class="back" id="setBack">${ICON.back}All sets</button><div class="sk" style="height:32px;width:62%;margin:12px 0 40px"></div>${skCards(9,"sheet9")}`;$("setBack").onclick=shutSet;
-    try{const[s,all]=await Promise.all([getSet(id,l),getSets(l).catch(()=>[]),loadDates().catch(()=>{})]);if(!s)throw 0;const m=all.find(x=>x.id===id);o.name=s.name||m?.name||id;o.meta=s.cardCount?s:m;o.cards=s.cards||[]}
+    try{const[s,all]=await Promise.all([getSet(id,l),getSets(l).catch(()=>[]),loadDates().catch(()=>{})]);if(!s)throw 0;const m=all.find(x=>x.id===id);o.name=s.name||m?.name||id;o.meta=s.cardCount?s:m;o.cards=s.cards||[];if(!o.cards.length)hollow.add(l+"|"+id)}
     catch{if(setOpen===o&&box.isConnected)box.innerHTML=box.firstElementChild.outerHTML+'<p class="note bad" role="alert">This set didn’t load. Check your connection and try again.</p>';return}
     {const c=stars(l,{...o.meta,id})[0]||o.cards.map(c=>c.image).find(Boolean);if(c){o.glow=c;glowHere()}}getPrices().then(p=>{priceList=p;for(const c of o.cards){const e=listed(p,{...c,lang:l});if(e)c.eur=e}o.priced=true;if(setOpen===o&&view==="browse")drawBrowse()}).catch(()=>{});
     if(setOpen!==o||!box.isConnected)return;
   }
+  if(!o.cards.length){box.innerHTML=`<button class="back" id="setBack">${ICON.back}All sets</button><h1 class="lede" style="padding-top:2px">${esc(o.name)}</h1><p class="note" style="margin-top:18px">The card database doesn’t have the cards of this set yet, so there is nothing to show here.</p>`;$("setBack").onclick=shutSet;return}
   const by={};for(const i of items){const[a,b,no]=refSet(i.card_id);if(a===l&&b===id&&!by[no])by[no]=i}
   const g=progress(new Set(Object.keys(by)),o.meta),miss=g.off?o.cards.filter(c=>!by[c.localId]&&inMain(c.localId,g.off)):[],known=miss.filter(c=>c.eur&&!twin(l,id,c.localId)),full=o.cards.filter(c=>c.eur&&!twin(l,id,c.localId)),year=cameOut(l,id).slice(0,4),sum=known.reduce((s,c)=>s+c.eur,0);
   /* the price shown under a card is the one it is sorted by; cards without one go last */
