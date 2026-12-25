@@ -2,18 +2,19 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ob92/oLBEHSoW2cCNM1JAxqRuZ1wMM36nQOfLltfto4=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2WTw0JDE6coU0o6xs6Ow3efhRLJOzAfgvfrqKCGLgjs=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
 <meta name="description" content="Scan a Pokémon card, see what it is worth and keep your collection in an online binder.">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#0A0B10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%2316140F'/%3E%3Crect x='9' y='7.5' width='8.5' height='9.5' rx='1.9' fill='%23fff' fill-opacity='0.34'/%3E%3Crect x='9' y='19.25' width='8.5' height='9.5' rx='1.9' fill='%23fff' fill-opacity='0.34'/%3E%3Crect x='9' y='31' width='8.5' height='9.5' rx='1.9' fill='%23fff' fill-opacity='0.34'/%3E%3Crect x='19.75' y='31' width='8.5' height='9.5' rx='1.9' fill='%23fff' fill-opacity='0.34'/%3E%3Crect x='30.5' y='31' width='8.5' height='9.5' rx='1.9' fill='%23fff' fill-opacity='0.34'/%3E%3Cg transform='rotate(11 30 19)'%3E%3Crect x='21.500' y='7' width='17' height='23.500' rx='3.200' fill='%23FFCB2B' stroke='%2316140F' stroke-width='2.600'/%3E%3Cpath d='M30 13.200l1.750 3.750 4.050.5-3 2.800.8 4.050-3.600-2-3.600 2 .8-4.050-3-2.800 4.050-.5z' fill='%2316140F'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Ninepocket">
 <link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script data-early>try{const t=JSON.parse(localStorage.getItem("np_colour"));if(/^(light|ocean|forest|berry|ember)$/.test(t))document.documentElement.dataset.theme=t}catch{}</script>
 <style>
 @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -130,7 +131,7 @@ form.auth label>span{display:block;font-weight:600;margin-bottom:6px}
 .pocket img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 :is(.pocket,.strip button,.row,.cands button) .art{transition:transform .2s var(--ease),box-shadow .2s}
 :is(.pocket,.strip button,.cands button):active .art{transform:scale(.955)}
-.row,.setrow{transition:background-color .16s}button.row:active,.setrow:active{background:var(--wash)}
+.row{transition:background-color .16s}button.row:active{background:var(--wash)}
 /* pictures fade in when they arrive, and are simply there when they were loaded before */
 .art img:not(.on){opacity:0!important}.art img.new{animation:show .28s ease-out}
 @keyframes show{from{opacity:0}}
@@ -470,11 +471,6 @@ details.more summary{cursor:pointer;padding:12px 0;font-weight:600}
 .pl div{min-width:0}.pl dt{font-size:14px;color:var(--soft)}.pl dd{margin:0;font-weight:600;font-size:clamp(20px,5.800vw,28px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
 .meter i{transition:width .5s var(--ease);display:block;height:100%;background:var(--sun);border-radius:9px;min-width:0}
-.setrow{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 0;text-align:left}
-.setrow>span{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.setrow b{min-width:0;overflow-wrap:anywhere}.setrow em{flex:none;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
-.setrow small{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);margin:2px 0 9px}.setrow small span{min-width:0;overflow-wrap:anywhere}
-.setrow small i{flex:none;font-style:normal;font-variant-numeric:tabular-nums}.by-worth .setrow small i{color:var(--ink);font-weight:600}
 .back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:12px 0 4px;font-weight:600}
 .back svg{width:20px;height:20px}
 .lack .art{background:transparent!important;box-shadow:inset 0 0 0 1px var(--edge)}
@@ -566,18 +562,157 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
  :is(.tools button,.icons button,.own button,.back):hover{background:var(--wash)}
  :is(.tabs button,.seg button,.range button,.bar1 button):hover{color:var(--ink)}
  .pocket:hover .art,.strip button:hover .art{transform:translateY(-3px);box-shadow:0 12px 20px -12px rgba(23,23,26,.4)}
- button.row:hover,.setrow:hover{background:#FAFAFB}
+ button.row:hover{background:var(--wash)}
  .chip:hover{border-color:var(--soft)}
 }
 @media(max-width:350px){.combo input{font-size:16px;padding:0 4px 0 9px}.combo .pick{padding:0 9px 0 11px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.sk{background:#EDEDF0}}
+
+/* ================= glass ================= */
+/* Three layers: soft light from the card artwork at the back, raised panels with the content, glass controls on top */
+:root{color-scheme:dark;--dock:92px;--on:#17171A;--inv:#111218;--ink:#F5F5F8;--soft:#B9BCC8;--bad:#FF8C93;--good:#4FD38A;
+ --bg:#0A0B10;--paper:var(--bg);--panel:#17181F;--wash:rgba(255,255,255,.085);--line:rgba(255,255,255,.1);--edge:rgba(255,255,255,.2);
+ --sun:#FFCB2B;--a1:#FFDD6B;--a2:#FFC41F;--t1:transparent;--t2:transparent;--focus:#8FB0FF;
+ --lift:inset 0 0 0 .5px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.07),0 18px 34px -16px rgba(0,0,0,.8);
+ --card:0 0 0 .5px rgba(255,255,255,.12),0 18px 28px -12px rgba(0,0,0,.9);
+ --g1:rgba(70,72,88,.5);--g2:rgba(38,40,52,.42);--rim:rgba(255,255,255,.42);--rim2:rgba(255,255,255,.06);--drop:0 12px 34px -6px rgba(0,0,0,.65);--glow:.5}
+:root[data-theme=light]{color-scheme:light;--inv:#fff;--ink:#17171A;--soft:#484954;--bad:#B4232C;--good:#0B7A3E;--bg:#F0F1F5;--panel:#fff;--wash:#EAEBF0;--line:rgba(24,26,40,.09);--edge:rgba(24,26,40,.16);--focus:#1F5BFF;
+ --lift:0 1px 1px rgba(22,24,40,.05),0 14px 30px -14px rgba(22,24,40,.22);
+ --card:0 1px 2px rgba(22,24,40,.18),0 16px 24px -14px rgba(22,24,40,.55);
+ --g1:rgba(255,255,255,.66);--g2:rgba(255,255,255,.4);--rim:rgba(255,255,255,.95);--rim2:rgba(255,255,255,.35);--drop:0 1px 2px rgba(22,24,40,.08),0 10px 30px -6px rgba(22,24,40,.24);--glow:.5}
+/* the four colours build on dark: their own light at the back, the card artwork only shimmers through */
+:root:is([data-theme=ocean],[data-theme=forest],[data-theme=berry],[data-theme=ember]){--glow:.24}
+:root[data-theme=ocean]{--bg:#05111E;--panel:#0E2032;--soft:#A0B6CB;--sun:#5CBEFF;--a1:#9BDBFF;--a2:#45B4FF;--t1:#12699F;--t2:#0B5468;--g1:rgba(58,100,140,.5);--g2:rgba(20,48,76,.45)}
+:root[data-theme=forest]{--bg:#06130E;--panel:#0F231A;--soft:#A2BBAE;--sun:#5EDB98;--a1:#A9F2C2;--a2:#4BD388;--t1:#0F6E49;--t2:#3E5E16;--g1:rgba(56,108,84,.5);--g2:rgba(20,54,40,.45)}
+:root[data-theme=berry]{--bg:#140817;--panel:#26132F;--soft:#C0ABC8;--sun:#FF8AC2;--a1:#FFBEDF;--a2:#FF7ABA;--t1:#7F2372;--t2:#43288C;--g1:rgba(118,66,134,.5);--g2:rgba(58,28,72,.45)}
+:root[data-theme=ember]{--bg:#160907;--panel:#2A1511;--soft:#CBB0A7;--sun:#FF9A5A;--a1:#FFC596;--a2:#FF8A45;--t1:#97351A;--t2:#701A34;--g1:rgba(136,78,62,.5);--g2:rgba(70,32,25,.45)}
+html{background:var(--bg)}body{background:none}
+.amb{background:radial-gradient(95% 47% at 8% 120px,var(--t1),transparent),radial-gradient(85% 42% at 100% 235px,var(--t2),transparent);position:fixed;inset:-150px 0;z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask:var(--fade);mask:var(--fade);--fade:linear-gradient(#000 calc(150px + 24%),rgba(0,0,0,.25) calc(100% - 330px),transparent calc(100% - 150px))} /* reaches past the screen, so Safari shows no seam beside the clock */
+/* a small picture, blurred once and then enlarged, costs far less than a big blur */
+.amb i{position:absolute;left:50%;top:0;width:110px;height:142px;margin-left:-55px;background:center/cover no-repeat;filter:blur(15px) saturate(1.7);transform:scale(max(5.4,calc(100vw/80px)),7);transform-origin:50% 0;opacity:0;transition:opacity .7s ease}
+.amb i.on{opacity:var(--glow)}
+.tabs button{color:color-mix(in srgb,var(--ink) 78%,transparent)}
+
+.glass,.dock,.combo,.icons button,.pills .pick,.tools button{position:relative}
+.glass,.dock,.combo,.icons button,.dlg>.round,.pills .pick,.tools button{background:linear-gradient(180deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(16px) saturate(1.9);backdrop-filter:blur(16px) saturate(1.9);border:0;box-shadow:var(--drop)}
+/* light catches the edge of the glass: bright at the top left and again at the bottom right */
+:is(.glass,.dock,.combo,.icons button,.dlg>.round,.pills .pick,.tools button)::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1.2px;background:linear-gradient(135deg,var(--rim),var(--rim2) 32%,transparent 50%,var(--rim2) 70%,var(--rim));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+@media(prefers-reduced-transparency:reduce){.glass,.dock,.combo,.icons button,.dlg>.round,.pills .pick,.tools button{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* bar */
+.bar1{background:none;box-shadow:none;pointer-events:none;padding:0 18px calc(14px + env(safe-area-inset-bottom)*.55);height:auto;align-items:end}
+.bar1::before{content:"";position:absolute;inset:-34px 0 0;background:linear-gradient(transparent,var(--bg) 88%);opacity:.8}
+.dock{pointer-events:auto;padding:5px;border-radius:34px;max-width:430px}
+.dock button{flex-direction:column;gap:2px;height:58px;border-radius:29px;font-size:12px;font-weight:600;z-index:2;color:var(--soft)}
+.dock svg{width:25px;height:25px;stroke-width:1.8}
+.dock .on{color:var(--on)}
+.pill{inset:5px auto 5px 5px;width:calc((100% - 10px)/4);border-radius:29px;z-index:1}
+.dock .pill::before{background:linear-gradient(180deg,var(--a1),var(--a2));box-shadow:inset 0 1px 1px rgba(255,255,255,.85),inset 0 -1px 2px rgba(0,0,0,.2),0 5px 14px -3px color-mix(in srgb,var(--a2) 60%,transparent)}
+#camOn svg{display:block!important}
+
+/* top row */
+header .wrap{padding-right:20px}
+.tools button{min-width:44px;padding:0 12px;border-radius:99px}.tools{gap:8px}.tools button svg,.tools button span{position:relative;z-index:2}.tools [aria-current=page]{background:linear-gradient(180deg,var(--g1),var(--g2))}
+
+/* controls */
+.btn{color:var(--inv)}.btn.sun,form.auth .btn{color:var(--on);background:linear-gradient(180deg,var(--a1),var(--a2));box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -1px 2px rgba(0,0,0,.18),0 8px 20px -8px color-mix(in srgb,var(--a2) 75%,transparent)}
+.btn.soft{background:var(--wash);color:var(--ink)}
+.combo{min-height:56px;padding:4px 5px}.combo>*{position:relative;z-index:2}.combo input::placeholder,.field::placeholder{color:var(--soft)}
+.combo:has(input:focus-visible){box-shadow:var(--drop),0 0 0 2px var(--ink)}
+.field{background:var(--panel)}
+.icons{gap:8px;margin-right:0}.icons svg{position:relative;z-index:2}.icons [aria-expanded=true]{background:var(--ink);color:var(--inv)}
+.seg,.range,.tabs{--h:40px}
+:is(.seg,.range) .mark,.tabs .mark{background:var(--panel);box-shadow:var(--lift)}
+.note,.verdict,.sharelink,.dupes{background:var(--panel);box-shadow:var(--lift);border-radius:22px}.note.bad{background:#FBE9EA;color:#7E141C}
+.qty,.owned,.badge{color:var(--on)!important}.badge.bad{color:#fff!important}.pn{background:rgba(255,255,255,.93);color:var(--on)}.lg{background:rgba(20,20,26,.82);color:#fff}
+.sk{background:linear-gradient(100deg,var(--wash) 38%,var(--line) 50%,var(--wash) 62%) 0 0/300% 100%}
+#toast{background:rgba(24,24,30,.86);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);color:#fff;box-shadow:var(--drop),inset 0 0 0 .5px rgba(255,255,255,.25)}
+:is(.pocket,.big,.side,.strip .art,.fan .face) {--wash:color-mix(in srgb,var(--ink) 8%,var(--bg))}
+
+/* home */
+.fan .face{box-shadow:var(--card)}.fancap b{font-size:22px}
+
+/* binder */
+.tabs{gap:2px;padding-top:4px;padding-bottom:4px}
+.tabs button{min-height:40px;padding:0 15px;font-size:15px;font-weight:500;position:relative;z-index:1}
+.tabs .mark{top:4px;bottom:4px;height:auto;border-radius:99px}#tabbox .tabs{gap:2px}
+.pocket .art{box-shadow:var(--card)}.lack .art{box-shadow:inset 0 0 0 1px var(--edge)}
+.sheet9{gap:26px 16px}
+.rows{border-top:0;display:grid;gap:10px}.rows>.row{border:0;background:var(--panel);box-shadow:var(--lift);border-radius:20px;padding:10px 16px 10px 10px}button.row:active{background:var(--wash)}
+.row .art{box-shadow:0 3px 8px -3px rgba(22,24,40,.5)}
+.meter{background:var(--wash)}.meter i{background:linear-gradient(180deg,var(--a1),var(--a2))}
+
+/* browse */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px}.top h1{font-size:36px;letter-spacing:-.04em}
+.pills{display:flex;gap:8px}.pills .pick{height:40px;font-size:15px;font-weight:600;padding:0 11px 0 14px;border-radius:99px}.pills .pick>*{position:relative;z-index:2}.pills .pick select{position:absolute}.pills .pick::after{display:none}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 14px}.sec h2{font-size:22px}
+.mine{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 30px;scroll-snap-type:x proximity;scroll-padding:20px}.mine::-webkit-scrollbar{display:none}#mySets:has(.mine)+.sec{margin-top:4px}
+.covers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cover{position:relative;display:flex;flex-direction:column;justify-content:flex-start;min-width:0;width:100%;border:0;padding:0;text-align:left;border-radius:26px;background:var(--panel);box-shadow:var(--lift);overflow:hidden;color:var(--ink);transition:transform .2s var(--ease)}.cover:active{transform:scale(.97)}
+.cover .pic{position:relative;display:block;flex:none;width:100%;height:148px;overflow:hidden;background:color-mix(in srgb,hsl(var(--h,220) 45% 52%) 80%,#20222C);perspective:600px}
+.cover .bk{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;transform:scale(1.9);transform-origin:50% 26%;filter:saturate(1.15)}
+.cover .pic::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0,transparent 30%,rgba(10,11,18,.42));}
+.cover .ca{position:absolute;z-index:1;top:22px;left:50%;width:92px;margin-left:-46px;aspect-ratio:600/825;border-radius:5.6%/4.07%;object-fit:fill;box-shadow:0 0 0 .5px rgba(255,255,255,.35),0 18px 26px -8px rgba(0,0,0,.7);transform:rotateX(7deg)}
+.cover .ca.l{margin-left:-88px;top:34px;width:80px;transform:rotate(-9deg);filter:brightness(.88)}.cover .ca.r{margin-left:8px;top:34px;width:80px;transform:rotate(9deg);filter:brightness(.88)}
+.cover .tx{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px 15px 16px}
+.cover b{display:block;font-weight:600;font-size:17px;line-height:1.18;letter-spacing:-.015em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.cover small{display:block;font-size:14px;color:var(--soft);margin-top:3px}
+.ring{flex:none;width:36px;height:36px}.ring circle{stroke-width:4.5;stroke:var(--line)}.ring .v{stroke:var(--sun);stroke-linecap:round}
+.covers .cover:first-child{grid-column:1/-1}.covers .cover:first-child .pic{height:216px}.covers .cover:first-child .ca{width:146px;margin-left:-73px;top:26px}.covers .cover:first-child :is(.l,.r){width:124px;top:46px}.covers .cover:first-child .l{margin-left:-152px}.covers .cover:first-child .r{margin-left:28px}.covers .cover:first-child b{font-size:22px}.covers .cover:first-child .bk{transform:scale(1.35)}
+.mine .cover{flex:none;width:min(74vw,286px);display:grid;grid-template-columns:104px minmax(0,1fr);scroll-snap-align:start}.mine .pic{height:112px;width:auto}.mine .ca{width:62px;margin-left:-31px;top:15px}.mine :is(.l,.r){display:none}.mine .tx{padding:0 14px}
+.covers :is(.btn,.note,p){grid-column:1/-1}.covers .btn{justify-self:center}
+.setbig .lede{font-size:36px}
+
+/* card page: the same light shines behind it, so nothing changes colour while swiping */
+@media(max-width:819.98px){
+ #dlg,#dlg::backdrop{background:none}
+ /* Safari leaves a strip under the card page: it continues the panel */
+ body::after{content:"";position:fixed;z-index:-1;inset:auto 0 -150px;height:210px;background:var(--panel);opacity:0;transition:opacity .12s;pointer-events:none}html:not(.mv):has(#dlg[open]:not(.solo)) body::after{opacity:1}html:has(#dlg[open]){background:var(--bg)}
+ .fly::before{display:none}
+ :is(header,main){transition:opacity .16s}html.mv:has(#dlg[open]:not(.land)) :is(header,main){opacity:0}
+ .peek,.topbar{background:var(--panel)}.topbar{background:linear-gradient(180deg,var(--g1),var(--g1));-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 .5px 0 var(--line)}
+ .info{border-radius:34px 34px 0 0;box-shadow:0 -1px 0 var(--rim2),0 -20px 44px -20px rgba(16,18,32,.35)}
+ .peek{border-radius:24px 24px 0 0}.grab::before,.peek::before{background:var(--edge)}
+}
+.info,.buy,#join,#sheet,#ask,.sheetfoot{background:var(--panel)}.buy,.sheetfoot{box-shadow:0 -8px 16px 2px var(--panel)}
+#dlg{color:var(--ink)}@media(min-width:820px){#dlg{background:var(--panel)}}
+.big,.side{box-shadow:0 0 0 .5px rgba(255,255,255,.3),0 30px 50px -18px rgba(10,12,24,.65)}
+.own button,.count{color:var(--ink)}
+.shops{background:var(--wash);border-radius:22px;padding:2px 16px;margin-top:14px!important}.shops div:first-child{border-top:0}.psa .shops{margin-top:10px!important}.psa p{margin:8px 4px 6px}
+.info .market{border:0;background:var(--wash);border-radius:22px;padding:0 16px;min-height:54px}
+.folds{border:0}.folds h3{font-size:22px;margin-bottom:12px}.fold{border:0;background:var(--wash);border-radius:22px;padding:0 16px;margin-top:10px}.fold .strip{margin:0 -16px;padding:2px 16px 0}
+.chip{border:0;background:var(--wash);border-radius:20px}.chip[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.step{box-shadow:none;background:var(--wash)}.buy .btn.take{box-shadow:none;background:var(--wash)}
+.joinin .round{color:var(--ink)}
+.heart[aria-pressed=true] svg{stroke:var(--on)}
+.prefs{border:0;background:var(--panel);box-shadow:var(--lift);border-radius:22px;padding:0 16px}.prefs>*:first-child{border-top:0}
+.checks input:checked{background:#34C759}
+@media(min-width:820px){.dock{width:400px}.dock button{height:46px;flex-direction:row;gap:7px;font-size:15px}.dock svg{width:20px;height:20px}.bar1::before{display:none}.bar1{padding:0;pointer-events:auto}.covers{grid-template-columns:repeat(4,minmax(0,1fr))}.covers .cover:first-child{grid-column:span 2;grid-row:span 1}.covers .cover:first-child .pic{height:148px}.covers .cover:first-child .ca{width:92px;margin-left:-46px;top:22px}.covers .cover:first-child :is(.l,.r){width:80px}.covers .cover:first-child .l{margin-left:-100px}.covers .cover:first-child .r{margin-left:20px}}
+@media(prefers-reduced-motion:no-preference){.cover .ca{transition:transform .3s var(--ease)}.cover:active .ca{transform:translateY(-6px) rotateX(0)}}
+/* a cover without a picture shows an empty card */
+.cover .pic:empty::before{content:"";position:absolute;left:50%;top:50%;width:34%;max-width:96px;aspect-ratio:600/825;transform:translate(-50%,-42%) rotate(-6deg);border-radius:9px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12)}.mine .pic:empty::before{width:56px}
+/* text on the accent colour is always dark, text on red always white */
+.ticks svg,#macro[aria-pressed=true],#many[aria-pressed=true] .round,#cam #toast{color:var(--on)}
+.btn.danger,.badge.bad{background:#C92C36;color:#fff!important}.up svg{color:var(--good)}
+.chart .tipbox{color:var(--inv)}.btn:not(.sun,.soft,.danger)[aria-busy=true]::after{border-color:var(--inv);border-right-color:transparent}
+:focus-visible,.money:focus-within,.pick:focus-within{outline-color:var(--focus)}
+/* settings: the colour schemes */
+.prefs .looks{display:block;padding:15px 0 14px;margin:0;min-width:0}.looks legend{float:left;width:100%;padding:0;margin-bottom:12px}.looks div{clear:both;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.looks label{position:relative;display:grid;justify-items:center;gap:8px;font-size:13px;color:var(--soft);cursor:pointer;padding:2px 0}
+.looks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;font-size:17px;cursor:pointer}
+.looks i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 28% 16%,var(--l1),var(--l2) 72%);box-shadow:inset 0 0 0 1px var(--edge);transition:box-shadow .2s var(--ease),transform .2s var(--ease)}
+.looks i::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--l3);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 2px 6px rgba(0,0,0,.35)}
+.looks input:checked~i{box-shadow:0 0 0 2.5px var(--panel),0 0 0 5px var(--ink);transform:scale(.92)}.looks label:has(:checked){color:var(--ink);font-weight:600}
+.looks input:focus-visible~i{outline:3px solid var(--focus);outline-offset:6px}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 </style>
 </head>
 <body>
+<div class="amb" id="amb" aria-hidden="true"><i></i><i></i></div>
 <header><div class="wrap">
   <button class="brand" data-go="scan" aria-label="Ninepocket home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#16140F"/><rect x="9" y="7.5" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="19.25" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="9" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="19.75" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><rect x="30.5" y="31" width="8.5" height="9.5" rx="1.9" fill="#fff" fill-opacity="0.34"/><g transform="rotate(11 30 19)"><rect x="21.500" y="7" width="17" height="23.500" rx="3.200" fill="#FFCB2B" stroke="#16140F" stroke-width="2.600"/><path d="M30 13.200l1.750 3.750 4.050.5-3 2.800.8 4.050-3.600-2-3.600 2 .8-4.050-3-2.800 4.050-.5z" fill="#16140F"/></g></svg>Ninepocket</button>
   <nav class="tools" aria-label="Account"><button data-go="account" id="navAcc"><span>Sign in</span></button></nav>
-  <nav class="bar1" aria-label="Main"><div class="dock" id="dock"><i class="pill"></i><button class="on" data-go="scan">Home</button><button data-go="browse">Browse</button><button id="camOn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button><button data-go="binder">Binder</button></div></nav>
+  <nav class="bar1" aria-label="Main"><div class="dock" id="dock"><i class="pill"></i><button class="on" data-go="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.200 12 4.500l8 6.700V19a1 1 0 0 1-1 1h-4.500v-5.500h-5V20H5a1 1 0 0 1-1-1z"/></svg>Home</button><button data-go="browse"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8.500" width="16" height="11.500" rx="2.500"/><path d="M6.500 5.500h11M9 2.700h6"/></svg>Browse</button><button id="camOn"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button><button data-go="binder"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.333 4v16M14.667 4v16M4 9.333h16M4 14.667h16"/></svg>Binder</button></div></nav>
 </div></header>
 
 <main>
@@ -611,7 +746,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <section id="v-binder" class="wrap" hidden></section>
 <section id="v-share" class="wrap" hidden></section>
 <section id="v-account" class="wrap" hidden><div id="accBox"></div>
-  <div class="prefs" id="prefs"><label class="money"><span>Currency</span><span class="now" aria-hidden="true"><span id="curNow">£ Pounds</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span><select id="cur"><option value="GBP">£ Pounds</option><option value="EUR">€ Euros</option><option value="USD">$ US dollars</option></select></label>
+  <div class="prefs" id="prefs"><fieldset class="looks" id="looks"><legend>Colours</legend><div><label style="--l1:#3A3D4D;--l2:#0A0B10;--l3:#FFCB2B"><input type="radio" name="look" value="dark" checked><i></i>Dark</label><label style="--l1:#FFFFFF;--l2:#DFE1E9;--l3:#FFCB2B"><input type="radio" name="look" value="light"><i></i>Light</label><label style="--l1:#1C86C8;--l2:#05111E;--l3:#5CBEFF"><input type="radio" name="look" value="ocean"><i></i>Ocean</label><label style="--l1:#17905F;--l2:#06130E;--l3:#5EDB98"><input type="radio" name="look" value="forest"><i></i>Forest</label><label style="--l1:#A02F90;--l2:#140817;--l3:#FF8AC2"><input type="radio" name="look" value="berry"><i></i>Berry</label><label style="--l1:#C04A26;--l2:#160907;--l3:#FF9A5A"><input type="radio" name="look" value="ember"><i></i>Ember</label></div></fieldset><label class="money"><span>Currency</span><span class="now" aria-hidden="true"><span id="curNow">£ Pounds</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span><select id="cur"><option value="GBP">£ Pounds</option><option value="EUR">€ Euros</option><option value="USD">$ US dollars</option></select></label>
   <button data-go="admin" id="navAdmin" hidden><span>Admin</span><svg viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></svg></button></div></section>
 <section id="v-admin" class="wrap" hidden></section>
 <footer class="wrap muted"><p>Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. PSA 10 prices by <a href="https://www.pokeinvest.io" target="_blank" rel="noopener">PokeInvest</a>. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</p><button class="link" id="privacy">Privacy</button></footer>
@@ -635,7 +770,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-1808";
+const BUILD="20261225-1916";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1369,8 +1504,8 @@ const light=n=>stops.forEach((b,i)=>b.classList.toggle("on",i===n));
 function dockTo(n){dockAt=n;dock.classList.toggle("none",n<0);if(n>=0)dock.style.setProperty("--at",n);light(n)}
 function dockHome(){if(!held?.on)dockTo(stops.findIndex(b=>b.dataset.go===view))}
 dock.addEventListener("pointerdown",e=>{
-  if(!e.isPrimary||e.button)return;const q=dock.getBoundingClientRect(),w=(q.width-8)/STOPS,x=e.clientX-q.left-4,mine=dockAt>=0&&Math.floor(x/w)===dockAt;
-  held={id:e.pointerId,x:e.clientX,left:q.left+4,w,grip:mine?x-dockAt*w:w/2,mine,on:false,near:dockAt};
+  if(!e.isPrimary||e.button)return;const q=dock.getBoundingClientRect(),w=(q.width-10)/STOPS,x=e.clientX-q.left-5,mine=dockAt>=0&&Math.floor(x/w)===dockAt;
+  held={id:e.pointerId,x:e.clientX,left:q.left+5,w,grip:mine?x-dockAt*w:w/2,mine,on:false,near:dockAt};
 });
 dock.addEventListener("pointermove",e=>{
   if(!held||e.pointerId!==held.id)return;
@@ -1415,7 +1550,7 @@ $("file").onchange=async e=>{
 /* ---------- home page cards ---------- */
 const fanCards={},fan=$("fan");let fanAt=1+Math.floor(Math.random()*(fan.children.length-2));
 $("dots").innerHTML="<i></i>".repeat(fan.children.length);
-function fanText(){const b=fan.children[fanAt],v=fanCards[b.dataset.card];$("fanName").textContent=b.dataset.name;$("fanCost").textContent=v?show(v):"";[...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===fanAt))}
+function fanText(){const b=fan.children[fanAt],v=fanCards[b.dataset.card];$("fanName").textContent=b.dataset.name;$("fanCost").textContent=v?show(v):"";[...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===fanAt));if(root.dataset.ready)glowHere()}
 const fanTo=(i,smooth)=>{const b=fan.children[i];fan.scrollTo({left:b.offsetLeft+b.offsetWidth/2-fan.clientWidth/2,behavior:smooth&&!calm()?"smooth":"instant"})};
 /* sizes follow the finger: 0 in the middle of the row, 1 for the cards next to it */
 function fanMove(){if(!fan.clientWidth)return;const mid=fan.scrollLeft+fan.clientWidth/2;let at=0,min=1e9;
@@ -1505,7 +1640,7 @@ function slide(dx,glide){
 }
 async function move(d,rest){
   const n=deck?.[place+d];if(!n||moving)return;
-  moving=true;const id=visit,el=dlg.querySelector(".reel"),card=getCard(n.card_id).catch(()=>null);
+  moving=true;glow(n.image);const id=visit,el=dlg.querySelector(".reel"),card=getCard(n.card_id).catch(()=>null);
   dlg.querySelector(".big").style.transform="";if(rest)el.classList.add("gone");
   el.offsetWidth;slide(-d*(el.offsetWidth+16),!calm());dlg.firstElementChild.classList.add("leaving");
   await new Promise(f=>setTimeout(f,calm()?0:260));await card;
@@ -1520,7 +1655,33 @@ async function move(d,rest){
 const TICK=c=>"switch" in HTMLInputElement.prototype&&matchMedia("(pointer:coarse)").matches?`<input type="checkbox" switch class="tick ${c}" data-solo ${c==="low"?"checked":""} tabindex="-1" aria-hidden="true">`:"";
 let quiet=false; /* the last gesture changed nothing, so it shouldn't tick */
 /* the colour older Safari and Android give the bar with the clock */
-const tint=()=>{document.querySelector('meta[name="theme-color"]').content="#FFFFFF"};
+const tint=()=>{document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue("--bg").trim()};
+/* the light behind everything takes its colour from a card: the open one, or the best one on the page */
+let lit="";
+function glow(u){
+  const box=$("amb");u=safeImg(u)?img(u):"";if(!u||u===lit)return;lit=u;const im=new Image();
+  im.onload=()=>{if(lit!==u)return;const[a,b]=box.children,next=a.classList.contains("on")?b:a,old=next===a?b:a;next.style.backgroundImage=`url("${u}")`;next.classList.add("on");old.classList.remove("on")};im.src=u;
+}
+const best=l=>l.reduce((a,i)=>safeImg(i.image)&&(value(i)||0)>(a?value(a)||0:-1)?i:a,null)?.image;
+function glowHere(){
+  if(dlg.open)return;
+  if(view==="scan"&&!hits)glow(fan.children[fanAt].querySelector("img").src.replace(/\/(high|low)\.webp$/,""));
+  else if(view==="browse"&&setOpen)glow(setOpen.glow);
+  else if(view==="browse")glow(browseGlow);
+  else glow(best(items));
+}
+let browseGlow="";
+/* colour schemes. Dark needs no name on the page, the others are looked up in the styles */
+const LOOKS=["dark","light","ocean","forest","berry","ember"];
+function setLook(t,keep){
+  if(!LOOKS.includes(t))t="dark";
+  const put=()=>{if(t==="dark")delete root.dataset.theme;else root.dataset.theme=t;tint();const x=document.querySelector(`#looks [value=${t}]`);if(x)x.checked=true};
+  if(keep)store.set("np_colour",t);
+  if(keep&&!calm()&&document.startViewTransition)document.startViewTransition(put);else put();
+}
+setLook(store.get("np_colour","dark"));$("looks").onchange=e=>{setLook(e.target.value,true);buzz()};
+addEventListener("storage",e=>{if(e.key==="np_colour")setLook(store.get("np_colour","dark"))});
+document.addEventListener("error",e=>{const t=e.target;if(t.matches?.(".cover img")){const alt=t.dataset.alt;if(alt){t.removeAttribute("data-alt");t.src=alt;return}const c=t.closest(".cover"),k=c.dataset.set;t.remove();if(!c.querySelector("img")&&!covers[k])coverSeen.observe(c)}},true);
 /* solo: only the card shows, the details are pulled down out of view */
 let solo=false;
 const phone=()=>!matchMedia("(min-width:820px)").matches;
@@ -1530,7 +1691,7 @@ const travel=()=>{const st=dlg.querySelector(".stage"),t=st.offsetHeight+(parseF
   dlg.style.setProperty("--d",d+"px");dlg.style.setProperty("--t",t+"px");dlg.style.setProperty("--th",(dlg.querySelector(".info>:is(.chips,.market,.shops,.paid,.link)")?.offsetTop||90)+"px");return d};
 const sizes=new ResizeObserver(()=>{if(dlg.open&&!drag&&!solo&&phone())travel()});
 function setSolo(on,ease=true){solo=on;dlg.classList.toggle("solo",on);pull(on?1:0,ease);if(on&&dlg.open&&dlg.querySelector(".info").contains(document.activeElement))dlg.focus({preventScroll:true})}
-dlg.addEventListener("close",()=>{tint();if(dlg.open)return;visit++;openNo++;deck=null;place=-1;moving=false;drag=null});
+dlg.addEventListener("close",()=>{tint();if(dlg.open)return;glowHere();visit++;openNo++;deck=null;place=-1;moving=false;drag=null});
 dlg.addEventListener("scroll",()=>{const h=dlg.querySelector(".head");dlg.classList.toggle("past",!!h&&phone()&&!solo&&h.getBoundingClientRect().bottom<64)},{passive:true});
 dlg.addEventListener("pointerdown",e=>{
   if(!e.isPrimary){if(drag?.on==="y")setSolo(drag.solo);else if(drag?.on)slide(0,true);drag=null;return}
@@ -1679,7 +1840,7 @@ async function openCard(ref,startKey,list=null){
       if(here)move(deck[place+1]?1:-1,rest);else{place=rest.indexOf(deck[place]);deck=rest;draw()}
     };
   };
-  draw();arrive=false;dlg.scrollTop=0;if(dlg.open){if(wait)sidesIn()}else{dlg.showModal();tint();dlg.focus({preventScroll:true});dlg.scrollTop=0;takeOff()}
+  draw();glow(c.image);arrive=false;dlg.scrollTop=0;if(dlg.open){if(wait)sidesIn()}else{dlg.showModal();tint();dlg.focus({preventScroll:true});dlg.scrollTop=0;takeOff()}
   for(const d of[1,-1]){const n=deck?.[place+d];if(n)getCard(n.card_id).catch(()=>{})}
   return true;
 }
@@ -2024,9 +2185,9 @@ function drawChart(total){
   const d=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),line=p.map((x,i)=>(i?"L":"M")+X(x.t).toFixed(1)+" "+Y(x.v).toFixed(1)).join("");
   box.innerHTML=`${age>30?`<div class="range" role="group" aria-label="Time shown">${[[30,"30 days"],[90,"90 days"],[0,"All"]].map(([n,l])=>`<button data-span="${n}" aria-pressed="${n===span}">${l}</button>`).join("")}</div>`:""}
     <div class="chart" role="img" aria-label="Value from ${d(t0)}, ${esc(money(p[0].v))}, to today, ${esc(money(total))}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    ${[hi,(hi+lo)/2,lo].map(v=>`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E7E7EA"/><text x="0" y="${Y(v)+4}">${esc(lab(v))}</text>`).join("")}
-    <path d="${line}L${X(t1).toFixed(1)} ${H-B}L${X(t0).toFixed(1)} ${H-B}Z" fill="#FFCB2B" fill-opacity=".28"/><path d="${line}" fill="none" stroke="#17171A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${X(t1)}" cy="${Y(p[p.length-1].v)}" r="5" fill="#17171A" stroke="#fff" stroke-width="2"/><g class="hair" hidden><line y1="${T}" y2="${H-B}" stroke="#5C5C63"/><circle r="5" fill="#17171A" stroke="#fff" stroke-width="2"/></g>
+    ${[hi,(hi+lo)/2,lo].map(v=>`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="0" y="${Y(v)+4}">${esc(lab(v))}</text>`).join("")}
+    <path d="${line}L${X(t1).toFixed(1)} ${H-B}L${X(t0).toFixed(1)} ${H-B}Z" style="fill:var(--sun)" fill-opacity=".28"/><path d="${line}" fill="none" style="stroke:var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${X(t1)}" cy="${Y(p[p.length-1].v)}" r="5" style="fill:var(--ink);stroke:var(--panel)" stroke-width="2"/><g class="hair" hidden><line y1="${T}" y2="${H-B}" style="stroke:var(--soft)"/><circle r="5" style="fill:var(--ink);stroke:var(--panel)" stroke-width="2"/></g>
     <text x="${L}" y="${H-4}">${d(t0)}</text><text x="${W}" y="${H-4}" text-anchor="end">Today</text></svg><div class="tipbox" hidden></div></div>
     <details class="more"><summary>Show the numbers</summary><table class="nums"><tr><th>Day</th><th>Value</th></tr>${[...p].reverse().map(x=>`<tr><td>${d(x.t)}</td><td>${esc(money(x.v))}</td></tr>`).join("")}</table></details>`;
   box.querySelectorAll("[data-span]").forEach(b=>b.onclick=()=>{span=+b.dataset.span;drawChart(total)});
@@ -2065,7 +2226,7 @@ function album(list,priced=true){
 }
 
 /* ---------- set progress ---------- */
-let setOpen=null,setShow=40,setLang="en",setFind="",setSide="all";
+let setOpen=null,setShow=40,setLang="en",setFind="";
 const inMain=(no,off)=>/^\d+$/.test(no)&&+no>=1&&+no<=off;
 const setSize=s=>s?.cardCount?.official||s?.cardCount?.total||0;
 function ownedBySet(){const m=new Map();for(const i of items){const[l,id,no]=refSet(i.card_id),k=l+"|"+id;if(!m.has(k))m.set(k,new Set());m.get(k).add(no)}return m}
@@ -2091,7 +2252,7 @@ function setWorth(l,s){
 const whole=eur=>{const v=conv(eur,"EUR");return v>=100?money(Math.round(v)).replace(/[.,]00(?!\d)/,""):money(v)};
 const worthText=w=>!w?"":!w.n?"No price":(w.n<w.of*.8?"at least ":"")+whole(w.eur);
 const BYSET={done:"Most complete",new:"Newest first",old:"Oldest first",worth:"Highest value",cheap:"Lowest value"};
-let mineBy="done",allBy="new";
+let allBy="new";
 /* rows are {l,s,have}; whatever has no date or no price goes last */
 function sortSets(rows,by){
   const k=rows.map((r,i)=>({r,i,g:progress(r.have,r.s),d:cameOut(r.l,r.s.id),w:setWorth(r.l,r.s)?.eur||0})),last=(a,b)=>!a-!b;
@@ -2101,25 +2262,41 @@ function sortSets(rows,by){
 /* cards inside a set */
 const INSET={no:"By number",high:"Highest price",low:"Lowest price",name:"A to Z"};let cardsBy="no";
 const setPick=(id,by,no,names=BYSET,what="sets")=>`<label class="pick"><span aria-hidden="true">${names[by]}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="${id}" aria-label="Sort the ${what} by">${Object.entries(names).filter(([k])=>k!==no).map(([k,t])=>`<option value="${k}" ${k===by?"selected":""}>${t}</option>`).join("")}</select></label>`;
-const setRow=({l,s,have})=>{const g=progress(have,s),y=cameOut(l,s.id).slice(0,4),w=worthText(setWorth(l,s));return`<button class="setrow" data-set="${esc(l+"|"+s.id)}"><span><b>${esc(s.name)}</b><em>${g.off?have.size?`${g.n} of ${g.off}`:g.off+" cards":!have.size?"":have.size===1?"1 card":have.size+" cards"}</em></span><small><span>${y?y+", ":""}${esc(s.id)}, ${esc(langName(l))}${g.off&&g.extra?`, plus ${g.extra} special`:""}</span><i>${esc(w)}</i></small>${have.size?`<div class="meter"><i style="width:${g.off?Math.min(100,g.n/g.off*100):0}%"></i></div>`:""}</button>`};
+/* the best cards of a set stand on its cover */
+const covers={};
+const topNos=(l,id)=>!priceList||l==="ko"?[]:Object.entries(priceList[isWest(l)?"w":"e"][id]||{}).filter(([no,n])=>n>0&&!twin(l,id,no)).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([no])=>no);
+function stars(l,s){
+  if(covers[l+"|"+s.id])return covers[l+"|"+s.id];
+  const m=/^(https:\/\/assets\.tcgdex\.net\/.+)\/logo$/.exec(s.logo||"");return m?topNos(l,s.id).slice(0,3).map(no=>m[1]+"/"+no):[];
+}
+/* a set that is too new to have its pictures linked: look its best cards up one by one once it comes into view */
+const spare=new Map();const coverSeen=new IntersectionObserver(es=>es.forEach(async e=>{
+  if(!e.isIntersecting)return;const el=e.target;coverSeen.unobserve(el);const k=el.dataset.set,[l,id]=k.split("|"),nos=topNos(l,id);if(!nos.length||covers[k])return;
+  const u=[];for(const no of nos){const a=await artFor(makeRef(l,id+"-"+no)).catch(()=>null),x=a&&[a.first,a.shop].find(safeImg);if(x){u.push(x);if(x!==a.shop&&safeImg(a.shop))spare.set(x,a.shop)}if(u.length===3)break}if(!u.length)return;covers[k]=u;
+  document.querySelectorAll(`[data-set="${CSS.escape(k)}"] .pic`).forEach(p=>p.innerHTML=coverPics(u));if(document.querySelector("#allSets .cover")===el){browseGlow=u[0];glowHere()}
+}),{rootMargin:"200px"});
+const coverPics=c=>{const im=(u,k)=>`<img class="${k}"${spare.has(u)?` data-alt="${img(spare.get(u),"high")}"`:""} alt="" loading="lazy" decoding="async" src="${img(u,"high")}">`;return c.length?im(c[0],"bk")+(c[1]?im(c[1],"ca l"):"")+(c[2]?im(c[2],"ca r"):"")+im(c[0],"ca"):""};
+const seekCovers=()=>document.querySelectorAll("#setbox .cover:not(:has(img))").forEach(e=>coverSeen.observe(e));
+const ringOf=g=>{const p=g.off?Math.min(1,g.n/g.off):0;return`<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" stroke-dasharray="${(94.25*p).toFixed(1)} 95" transform="rotate(-90 18 18)"/></svg>`};
+const setRow=({l,s,have},n)=>{const g=progress(have,s),c=stars(l,s),hue=[...s.id].reduce((h,x)=>h*31+x.charCodeAt(0),7)%360;
+  return`<button class="cover" style="--h:${hue}" data-set="${esc(l+"|"+s.id)}"><span class="pic">${coverPics(c)}</span><span class="tx"><span><b>${esc(s.name)}</b><small>${n!==-1&&(allBy==="worth"||allBy==="cheap")?esc(worthText(setWorth(l,s)))||"&nbsp;":g.n?`${g.n} of ${g.off}`:have.size?plural(have.size,"card")+" of yours":[cameOut(l,s.id).slice(0,4),g.off&&g.off+" cards"].filter(Boolean).join(", ")}</small></span>${g.n?ringOf(g):""}</span></button>`};
 /* our Korean list has no dates, but the codes follow the eras: M, SV, S, SM, XY, BW, DP */
 const era=id=>/^M/.test(id)?0:/^SV/i.test(id)?1:/^SM/i.test(id)?3:/^S/.test(id)?2:/^(xy|cp|x30|y30)/i.test(id)?4:/^bw/.test(id)?5:6;
 const newestKo=a=>[...a].sort((x,y)=>era(x.id)-era(y.id)||/^[A-Za-z]+\d/.test(y.id)-/^[A-Za-z]+\d/.test(x.id)||y.id.localeCompare(x.id,"en",{numeric:true}));
 let setTurn=0;const pickName=(el,by)=>el.parentNode.querySelector("span").textContent=BYSET[by];
 async function drawSets(box){
   if(setOpen)return drawSet(box);
-  box.innerHTML=`<h1 class="lede">Browse sets</h1><p class="muted" style="margin-top:4px">The price is for one of every card in the set.</p>
-    <div class="seg" role="group" aria-label="Sets shown"><button data-side="all" aria-pressed="${setSide==="all"}">All sets</button><button data-side="mine" aria-pressed="${setSide==="mine"}">Your sets</button></div>
-    <div id="mySets" style="margin-top:12px" ${setSide==="mine"?"":"hidden"}>${skRows(4)}</div>
-    <div id="everySet" ${setSide==="all"?"":"hidden"}><div class="combo" style="margin-top:16px"><label class="pick"><span aria-hidden="true" id="setLangNow">${LANGS[setLang][1].toUpperCase()}</span><select id="setLang" aria-label="Language of the sets">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===setLang?"selected":""}>${v[0]}</option>`).join("")}</select></label><input id="setFind" type="search" placeholder="Find a set" aria-label="Find a set" value="${esc(setFind)}"></div><div class="bhead" style="margin-top:8px"><p id="setCount" role="status"></p>${setPick("allBy",allBy,"done")}</div><div id="allSets" class="rows"></div></div>`;
-  box.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{setSide=b.dataset.side;box.querySelectorAll("[data-side]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("mySets").hidden=setSide!=="mine";$("everySet").hidden=setSide!=="all";placeMarks()});
+  box.innerHTML=`<div class="top"><h1>Browse</h1><div class="icons"><button id="setSeek" aria-label="Find a set" aria-expanded="${!!setFind}">${ICON.search}</button></div></div>
+    <div class="combo" id="setSeekBox" style="margin-top:14px" ${setFind?"":"hidden"}><input id="setFind" type="search" placeholder="Find a set" aria-label="Find a set" value="${esc(setFind)}"></div>
+    <div id="mySets"></div><div class="sec"><h2>All sets</h2><div class="pills"><label class="pick"><span aria-hidden="true" id="setLangNow">${LANGS[setLang][1].toUpperCase()}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="setLang" aria-label="Language of the sets">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===setLang?"selected":""}>${v[0]}</option>`).join("")}</select></label>${setPick("allBy",allBy,"done")}</div></div><p class="sr" id="setCount" role="status"></p><div id="allSets" class="covers"></div>`;
+  $("setSeek").onclick=()=>{const b=$("setSeekBox"),on=b.hidden;b.hidden=!on;$("setSeek").setAttribute("aria-expanded",on);if(on)$("setFind").focus();else if(setFind){setFind=$("setFind").value="";$("setFind").oninput({target:$("setFind")})}};
   const have=ownedBySet(),mine=$("mySets"),el=$("allSets");let list=null,own=null;
   const prices=priceList?Promise.resolve():getPrices().then(p=>{priceList=p},()=>{}),late=by=>(by==="worth"||by==="cheap")&&!priceList;
   const showAll=()=>{
     if(!list||!el.isConnected)return;const f=setFind.trim().toLowerCase(),hit=f?list.filter(r=>(r.s.name+" "+r.s.id+" "+cameOut(r.l,r.s.id).slice(0,4)).toLowerCase().includes(f)):list;
-    el.classList.toggle("by-worth",allBy==="worth"||allBy==="cheap");$("setCount").textContent=hit.length===1?"1 set":hit.length+" sets";
-    el.innerHTML=(late(allBy)?'<p class="note" role="alert">Today’s prices didn’t load, so the sets can’t be sorted by value right now.</p>':"")+(sortSets(hit,allBy).slice(0,setShow).map(setRow).join("")+(hit.length>setShow?'<button class="btn small soft" id="setMore" style="margin-top:14px">Show more</button>':"")||'<p class="muted" style="margin-top:12px">No set matches that.</p>');
-    if($("setMore"))$("setMore").onclick=()=>{setShow+=60;showAll()};
+    {const c=stars(hit[0]?.l,hit[0]?.s||{});if(c[0]){browseGlow=c[0];glowHere()}}$("setCount").textContent=hit.length===1?"1 set":hit.length+" sets";
+    el.innerHTML=(late(allBy)?'<p class="note" role="alert">Today’s prices didn’t load, so the sets can’t be sorted by value right now.</p>':"")+(sortSets(hit,allBy).slice(0,setShow).map(setRow).join("")+(hit.length>setShow?'<button class="btn small soft glass" id="setMore">Show more</button>':"")||'<p class="muted" style="margin-top:12px">No set matches that.</p>');
+    seekCovers();if($("setMore"))$("setMore").onclick=()=>{setShow+=60;showAll()};
   };
   const all=async()=>{const l=setLang,my=++setTurn;list=null;el.innerHTML=skRows(6);$("setCount").textContent="";
     try{const got=l==="ko"?newestKo(await getSets(l)):[...await getSets(l)].reverse();await newDates(l,got).catch(()=>{});if(late(allBy))await prices;
@@ -2127,18 +2304,14 @@ async function drawSets(box){
     catch{if(el.isConnected&&my===setTurn)el.innerHTML='<p class="note bad" role="alert">The sets didn’t load. Check your connection and open this page again.</p>'}};
   const showMine=()=>{
     if(!own||!mine.isConnected)return;
-    if(!$("mineRows")){
-      mine.innerHTML=`${own.length>1?`<div class="bhead"><p>${own.length} sets</p>${setPick("mineBy",mineBy)}</div>`:""}<div id="mineRows"></div>`;
-      if($("mineBy"))$("mineBy").onchange=async e=>{mineBy=e.target.value;pickName(e.target,mineBy);if(late(mineBy))await prices;showMine()};
-    }
-    $("mineRows").className="rows"+(mineBy==="worth"||mineBy==="cheap"?" by-worth":"");$("mineRows").innerHTML=sortSets(own,mineBy).map(setRow).join("");
+    mine.innerHTML=`<div class="sec" style="margin-top:22px"><h2>Your sets</h2></div><div class="mine">${sortSets(own,"done").map(r=>setRow(r,-1)).join("")}</div>`;seekCovers();
   };
   prices.then(()=>{if(priceList){showAll();showMine()}});
   $("setLang").onchange=e=>{setLang=e.target.value;$("setLangNow").textContent=LANGS[setLang][1].toUpperCase();setShow=40;all()};
   $("allBy").onchange=async e=>{allBy=e.target.value;pickName(e.target,allBy);setShow=40;if(late(allBy)){el.innerHTML=skRows(6);await prices}showAll()};
   $("setFind").oninput=e=>{setFind=e.target.value;setShow=40;showAll()};const first=all();
   if(loading)return first;
-  if(!have.size){mine.innerHTML='<p class="muted" style="margin-top:8px">Sets you have cards from show up here, with how many you’ve got and which ones are missing.</p>';return first}
+  if(!have.size){return first}
   const ls=[...new Set([...have.keys()].map(k=>k.split("|")[0]))],lists={};
   await Promise.all([loadDates().catch(()=>{}),...ls.map(async l=>lists[l]=await getSets(l).catch(()=>[]))]);
   own=(await Promise.all([...have].map(async([k,h])=>{const[l,id]=k.split("|"),s=lists[l].find(x=>x.id===id)||await getSet(id,l).catch(()=>null);return s&&{l,s:{...s,id},have:h}}))).filter(Boolean);
@@ -2150,7 +2323,7 @@ async function drawSet(box){
     box.innerHTML=`<button class="back" id="setBack">${ICON.back}All sets</button><div class="sk" style="height:32px;width:62%;margin:12px 0 40px"></div>${skCards(9,"sheet9")}`;$("setBack").onclick=shutSet;
     try{const[s,all]=await Promise.all([getSet(id,l),getSets(l).catch(()=>[]),loadDates().catch(()=>{})]);if(!s)throw 0;const m=all.find(x=>x.id===id);o.name=s.name||m?.name||id;o.meta=s.cardCount?s:m;o.cards=s.cards||[]}
     catch{if(setOpen===o&&box.isConnected)box.innerHTML=box.firstElementChild.outerHTML+'<p class="note bad" role="alert">This set didn’t load. Check your connection and try again.</p>';return}
-    getPrices().then(p=>{priceList=p;for(const c of o.cards){const e=listed(p,{...c,lang:l});if(e)c.eur=e}o.priced=true;if(setOpen===o&&view==="browse")drawBrowse()}).catch(()=>{});
+    {const c=stars(l,{...o.meta,id})[0]||o.cards.map(c=>c.image).find(Boolean);if(c){o.glow=c;glowHere()}}getPrices().then(p=>{priceList=p;for(const c of o.cards){const e=listed(p,{...c,lang:l});if(e)c.eur=e}o.priced=true;if(setOpen===o&&view==="browse")drawBrowse()}).catch(()=>{});
     if(setOpen!==o||!box.isConnected)return;
   }
   const by={};for(const i of items){const[a,b,no]=refSet(i.card_id);if(a===l&&b===id&&!by[no])by[no]=i}
@@ -2508,7 +2681,7 @@ function render(all){
   if(view==="binder"){if(starting)loading=true;all?drawBinder():softBinder();refreshPrices();if(tab==="trade")refreshTrade()}if(view==="browse"){if(starting)loading=true;all?drawBrowse():softBrowse()}if(view==="share")drawShared();
   /* a half filled in form is left alone */
   if(view==="account"&&(all||user||recovering||![...$("accBox").querySelectorAll("form input")].some(i=>i.value)))drawAccount();
-  if(view==="admin")drawAdmin();
+  if(view==="admin")drawAdmin();if(begun)glowHere();
 }
 /* Every page is a step the back button knows. y is how far down it was left. */
 const place0=()=>({v:view,t:tab,...(view==="browse"&&setOpen?{s:{l:setOpen.l,id:setOpen.id,step:setOpen.step}}:{})});
@@ -2533,7 +2706,7 @@ function go(v,back){
   if(v!=="scan"&&stream)camOff();if(v==="admin")loadAdmin();render(true);
   if(moved){scrollTo(0,back?.y||0);if(!calm()&&!noFade)$("v-"+v).animate([{opacity:0,transform:"translateY(10px)"},{}],{duration:240,easing:EASE})}
   else if(begun&&!back)scrollTo({top:0,behavior:calm()?"auto":"smooth"});
-  begun=true;
+  begun=true;root.dataset.ready=1;glowHere();
 }
 addEventListener("popstate",e=>{
   if(popping){if(!guard){const st=place0();queue.unshift(()=>history.replaceState(st,""))}popped();return}
