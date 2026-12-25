@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-69+RJDWv0emDDKoPz3M+sDwwJJu1M8j7pZoCSCFGQfE=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-RL8Etx2pvXdy/ysJKicZHcguqQWgsIPSMCDajsmQAaE=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -736,6 +736,9 @@ textarea.field{border-radius:22px;padding:14px 20px;min-height:130px;resize:vert
 :root{--clock:calc(env(safe-area-inset-top)*1.36)}
 header{padding-top:var(--clock)}
 .fan{--w:clamp(118px,(100svh - 516px - env(safe-area-inset-top))*.727,min(60vw,252px))}[data-home=in] .fan{--w:clamp(124px,(100svh - 452px - env(safe-area-inset-top)*2)*.727,min(60vw,252px))}
+/* the set's name on a card opens the set */
+.toset{position:relative;display:inline-flex;align-items:center;gap:1px;max-width:100%;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;vertical-align:baseline}
+.toset svg{flex:none;width:18px;height:18px;stroke-width:2.2;color:var(--soft)}.toset::after{content:"";position:absolute;inset:-9px -8px}.toset:active{opacity:.6}
 </style>
 </head>
 <body>
@@ -802,7 +805,7 @@ header{padding-top:var(--clock)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-2157";
+const BUILD="20261225-2218";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1808,7 +1811,7 @@ async function openCard(ref,startKey,list=null){
       <div class="reel">${side(-2)}${side(-1)}<div class="big ${!photo&&shiny(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" ${later(img(c.image,"high"))}>`:esc(c.name)}</div>${side(1)}${side(2)}</div>
       <div class="own">${back?`<button id="trail">${ICON.back}Back to ${esc(back.name)}</button>`:""}${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
     <button class="peek" data-solo="" aria-label="Show price and details"></button>${TICK("top")}${TICK("low")}
-    <div class="info"><button class="grab" data-solo="1" aria-label="Show only the card"></button><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted">${esc(c.set?.name)}, ${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
+    <div class="info"><button class="grab" data-solo="1" aria-label="Show only the card"></button><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted from">${c.set?.name?`<button class="toset" data-set="${esc(refSet(c.ref).slice(0,2).join("|"))}" aria-label="${esc(c.set.name)}, open this set"><span>${esc(c.set.name)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 7 5 5-5 5"/></svg></button> `:""}${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
     ${remark?`<p class="muted remark">${esc(remark)}</p>`:""}
     <p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}</button>`).join("")}</div>`:""}
@@ -1828,6 +1831,7 @@ async function openCard(ref,startKey,list=null){
     sizes.disconnect();for(const q of[".stage",".head"])sizes.observe(dlg.querySelector(q));
     dlg.scrollTop=top;const ch=dlg.querySelector(".chips");if(ch){ch.scrollLeft=keep;if(fresh&&sel){const b=ch.children[sel];ch.scrollLeft=b.offsetLeft-(ch.clientWidth-b.offsetWidth)/2}}fresh=false;
     if(openFacts.has("graph"))drawGraph(v);wireFacts(c,v,openFacts,kept,()=>({ref:c.ref,key:vs[sel].key,list:deck,shot,name:fullName(c.lang,c.name),top:dlg.scrollTop}));
+    if(dlg.querySelector(".toset"))dlg.querySelector(".toset").onclick=()=>dlg.close();
     if($("trail"))$("trail").onclick=()=>{const t=trail.pop();shot=t.shot;openCard(t.ref,t.key,t.list)};
     const big=dlg.querySelector(".big");
     big.onpointermove=e=>{if(moving||drag?.on||(many&&e.pointerType!=="mouse"))return;const r=big.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;big.style.setProperty("--x",x*100+"%");big.style.setProperty("--y",y*100+"%");if(!matchMedia("(prefers-reduced-motion:reduce)").matches)big.style.transform=`perspective(700px) rotateY(${(x-.5)*22}deg) rotateX(${(.5-y)*22}deg)`};
@@ -2163,7 +2167,7 @@ const setTab=t=>{
 };
 /* the sets have a page of their own, and a set opens on top of the list */
 function openSet(l,id){
-  const o={l,id,f:"all"};
+  const o={l,id,f:"all"};if(view==="browse"&&setOpen?.l===l&&setOpen.id===id)return; /* already there, under the card */
   if(view!=="browse"){setOpen=o;go("browse")}else{leaveMark();o.step=!setOpen;setOpen=o;newStep();drawBrowse();scrollTo(0,0);slideIn(1)}
 }
 const slideIn=d=>{if(!calm())$("setbox").animate([{opacity:0,transform:`translateX(${d*28}px)`},{}],{duration:260,easing:EASE})};
