@@ -78,3 +78,7 @@ The font in `fonts/` is Instrument Sans, copyright 2022 The Instrument Sans Proj
 ---
 
 The pull rates shown on cards and sets are estimates from the TCGplayer Authentication Center, published in the series "Pokémon TCG Pull Rates" by Peter Day (https://www.tcgplayer.com/content/series/pokémon-tcg-pull-rates). Each one links to its article. The number of cards per rarity comes from the TCGdex cards database.
+
+---
+
+PSA 10 prices are by PokeInvest (https://www.pokeinvest.io), from completed sales. They are looked up card by card by a server function, are not part of this repository, and are shown with a link to PokeInvest.

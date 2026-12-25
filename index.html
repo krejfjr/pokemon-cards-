@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-J/SGkbCZxQXcZvFW8TVZtrdhUwKOtXhALjlFrvb7A4U=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1e5B79ENHwga6R2k/9HXMG3k2dnPtzDnFPZ52uUhIiw=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -494,6 +494,7 @@ details.more summary{cursor:pointer;padding:12px 0;font-weight:600}
 .verdict b{display:block;font-size:21px;letter-spacing:-.02em;line-height:1.200}.verdict span{color:var(--soft);font-size:15px}
 .dlg>.heart{right:auto;left:12px}
 .heart svg{transition:fill .16s}.heart[aria-pressed=true] svg{fill:var(--sun);stroke:var(--ink)}
+.psa{overflow:clip}.psa .shops{margin:0}.psa p{font-size:15px;margin:-6px 0 14px}.psa a,#admPsa a,footer p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .paid{margin-top:14px}
 .paid form{display:flex;gap:8px;align-items:center}
 .paid .field{min-width:0;flex:1;min-height:50px}
@@ -612,7 +613,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
   <div class="prefs" id="prefs"><label class="money"><span>Currency</span><span class="now" aria-hidden="true"><span id="curNow">£ Pounds</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span><select id="cur"><option value="GBP">£ Pounds</option><option value="EUR">€ Euros</option><option value="USD">$ US dollars</option></select></label>
   <button data-go="admin" id="navAdmin" hidden><span>Admin</span><svg viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></svg></button></div></section>
 <section id="v-admin" class="wrap" hidden></section>
-<footer class="wrap muted"><p>Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</p><button class="link" id="privacy">Privacy</button></footer>
+<footer class="wrap muted"><p>Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. PSA 10 prices by <a href="https://www.pokeinvest.io" target="_blank" rel="noopener">PokeInvest</a>. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</p><button class="link" id="privacy">Privacy</button></footer>
 </main>
 
 <dialog autofocus tabindex="-1" id="cam" aria-label="Scan a card">
@@ -633,7 +634,7 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261224-2213";
+const BUILD="20261225-1504";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -910,8 +911,12 @@ const entry=(c,v,photo)=>({card_id:c.ref,variant_key:v.key,variant_label:v.label
 const firstPriced=vs=>vs.find(v=>v.price_eur!=null||v.price_usd!=null)||vs[0];
 const words=s=>String(s).replace(/-/g," ");
 const TYPE={normal:"Normal",holo:"Holo",reverse:"Reverse holo"};
+/* How far a version is from the ordinary card: 9 for ones that never count. The server function that looks up
+   PSA 10 prices (regular in rules.ts) uses the same rule, because those prices are for the ordinary card only */
+const offOf=v=>/^reverse$/i.test(v.type)||/1st|shadowless/.test([v.subtype,...(v.stamp||[])].join())||(v.size&&v.size.toLowerCase()!=="standard")?9:(v.stamp?.length?1:0)+(v.subtype&&v.subtype!=="unlimited"?1:0);
+const plainOf=vs=>vs.reduce((a,v)=>v.off<(a?.off??9)?v:a,null);
 function variants(c){
-  let list=(c.variants_detailed||[]).map(v=>({type:String(v.type).toLowerCase(),p:v.pricing,id:v.thirdParty?.cardmarket,extra:[v.subtype,...(v.stamp||[]),v.size&&v.size.toLowerCase()!=="standard"?v.size:null,v.foil].filter(Boolean)}));
+  let list=(c.variants_detailed||[]).map(v=>({type:String(v.type).toLowerCase(),p:v.pricing,id:v.thirdParty?.cardmarket,off:offOf(v),extra:[v.subtype,...(v.stamp||[]),v.size&&v.size.toLowerCase()!=="standard"?v.size:null,v.foil].filter(Boolean)}));
   if(!list.length)list=Object.entries({normal:"normal",holo:"holo",reverse:"reverse"}).filter(([k])=>c.variants&&c.variants[k]).map(([k])=>({type:k,p:c.pricing,extra:[]}));
   if(!list.length)list=[{type:"normal",p:c.pricing,extra:[]}];
   /* the ordinary version comes first: reverse holos can cost many times as much */
@@ -922,7 +927,7 @@ function variants(c){
   for(const v of list){
     const key=[v.type,...v.extra].join("|").slice(0,80);if(seen.has(key))continue;seen.add(key);
     const label=(TYPE[v.type]||words(v.type))+(v.extra.length?", "+v.extra.map(words).join(", "):"");
-    const o={key,label:label.slice(0,120),...priceOf(v.type,v.p,only)};o.cm=[o.cm,v.id,whole].find(n=>/^\d+$/.test(n))||null;out.push(o);
+    const o={key,label:label.slice(0,120),off:v.off??(v.type==="reverse"?9:0),...priceOf(v.type,v.p,only)};o.cm=[o.cm,v.id,whole].find(n=>/^\d+$/.test(n))||null;out.push(o);
   }
   return out;
 }
@@ -1071,6 +1076,27 @@ async function rankByName(list,read,L=lang){
 }
 /* ---------- prices for search results ---------- */
 /* The search itself comes without prices, so they come from a list of all cards that is rebuilt once a day */
+/* PSA 10 prices of English cards. The server looks each one up at PokeInvest and keeps it; only cards worth
+   about ten or more are asked for. gradedOff is set when the server says that prices aren't switched on */
+const graded=new Map();let gradedOff=false;
+const psaFor=(c,vs,v)=>!gradedOff&&c.lang==="en"&&v===plainOf(vs)&&Math.max(v.price_eur||0,v.price_usd||0)>=10;
+function askGraded(ref){
+  if(!graded.has(ref)){
+    const job={v:null};graded.set(ref,job);
+    job.wait=(async()=>{
+      const r=await fetch(SUPABASE_URL+"/functions/v1/graded",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({card:ref})});
+      if(!r.ok)throw new Error("graded");
+      const a=await r.json();if(a.on===false)gradedOff=true;job.v=a.usd>0?a:null;
+    })().catch(()=>graded.delete(ref));
+  }
+  return graded.get(ref);
+}
+function psaRow(ref){
+  const g=graded.get(ref)?.v;if(!g)return"";
+  const when=g.last?new Date(g.last+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
+  const how=g.sales>1?`Middle of ${g.sales} sales${g.days?` in ${g.days} days`:""}.`:`One sale${when?`, on ${when}`:""}.`;
+  return`<dl class="shops"><div><dt>Graded PSA 10</dt><dd>${esc(money(conv(+g.usd,"USD")))}</dd></div></dl><p class="muted">${esc(how)} <a href="https://www.pokeinvest.io" target="_blank" rel="noopener">Prices by PokeInvest</a></p>`;
+}
 const PRICES=SUPABASE_URL+"/storage/v1/object/public/site/prices.json",priceBox={};
 const readPrices=async t=>{const r=await fetch(PRICES+"?t="+t);const p=r.ok&&await r.json();if(!p?.w||!p.e||!p.at)throw new Error("prices");return p};
 async function newPrices(){
@@ -1590,7 +1616,7 @@ async function openCard(ref,startKey,list=null){
     <p class="muted">${none?(c.lang==="ko"&&!c.pricing?"":"Neither shop lists a price for this version."):"Average market price"}${own?`${none?"":"."} You have ${own.qty}.`:""}</p>
     ${vs.length>1?`<div class="chips" role="group" aria-label="Version">${vs.map((x,i)=>`<button class="chip" data-v="${i}" aria-pressed="${i===sel}">${esc(x.label)}<b>${esc(show(x))}</b></button>`).join("")}</div>`:""}
     ${v.cm?`<a class="market" href="https://www.cardmarket.com/en/Pokemon/Products?idProduct=${v.cm}" target="_blank" rel="noopener noreferrer">Buy on Cardmarket<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5 6 18"/></svg><span class="sr">, opens in a new tab</span></a>${!isWest(c.lang)&&c.lang!=="ja"?`<p class="muted market-note">This opens the Japanese version, so check the language before you buy.</p>`:""}`:""}
-    ${none?"":`<dl class="shops">${v.was?`<div><dt>30-day average</dt><dd>${esc(money(conv(v.was,"EUR")))}</dd></div>`:""}${v.low?`<div><dt>Lowest offer</dt><dd>${esc(money(conv(v.low,"EUR")))}</dd></div>`:""}<div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
+    ${none?"":`<dl class="shops">${v.was?`<div><dt>30-day average</dt><dd>${esc(money(conv(v.was,"EUR")))}</dd></div>`:""}${v.low?`<div><dt>Lowest offer</dt><dd>${esc(money(conv(v.low,"EUR")))}</dd></div>`:""}<div><dt>Cardmarket, Europe</dt><dd>${v.price_eur!=null?fmt(v.price_eur,"EUR"):"No price"}</dd></div><div><dt>TCGplayer, US</dt><dd>${v.price_usd!=null?fmt(v.price_usd,"USD"):"No price"}</dd></div></dl>`}<div class="psa" id="psa">${psaFor(c,vs,v)?psaRow(c.ref):""}</div>${c.note?`<p class="muted" style="margin-top:14px;font-size:15px">${esc(c.note)}</p>`:""}
     ${own&&user?`<div class="paid" id="paid">${own.paid==null?'<button class="link" id="paidAdd">Add what you paid</button>':`<button class="link" id="paidAdd">You paid ${esc(fmt(+own.paid,own.paid_cur))}${own.qty>1?" each":""}</button>${value(own)!=null&&paidOf(own)!=null?`<br>${chg((value(own)-paidOf(own))*own.qty,paidOf(own)>0?value(own)/paidOf(own)-1:null)}`:""}`}</div>`:""}
     ${facts(c,vs,openFacts)}
     ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
@@ -1598,6 +1624,10 @@ async function openCard(ref,startKey,list=null){
     if(fresh&&first&&lowSrc&&safeImg(c.image)&&!photo)dlg.querySelector(".big").style.background=`url("${lowSrc}") 0 0/100% 100%`;
     if(!fresh&&cost0!==show(v)&&!calm())dlg.querySelector(".head .price").animate([{opacity:0,transform:"translateY(8px)"},{}],{duration:220,easing:EASE});
     dlg.querySelectorAll(".reel img").forEach(i=>{const o=had.get(i.src);if(o){had.delete(i.src);o.alt=i.alt;i.replaceWith(o)}});
+    if(psaFor(c,vs,v)&&!psaRow(c.ref))askGraded(c.ref).wait.then(()=>{
+      const el=$("psa"),h=my===openNo&&dlg.open&&vs[sel]===v&&el&&!el.innerHTML?psaRow(c.ref):"";if(!h)return;
+      el.innerHTML=h;if(!calm())el.animate([{height:0,opacity:0},{height:el.offsetHeight+"px",opacity:1}],{duration:260,easing:EASE});
+    });
     sizes.disconnect();for(const q of[".stage",".head"])sizes.observe(dlg.querySelector(q));
     dlg.scrollTop=top;const ch=dlg.querySelector(".chips");if(ch){ch.scrollLeft=keep;if(fresh&&sel){const b=ch.children[sel];ch.scrollLeft=b.offsetLeft-(ch.clientWidth-b.offsetWidth)/2}}fresh=false;
     wireFacts(c,openFacts,kept,()=>({ref:c.ref,key:vs[sel].key,list:deck,shot,name:fullName(c.lang,c.name),top:dlg.scrollTop}));
@@ -2373,6 +2403,25 @@ async function loadAdmin(more){
   if(o.error||a.error){adm.err="This didn’t load. Check your connection and try again."}
   else{adm.over=o.data;adm.total=a.data.total;adm.rows=more?adm.rows.concat(a.data.rows):a.data.rows}
   if(view==="admin")drawAdmin();
+  if(!more)sb.rpc("psa_status").then(({data})=>{if(my!==admSeq||!isAdmin||!data)return;adm.psa=data;if(view==="admin")drawPsa()});
+}
+/* PSA 10 prices need a free key from PokeInvest. The server gets and keeps it; this page never sees it */
+function drawPsa(note="",ask=false){
+  const el=$("admPsa"),s=adm.psa;if(!el||!s)return;
+  el.innerHTML=`<h2>PSA 10 prices</h2>`+(s.on?`<p class="muted" style="margin-top:8px">On. ${plural(+s.priced,"card")} with a price so far, ${s.used} of 1,000 lookups used this month.</p>`
+    :`<p class="muted" style="margin-top:8px;max-width:60ch">Off. They come from PokeInvest, which gives you 1,000 free lookups a month. Turning this on sends your email address to them, and their <a href="https://www.pokeinvest.io/terms" target="_blank" rel="noopener">terms</a> apply.</p>
+    ${ask?`<form class="auth" id="psaForm" style="max-width:420px"><label><span>Key from PokeInvest</span><input class="field" id="psaKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pk_" required></label><button class="btn">Save key</button></form>`:`<button class="btn small" id="psaOn" style="margin-top:14px">Turn on</button>`}`)+(note?`<p class="note bad" role="alert" style="margin-top:14px">${esc(note)}</p>`:"");
+  const go=async(b,key)=>{
+    busy(b,true);
+    try{
+      const{data}=await sb.auth.getSession(),r=await fetch(SUPABASE_URL+"/functions/v1/graded",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+data.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({setup:true,...(key?{key}:{})})});
+      if(r.ok){gradedOff=false;graded.clear();adm.psa={...s,on:true};drawPsa();toast("PSA 10 prices are on");return}
+      const e=(await r.json().catch(()=>({}))).error;
+      drawPsa(e==="no_key"?"PokeInvest didn’t send a key back. If one arrives in your email, put it in here.":e==="bad_key"?"That isn’t a PokeInvest key. It starts with pk_.":"That didn’t work. Try again.",e==="no_key"||e==="bad_key");
+    }catch{drawPsa("That didn’t work. Check your connection and try again.",ask)}
+  };
+  if($("psaOn"))$("psaOn").onclick=e=>go(e.currentTarget);
+  if($("psaForm"))$("psaForm").onsubmit=e=>{e.preventDefault();go(e.target.querySelector("button"),$("psaKey").value.trim())};
 }
 function drawAdmin(){
   const el=$("v-admin");if(!isAdmin){el.innerHTML="";return}
@@ -2382,7 +2431,7 @@ function drawAdmin(){
   if(!$("admList")){
     el.innerHTML=`<div class="panelpage" style="max-width:none"><h1>Admin</h1></div><dl class="stats" id="admStats"></dl>
       <div class="block"><h2>Accounts</h2><form class="combo" id="admForm" role="search" style="margin-top:12px;max-width:560px"><input id="admQ" type="search" placeholder="Search by email" aria-label="Search accounts by email" enterkeyhint="search"><button class="go" aria-label="Search">${ICON.search}</button></form><div id="admList"></div></div>
-      <div class="block" id="admTop"></div>`;
+      <div class="block" id="admTop"></div><div class="block" id="admPsa"></div>`;drawPsa();
     $("admForm").onsubmit=e=>{e.preventDefault();adm.q=$("admQ").value.trim();loadAdmin()};
     $("admQ").value=adm.q;$("admQ").oninput=e=>{if(!e.target.value&&adm.q){adm.q="";loadAdmin()}};
   }
@@ -2486,7 +2535,7 @@ $("privacy").onclick=()=>openSheet("Privacy",`<div class="plain">
   <div><b>Without an account</b><p>Your cards stay on this device.</p></div>
   <div><b>Scanning</b><p>Cards are read on your phone. A photo is only sent to the site if you save it with a card.</p></div>
   <div><b>Who can see it</b><p>The site owner can see your email, when you joined and last signed in, and how many cards you have and their value. Other people see your cards only if you share your link.</p></div>
-  <div><b>Other services</b><p>To work, the page loads from GitHub and gets card data and pictures from TCGdex and TCGplayer, exchange rates from Frankfurter and the card reader from jsDelivr. As with any website, they can see your internet address.</p></div>
+  <div><b>Other services</b><p>To work, the page loads from GitHub and gets card data and pictures from TCGdex and TCGplayer, exchange rates from Frankfurter and the card reader from jsDelivr. PSA 10 prices are fetched by our own server, so PokeInvest doesn’t see your address. As with any website, they can see your internet address.</p></div>
   <div><b>No ads, no tracking</b><p>Only what keeps you signed in and your settings are stored in your browser.</p></div>
   <div><b>Deleting</b><p>“Delete account” on the account page removes everything straight away.</p></div></div>`);
 /* ---------- a newer version of the site ---------- */
