@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cDm+5heZEileTGbazSzqA2VjA4DzA7RV+EFUK/bsID0=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7lyydWI7qfxvuZ8yshpjvF9IIRF3+rfHlGNF6mtRe5c=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -381,18 +381,21 @@ img[data-src]{opacity:0}.fly .sk{animation:none}.fly .side{opacity:0}.land .fly 
 @media(max-width:819.98px){
  #dlg{--solo:0;--w0:min(60vw,38dvh,320px);--w1:round(down,min(100vw - 24px,(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.7273,560px),1px);
   --drop:calc(max((100dvh - var(--w1)*1.375)/2,72px + env(safe-area-inset-top)) - 16px - env(safe-area-inset-top))}
- /* While the card moves (.full) it is laid out at its full size and scaled, so the move is pure transform, which the phone
-    does without the page. At rest it has its real size at both ends. --z0 is small width by full width; lift() works it out,
-    because Safari gets tan(atan2()) of two lengths wrong. */
- #dlg{--z0:.64;--zoom:calc(var(--z0) + (1 - var(--z0))*var(--solo));--grow:calc((var(--w1) - var(--w0))*1.375)}
- .big{width:var(--w0);cursor:pointer}.zoom{margin:0 -20px}
- #dlg.full{--gap:round(16px/var(--z0),1px)}#dlg.full .big{width:var(--w1)}
- #dlg.full .zoom{margin-bottom:calc(var(--grow)*-1);transform-origin:50% 0;transform:translateY(calc(var(--drop)*var(--solo))) scale(var(--zoom));will-change:transform}
+ /* A move only slides and scales layers that are already drawn, so the first frame comes at once. Anything that has to be
+    drawn anew waits until it has landed (rest): then .full lays the card out at the size it was scaled to. --z0 is small width
+    by full width, worked out in travel(), because Safari gets tan(atan2()) of two lengths wrong. */
+ #dlg{--z0:.64;--zoom:calc(1 + (1/var(--z0) - 1)*var(--solo));--grow:calc((var(--w1) - var(--w0))*1.375);--glide:.44s cubic-bezier(.4,.1,.12,1)}
+ #dlg.full{--zoom:calc(var(--z0) + (1 - var(--z0))*var(--solo));--gap:round(16px/var(--z0),1px)}
+ .probe{position:absolute;visibility:hidden;width:var(--w1);height:var(--w0)}
+ .big{width:var(--w0);cursor:pointer}#dlg.full .big{width:var(--w1)}
+ .zoom{margin:0 -20px;transform-origin:50% 0;transform:translateY(calc(var(--drop)*var(--solo))) scale(var(--zoom));will-change:transform}
+ #dlg.full .zoom{margin-bottom:calc(var(--grow)*-1)}
  .stage{overflow:clip visible}
- .own{opacity:calc(1 - var(--solo)*2.5);transform:translateY(calc((var(--drop) + var(--grow))*var(--solo)))}
+ .own{opacity:calc(1 - var(--solo)*2.5);transform:translateY(calc((var(--drop) + var(--grow))*var(--solo)));will-change:transform,opacity}
  .info{transform:translateY(calc(var(--d,60dvh)*var(--solo)));padding-top:26px;will-change:transform}
- .buy{transform:translateY(calc(var(--d,60dvh)*var(--solo)));z-index:1}
- #dlg.ease :is(.zoom,.info,.buy,.own){transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .2s}
+ .buy{transform:translateY(calc(var(--d,60dvh)*var(--solo)));z-index:1;will-change:transform}
+ .heart,.head{opacity:calc(1 - var(--solo)*1.4);will-change:opacity}
+ #dlg.ease :is(.zoom,.info,.buy){transition:transform var(--glide)}#dlg.ease .own{transition:transform var(--glide),opacity .2s}#dlg.ease :is(.heart,.head){transition:opacity .3s}
  .grab,.peek{display:block;border:0;padding:0;cursor:pointer}
  .grab{position:absolute;top:0;left:50%;width:140px;height:26px;margin-left:-70px;background:none}
  .grab::before{content:"";position:absolute;top:10px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:#D9D9DE}
@@ -423,10 +426,7 @@ img[data-src]{opacity:0}.fly .sk{animation:none}.fly .side{opacity:0}.land .fly 
  #dlg.solo{overflow:hidden}
  #dlg.solo .stage,#dlg.solo .stage *,.peek{touch-action:pinch-zoom}
  #dlg.solo .peek{visibility:visible}
- #dlg.solo :is(.own,.buy,.heart){visibility:hidden}
- #dlg .heart{transition:opacity .2s}#dlg.solo .heart{opacity:0}#dlg.solo.ease .heart{transition:opacity .2s,visibility 0s .2s}
- #dlg.solo.ease :is(.own,.buy){transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .2s,visibility 0s .42s}
- #dlg .info>:not(.grab){transition:opacity .2s}#dlg.solo .info>:not(.grab){opacity:0;visibility:hidden}#dlg.solo.ease .info>:not(.grab){transition:opacity .22s .06s,visibility 0s .3s}
+ #dlg.solo :is(.info,.own,.buy,.heart){pointer-events:none}
 }
 
 /* sign-up sheet */
@@ -674,7 +674,7 @@ header .wrap{padding-right:20px}
 @media(max-width:819.98px){
  #dlg,#dlg::backdrop{background:none}
  /* Safari leaves a strip under the card page: it continues the panel */
- body::after{content:"";position:fixed;z-index:-1;inset:auto 0 -150px;height:210px;background:var(--panel);opacity:0;transition:opacity .12s;pointer-events:none}html:not(.mv):has(#dlg[open]:not(.solo)) body::after{opacity:1}html:has(#dlg[open]){background:var(--bg)}
+ body::after{content:"";position:fixed;z-index:-1;inset:auto 0 -150px;height:210px;background:var(--panel);opacity:0;transition:opacity .12s;pointer-events:none}html:not(.mv):has(#dlg[open]) body::after{opacity:1}html:has(#dlg[open]){background:var(--bg)}
  .fly::before{display:none}
  :is(header,main){transition:opacity .16s}html.mv:has(#dlg[open]:not(.land)) :is(header,main){opacity:0}
  .topbar{background:var(--panel)}.topbar{background:linear-gradient(180deg,var(--g1),var(--g1));-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 .5px 0 var(--line)}
@@ -821,7 +821,7 @@ html:has(#cam[open]) #edge{background-color:#000}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261225-2346";
+const BUILD="20261226-0009";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1677,7 +1677,7 @@ dlg.gone=()=>{
 /* shown while a card is still on its way: the picture is already here, the rest is grey shapes */
 function preview(name){
   const src=origin?.querySelector("img")?.currentSrc||"";
-  fill(dlg,`<div class="dlg"><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="stage"><div class="zoom"><div class="reel"><div class="big">${src?`<img decoding="sync" alt="" src="${esc(src)}">`:""}</div></div></div><div class="own" style="min-height:44px"></div></div>
+  fill(dlg,`<div class="dlg"><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="stage"><i class="probe"></i><div class="zoom"><div class="reel"><div class="big">${src?`<img decoding="sync" alt="" src="${esc(src)}">`:""}</div></div></div><div class="own" style="min-height:44px"></div></div>
     <div class="info" role="status"><span class="sr">Loading</span>${name?`<div class="head"><h2>${name}</h2></div>`:'<div class="sk" style="height:32px;width:58%"></div>'}<div class="sk" style="height:16px;width:44%;margin-top:14px"></div><div class="sk" style="height:16px;width:34%;margin-top:9px"></div><div class="sk" style="height:56px;margin-top:26px;border-radius:16px"></div><div class="sk" style="height:16px;margin-top:30px"></div><div class="sk" style="height:16px;margin-top:22px"></div></div></div>`);
 }
 const shiny=k=>/^(holo|reverse)/.test(k);
@@ -1744,6 +1744,7 @@ const pull=(f,ease)=>{dlg.classList.toggle("ease",!!ease);dlg.style.setProperty(
 /* how far the details have to travel to leave the screen */
 const travel=()=>{const t=dlg.querySelector(".stage").offsetHeight,d=Math.max(80,innerHeight-t+dlg.scrollTop-(dlg.querySelector(".peek")?.offsetHeight||28)); /* the handle stays in view */
   dlg.style.setProperty("--d",d+"px");dlg.style.setProperty("--t",t+"px");dlg.style.setProperty("--th",(dlg.querySelector(".info>:is(.chips,.market,.costs,.paid,.link)")?.offsetTop||90)+"px");
+  {const p=getComputedStyle(dlg.querySelector(".probe")),z=parseFloat(p.height)/parseFloat(p.width);if(z>0)dlg.style.setProperty("--z0",z.toFixed(5))}
   /* the invisible switch over the top of the details leaves a hole for the name of the set */
   const i=dlg.querySelector(".info").getBoundingClientRect(),h=hole();dlg.style.setProperty("--hole",h?`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${[[h[0],h[1]],[h[2],h[1]],[h[2],h[3]],[h[0],h[3]],[h[0],h[1]]].map(([x,y])=>`${Math.round(x-i.left)}px ${Math.round(y-i.top)}px`).join()})`:"none");return d};
 const hole=()=>{const r=dlg.querySelector(".toset")?.getBoundingClientRect();return r&&[r.left-8,r.top-9,r.right+8,r.bottom+9]};
@@ -1755,12 +1756,10 @@ const seat=()=>{const b=dlg.querySelector(".buy"),i=dlg.querySelector(".info");i
 matchMedia("(min-width:820px)").addEventListener("change",()=>{seat();if(solo)setSolo(false,false)});
 const sizes=new ResizeObserver(()=>{if(dlg.open&&!drag&&!solo&&phone())travel()});
 let landing=0;
-/* .full comes on before a move and goes when the details are back */
-const lift=()=>{clearTimeout(landing);const b=dlg.querySelector(".big");if(!b||!phone()||dlg.classList.contains("full"))return;
-  const wide=()=>parseFloat(getComputedStyle(b).width),small=wide();dlg.classList.remove("ease");dlg.classList.add("full");dlg.style.setProperty("--z0",(small/wide()).toFixed(5));dlg.querySelector(".zoom").getBoundingClientRect()};
-const rest=()=>{clearTimeout(landing);if(!solo&&!drag)dlg.classList.remove("full","ease")};
+/* the card has arrived: what would have made the move stutter is done now */
+const rest=()=>{clearTimeout(landing);if(drag?.on==="y"||!dlg.querySelector(".zoom"))return;const on=solo&&phone();dlg.classList.remove("ease");dlg.classList.toggle("full",on);dlg.classList.toggle("solo",on);dlg.querySelectorAll(".info,.own,.buy,.heart").forEach(x=>x.inert=on)};
 dlg.addEventListener("transitionend",e=>{if(e.propertyName==="transform"&&e.target.matches(".zoom"))rest()});
-function setSolo(on,ease=true){const was=solo;if(on||ease)lift();if(!on){if(ease)landing=setTimeout(rest,520);else dlg.classList.remove("full")}solo=on;dlg.classList.toggle("solo",on);pull(on?1:0,ease);if(was!==on)pastHead();if(on&&dlg.open&&document.activeElement?.closest(".info,.buy"))dlg.focus({preventScroll:true})}
+function setSolo(on,ease=true){const was=solo;clearTimeout(landing);solo=on;pull(on?1:0,ease);if(ease&&!calm())landing=setTimeout(rest,560);else rest();if(was!==on)pastHead();if(on&&dlg.open&&document.activeElement?.closest(".info,.buy"))dlg.focus({preventScroll:true})}
 dlg.addEventListener("close",()=>{tint();if(dlg.open)return;glowHere();visit++;openNo++;deck=null;place=-1;moving=false;drag=null});
 dlg.addEventListener("scroll",pastHead,{passive:true});
 dlg.addEventListener("pointerdown",e=>{
@@ -1791,7 +1790,7 @@ dlg.addEventListener("pointermove",e=>{
       else{drag=null;return}
     }
     dlg.querySelector(".big").style.transform="";try{dlg.setPointerCapture(e.pointerId)}catch{}
-    if(drag.on==="y"){lift();drag.base=soloNow();drag.far=travel();drag.y0=e.clientY;dlg.classList.remove("solo")}
+    if(drag.on==="y"){clearTimeout(landing);drag.base=soloNow();drag.far=travel();drag.y0=e.clientY;dlg.classList.remove("solo")}
   }
   if(drag.on==="s"){const now=performance.now();drag.v=(e.clientY-(drag.ly??drag.y))/Math.max(1,now-(drag.lt??drag.t));drag.ly=e.clientY;drag.lt=now;dlg.scrollTop=drag.from-dy;return}
   if(drag.on==="y"){drag.dy=e.clientY-drag.y0;const past=(drag.solo?-drag.dy:drag.dy)>Math.min(drag.far*.25,32);if(past!==drag.past){drag.past=past;buzz()}pull(Math.min(1,Math.max(0,drag.base+drag.dy/drag.far)));return}
@@ -1844,7 +1843,7 @@ async function openCard(ref,startKey,list=null){
     const remark=photo?"":!safeImg(c.image)?"No picture of this card yet":isClose(c.image)?"Similar card, we don’t have a picture of yours":f?`The picture is in ${f}, your card is ${l}`:"";
     dlg.dataset.ref=c.ref;dlg.dataset.key=v.key;const cost0=dlg.querySelector(".head .price")?.textContent;
     fill(dlg,`<div class="dlg ${many?"deck":""} ${arrive?wait?"arrive anew":"arrive":""}"><button class="round heart" id="wish" aria-pressed="${!!wished(c.ref)}" aria-label="On your wishlist">${ICON.heart}</button><button class="round" data-close aria-label="Close">${ICON.x}</button><div class="topbar" aria-hidden="true"><span>${esc(c.name)}</span><b>${none?"":esc(show(v))}</b></div><div class="stage">
-      <div class="zoom"><div class="reel">${side(-2)}${side(-1)}<div class="big ${!photo&&shiny(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" ${later(img(c.image,"high"))}>`:esc(c.name)}</div>${side(1)}${side(2)}</div></div>
+      <i class="probe"></i><div class="zoom"><div class="reel">${side(-2)}${side(-1)}<div class="big ${!photo&&shiny(v.key)&&safeImg(c.image)?"holo":""}" data-shop="${c.shop&&!photo?img(c.shop,"high"):""}">${photo?`<img decoding="sync" alt="Your ${esc(c.name)} card" src="${photo}">`:safeImg(c.image)?`<img decoding="sync" alt="${esc(c.name)} card" ${later(img(c.image,"high"))}>`:esc(c.name)}</div>${side(1)}${side(2)}</div></div>
       <div class="own">${back?`<button id="trail">${ICON.back}Back to ${esc(back.name)}</button>`:""}${many?`<p class="count">${place+1} of ${deck.length}</p>`:""}${photo?`<button id="mine">${ICON.photo}Change photo</button><button id="orig">Original picture</button>`:`${scan?`<button id="useScan">${ICON.scan}Use my scan</button>`:""}<button id="mine">${ICON.photo}Add your own photo</button>`}</div></div>
     <button class="peek" data-solo="" aria-label="Show price and details"></button>${TICK("top")}${TICK("low")}
     <div class="info"><button class="grab" data-solo="1" aria-label="Show only the card"></button><div class="head"><h2 id="dlgName">${named(c.lang,c.name)}</h2><p class="price ${none?"nil":""}">${esc(show(v))}</p></div><p class="muted from">${c.set?.name?`<button class="toset" data-set="${esc(refSet(c.ref).slice(0,2).join("|"))}" aria-label="${esc(c.set.name)}, open this set"><span>${esc(c.set.name)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 7 5 5-5 5"/></svg></button> `:""}${esc(c.localId)}${c.set?.cardCount?.official?"/"+esc(c.set.cardCount.official):""}${c.lang!=="en"?", "+esc(langName(c.lang)):c.rarity?", "+esc(c.rarity.toLowerCase()):""}</p>
@@ -1857,7 +1856,7 @@ async function openCard(ref,startKey,list=null){
     ${facts(c,vs,openFacts)}
     ${own&&!deck?`<button class="link bad" id="rem">Remove ${own.qty>1?"one":"it"} from binder</button>`:""}
     <div class="buy"><div>${own&&deck?`<button class="btn take" id="rem">Remove${own.qty>1?" one":""}</button><button class="btn sun" id="add">Add another</button>`:`<div class="step"><button data-q="-1" aria-label="One fewer">−</button><output>${qty}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn sun" id="add">Add to binder</button>`}</div>${user?"":"<p>You’ll need an account to save cards. It’s free.</p>"}</div></div></div>`);
-    seat();if(solo)travel();if(fresh&&first&&lowSrc&&safeImg(c.image)&&!photo)dlg.querySelector(".big").style.background=`url("${lowSrc}") 0 0/100% 100%`;
+    seat();if(solo){travel();rest()}if(fresh&&first&&lowSrc&&safeImg(c.image)&&!photo)dlg.querySelector(".big").style.background=`url("${lowSrc}") 0 0/100% 100%`;
     if(!fresh&&cost0!==show(v)&&!calm())dlg.querySelector(".head .price").animate([{opacity:0,transform:"translateY(8px)"},{}],{duration:220,easing:EASE});
     dlg.querySelectorAll(".reel img").forEach(i=>{const o=had.get(i.src);if(o){had.delete(i.src);o.alt=i.alt;i.replaceWith(o)}});
     const psa=psaFor(c,vs,v);if(psa&&!psaRow(psa))askGraded(psa).wait.then(()=>{
