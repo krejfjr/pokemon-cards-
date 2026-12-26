@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7lyydWI7qfxvuZ8yshpjvF9IIRF3+rfHlGNF6mtRe5c=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Uy2Sq7yT65ljlh/LjakqjQouPRpdy4JdzFehWwcsD70=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -821,7 +821,7 @@ html:has(#cam[open]) #edge{background-color:#000}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261226-0009";
+const BUILD="20261226-0845";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -1168,7 +1168,7 @@ async function fillOne(el){
   const it=items.find(i=>i.card_id===ref&&i.image!==u);if(it)patch(it,{image:u}).catch(()=>{});
 }
 document.addEventListener("error",e=>{
-  const t=e.target;if(t.tagName!=="IMG"||t.id==="still")return;
+  const t=e.target;if(t.tagName!=="IMG"||t.id==="still"||t.matches(".cover img"))return;
   const art=t.closest(".art"),big=t.closest(".big");
   if(big?.dataset.shop&&t.src!==big.dataset.shop){t.src=big.dataset.shop;return}
   const ref=art&&t.closest("[data-card]")?.dataset.card;if(art)art.querySelector(".pn")?.remove();t.remove();
@@ -1736,7 +1736,8 @@ function setLook(t,keep){
 }
 setLook(store.get("np_colour","dark"));$("looks").onchange=e=>{setLook(e.target.value,true);buzz()};
 addEventListener("storage",e=>{if(e.key==="np_colour")setLook(store.get("np_colour","dark"))});
-document.addEventListener("error",e=>{const t=e.target;if(t.matches?.(".cover img")){const alt=t.dataset.alt;if(alt){t.removeAttribute("data-alt");t.src=alt;return}const c=t.closest(".cover"),k=c.dataset.set;t.remove();if(!c.querySelector("img")&&!covers[k])coverSeen.observe(c)}},true);
+/* a picture on a cover that doesn't exist: look for cards that have one, once */
+const recover=new Set();document.addEventListener("error",e=>{const t=e.target;if(!t.matches?.(".cover img"))return;const c=t.closest(".cover"),k=c.dataset.set;t.remove();if(!recover.has(k)){recover.add(k);delete covers[k];coverSeen.observe(c)}},true);
 /* solo: only the card shows, the details are pulled down out of view */
 let solo=false;
 const phone=()=>!matchMedia("(min-width:820px)").matches;
@@ -2416,18 +2417,29 @@ const INSET={no:"By number",high:"Highest price",low:"Lowest price",name:"A to Z
 const setPick=(id,by,no,names=BYSET,what="sets")=>`<label class="pick"><span aria-hidden="true">${names[by]}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="${id}" aria-label="Sort the ${what} by">${Object.entries(names).filter(([k])=>k!==no).map(([k,t])=>`<option value="${k}" ${k===by?"selected":""}>${t}</option>`).join("")}</select></label>`;
 /* the best cards of a set stand on its cover */
 const covers={};
-const topNos=(l,id)=>!priceList||l==="ko"?[]:Object.entries(priceList[isWest(l)?"w":"e"][id]||{}).filter(([no,n])=>n>0&&!twin(l,id,no)).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([no])=>no);
+const topNos=(l,id)=>!priceList||l==="ko"?[]:Object.entries(priceList[isWest(l)?"w":"e"][id]||{}).filter(([no,n])=>n>0&&!twin(l,id,no)).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([no])=>no);
 function stars(l,s){
   if(covers[l+"|"+s.id])return covers[l+"|"+s.id];
   const m=/^(https:\/\/assets\.tcgdex\.net\/.+)\/logo$/.exec(s.logo||"");return m?topNos(l,s.id).slice(0,3).map(no=>m[1]+"/"+no):[];
 }
-/* a set that is too new to have its pictures linked: look its best cards up one by one once it comes into view */
-const spare=new Map();const coverSeen=new IntersectionObserver(es=>es.forEach(async e=>{
-  if(!e.isIntersecting)return;const el=e.target;coverSeen.unobserve(el);const k=el.dataset.set,[l,id]=k.split("|"),nos=topNos(l,id);if(!nos.length||covers[k])return;
-  const u=[];for(const no of nos){const a=await artFor(makeRef(l,id+"-"+no)).catch(()=>null),x=a&&[a.first,a.shop].find(safeImg);if(x){u.push(x);if(x!==a.shop&&safeImg(a.shop))spare.set(x,a.shop)}if(u.length===3)break}if(!u.length)return;covers[k]=u;
-  document.querySelectorAll(`[data-set="${CSS.escape(k)}"] .pic`).forEach(p=>p.innerHTML=coverPics(u));if(document.querySelector("#allSets .cover")===el){browseGlow=u[0];glowHere()}
-}),{rootMargin:"200px"});
-const coverPics=c=>{const im=(u,k)=>`<img class="${k}"${spare.has(u)?` data-alt="${img(spare.get(u),"high")}"`:""} alt="" loading="lazy" decoding="async" src="${img(u,"high")}">`;return c.length?im(c[0],"bk")+(c[1]?im(c[1],"ca l"):"")+(c[2]?im(c[2],"ca r"):"")+im(c[0],"ca"):""};
+/* Everywhere else the best cards are looked up once the set comes into view: the most expensive ones first, and where no
+   prices exist the secret cards, then those with a special name. Only a picture that really loads is used. */
+const loads=u=>new Promise(f=>{const i=new Image();i.onload=()=>f(i.naturalWidth>60);i.onerror=()=>f(false);i.src=img(u,"high")});
+async function bestCards(l,id){
+  const nos=topNos(l,id),out=nos.map(no=>({ref:makeRef(l,id+"-"+no)}));if(out.length>5)return out;
+  const x=await getSet(id,l).catch(()=>null),off=+x?.cardCount?.official||0,rank=c=>{const n=parseInt(c.localId)||0;return(l==="ko"&&priceList&&listed(priceList,{...c,lang:l})||0)*1e3+(off&&n>off?100:0)+(/(ex|EX|GX|V|VMAX|VSTAR)$/.test(c.name)?50:0)};
+  const all=(x?.cards||[]).map((c,i)=>({ref:c.ref||makeRef(l,c.id),image:c.image,r:rank(c),i})).sort((a,b)=>b.r-a.r||(a.r>=100?b.i-a.i:a.i-b.i));
+  for(const c of all)if(!out.some(o=>o.ref===c.ref))out.push(c);return out.slice(0,18);
+}
+const pictureOf=async c=>{const a=safeImg(c.image)?{first:c.image}:await artFor(c.ref).catch(()=>null);for(const u of[a?.first,a?.shop])if(safeImg(u)&&await loads(u))return u;
+  if(a&&!a.shop&&safeImg(c.image)){const s=(await artFor(c.ref).catch(()=>null))?.shop;if(safeImg(s)&&await loads(s))return s}return null};
+const coverSeen=new IntersectionObserver(es=>es.forEach(async e=>{
+  if(!e.isIntersecting)return;const el=e.target;coverSeen.unobserve(el);const k=el.dataset.set,[l,id]=k.split("|");if(!pricesDone||covers[k]||coverBusy.has(k))return;coverBusy.add(k);
+  try{const u=[],list=await bestCards(l,id);for(let i=0;i<list.length&&u.length<3;i+=3)for(const x of await Promise.all(list.slice(i,i+3).map(pictureOf)))if(x&&u.length<3&&!u.includes(x))u.push(x);
+    if(!u.length)return;covers[k]=u;document.querySelectorAll(`[data-set="${CSS.escape(k)}"] .pic`).forEach(p=>p.innerHTML=coverPics(u));if(document.querySelector("#allSets .cover")?.dataset.set===k){browseGlow=u[0];glowHere()}}
+  finally{coverBusy.delete(k)}
+}),{rootMargin:"500px"});const coverBusy=new Set();let pricesDone=false;
+const coverPics=c=>{const im=(u,k)=>`<img class="${k}" alt="" loading="lazy" decoding="async" src="${img(u,"high")}">`;return c.length?im(c[0],"bk")+(c[1]?im(c[1],"ca l"):"")+(c[2]?im(c[2],"ca r"):"")+im(c[0],"ca"):""};
 const seekCovers=()=>document.querySelectorAll("#setbox .cover:not(:has(img))").forEach(e=>coverSeen.observe(e));
 const ringOf=g=>{const p=g.off?Math.min(1,g.n/g.off):0;return`<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" stroke-dasharray="${(94.25*p).toFixed(1)} 95" transform="rotate(-90 18 18)"/></svg>`};
 const setRow=({l,s,have},n)=>{const g=progress(have,s),c=stars(l,s),hue=[...s.id].reduce((h,x)=>h*31+x.charCodeAt(0),7)%360;
@@ -2458,7 +2470,7 @@ async function drawSets(box){
     if(!own||!mine.isConnected)return;
     mine.innerHTML=`<div class="sec" style="margin-top:22px"><h2>Your sets</h2></div><div class="mine">${sortSets(own,"done").map(r=>setRow(r,-1)).join("")}</div>`;seekCovers();
   };
-  prices.then(()=>{if(priceList){showAll();showMine()}});
+  prices.then(()=>{pricesDone=true;if(priceList){showAll();showMine()}else seekCovers()});
   $("setLang").onchange=e=>{setLang=e.target.value;$("setLangNow").textContent=LANGS[setLang][1].toUpperCase();setShow=40;all()};
   $("allBy").onchange=async e=>{allBy=e.target.value;pickName(e.target,allBy);setShow=40;if(late(allBy)){el.innerHTML=skRows(6);await prices}showAll()};
   $("setFind").oninput=e=>{setFind=e.target.value;$("setClear").hidden=!setFind;setShow=40;showAll()};const first=all();
