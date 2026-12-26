@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Uy2Sq7yT65ljlh/LjakqjQouPRpdy4JdzFehWwcsD70=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5NV8kJORM7jcoTbPPSb/opHvaDeUaL3w1W7BQ0JDMXk=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src 'self' blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -738,7 +738,7 @@ header .wrap{padding-right:20px}
 .prefs button.bad{color:var(--bad)}.prefs>button svg{transform:rotate(-90deg)}.prefs #navAdmin svg{transform:none}.prefs button em{flex:1;text-align:right;font-style:normal;color:var(--soft)}
 textarea.field{border-radius:22px;padding:14px 20px;min-height:130px;resize:vertical;font:inherit;font-size:17px;color:inherit}
 .feet{display:flex;gap:22px}.mail{margin-top:10px}.mail p{white-space:pre-wrap;overflow-wrap:anywhere}.mail small{display:block;margin:8px 0 12px}
-.prefs .fold+.fold{border-top:1px solid var(--line)}
+.prefs .fold+.fold,.prefs .money+.fold{border-top:1px solid var(--line)}
 /* An iPhone lays its own blur over the top of an app on the Home Screen, down into the page, unless a fixed, full-width,
    solid element of more than 10px touches the top edge. Then it paints the strip with the clock in that colour instead. */
 #edge{display:none}
@@ -798,6 +798,7 @@ html:has(#cam[open]) #edge{background-color:#000}
 <section id="v-account" class="wrap" hidden><div id="accBox"></div>
   <div class="prefs" id="prefs"><fieldset class="looks" id="looks"><legend>Colours</legend><div><label style="--l1:#3A3D4D;--l2:#0A0B10;--l3:#FFCB2B"><input type="radio" name="look" value="dark" checked><i></i>Dark</label><label style="--l1:#FFFFFF;--l2:#DFE1E9;--l3:#FFCB2B"><input type="radio" name="look" value="light"><i></i>Light</label><label style="--l1:#1C86C8;--l2:#05111E;--l3:#5CBEFF"><input type="radio" name="look" value="ocean"><i></i>Ocean</label><label style="--l1:#17905F;--l2:#06130E;--l3:#5EDB98"><input type="radio" name="look" value="forest"><i></i>Forest</label><label style="--l1:#A02F90;--l2:#140817;--l3:#FF8AC2"><input type="radio" name="look" value="berry"><i></i>Berry</label><label style="--l1:#C04A26;--l2:#160907;--l3:#FF9A5A"><input type="radio" name="look" value="ember"><i></i>Ember</label></div></fieldset><label class="money"><span>Currency</span><span class="now" aria-hidden="true"><span id="curNow">£ Pounds</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span><select id="cur"><option value="GBP">£ Pounds</option><option value="EUR">€ Euros</option><option value="USD">$ US dollars</option></select></label>
   <label class="money"><span>Card language</span><span class="now" aria-hidden="true"><span class="langlong">Any language</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span><select class="langsel" aria-label="Card language for scanning"></select></label>
+  <details class="fold" data-fold="off"><summary><span>Without internet</span><em id="offNow"></em><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></summary><div class="in"><p class="muted" id="offText"></p></div></details>
   <button data-go="admin" id="navAdmin" hidden><span>Admin</span><em id="admNew"></em><svg viewBox="0 0 24 24"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></svg></button></div></section>
 <section id="v-admin" class="wrap" hidden></section>
 <footer class="wrap muted"><p>Card data and prices from TCGdex, using Cardmarket and TCGplayer. Korean card names from PTCG-database. PSA 10 prices by <a href="https://www.pokeinvest.io" target="_blank" rel="noopener">PokeInvest</a>. Prices are market averages, not offers. Ninepocket is a fan project and isn’t connected to Nintendo or The Pokémon Company.</p><span class="feet"><button class="link" id="privacy">Privacy</button><button class="link" id="help" hidden>Help and contact</button></span></footer>
@@ -821,7 +822,7 @@ html:has(#cam[open]) #edge{background-color:#000}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261226-0845";
+const BUILD="20261226-0928";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -851,7 +852,8 @@ const skRows=n=>`<div class="rows" aria-hidden="true">${'<div class="row"><span 
 /* What a dialog shows is swapped around the message at the bottom, which has to live inside the dialog to be tappable */
 function fill(d,html){for(const c of[...d.childNodes])if(c.id!=="toast")c.remove();d.insertAdjacentHTML("afterbegin",html)}
 let toastT;
-function toast(m,act){
+const NET="You’re offline. Connect to the internet to make changes.";
+function toast(m,act){if(!navigator.onLine&&/Try again\.?$|Check your connection|Couldn’t reach/i.test(m))m=NET;
   const t=$("toast"),host=topDialog()||document.body;clearTimeout(toastT);
   try{t.hidePopover()}catch{}
   t.classList.remove("bye","still");if(t.parentNode!==host)host.append(t);
@@ -1720,7 +1722,7 @@ function glow(u){
 const best=l=>l.reduce((a,i)=>safeImg(i.image)&&(value(i)||0)>(a?value(a)||0:-1)?i:a,null)?.image;
 function glowHere(){
   if(dlg.open)return;
-  if(view==="scan"&&!hits)glow(fan.children[fanAt].querySelector("img").src.replace(/\/(high|low)\.webp$/,""));
+  if(view==="scan"&&!hits&&fan.children[fanAt]?.querySelector("img"))glow(fan.children[fanAt].querySelector("img").src.replace(/\/(high|low)\.webp$/,""));
   else if(view==="browse"&&setOpen)glow(setOpen.glow);
   else if(view==="browse")glow(browseGlow);
   else glow(best(items));
@@ -2090,7 +2092,7 @@ async function putBack(was){
     render();toast("It’s back in your binder");
   }catch{toast("That didn’t work. Scan the card again to add it.")}
 }
-const full=e=>/storage full/.test(e?.message)?"There’s no room for more photos on the site right now. The card can be saved without one.":/binder full/.test(e?.message)?"Your binder is full. It holds 5,000 different cards.":/photos full/.test(e?.message)?"You’ve reached the limit of 400 photos.":"";
+const full=e=>e?.message==="offline"?NET:/storage full/.test(e?.message)?"There’s no room for more photos on the site right now. The card can be saved without one.":/binder full/.test(e?.message)?"Your binder is full. It holds 5,000 different cards.":/photos full/.test(e?.message)?"You’ve reached the limit of 400 photos.":"";
 /* the finger is down for a tenth of a second before a tap counts, enough to have the card ready */
 document.addEventListener("pointerdown",e=>{const b=e.target.closest?.("[data-card]");if(b&&!dlg.open)getCard(b.dataset.card).catch(()=>{})},{passive:true});
 document.addEventListener("click",e=>{
@@ -2103,6 +2105,79 @@ document.addEventListener("click",e=>{
 
 /* ---------- collection ---------- */
 const T="collection_cards";
+/* ---------- a copy on this phone ---------- */
+/* The cards of the person who is signed in are kept in the browser's own database, their pictures by sw.js. What is shown
+   from that copy is marked "kept" until the server has answered. Without internet it can be looked at but not changed. */
+const AUTH_KEY="sb-bzqhchbyvmrntvicycyv-auth-token",hasKey=()=>{try{return!!localStorage.getItem(AUTH_KEY)}catch{return false}};
+let kept=false,live=false,entering=false,edits=0,keepT=0,picJob=0,offAt=[0,0,""];
+const isOff=()=>!navigator.onLine||(kept&&!entering);
+const showOff=()=>document.querySelectorAll(".offtag").forEach(e=>e.hidden=!isOff());
+const shelf=(mode,f)=>new Promise((ok,no)=>{
+  const o=indexedDB.open("ninepocket",1);o.onupgradeneeded=()=>o.result.createObjectStore("own");o.onerror=()=>no(o.error);
+  o.onsuccess=()=>{const d=o.result,t=d.transaction("own",mode),q=f(t.objectStore("own"));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}};
+});
+/* the saved cards of whoever was signed in last on this phone */
+async function restore(){
+  try{
+    const who=JSON.parse(localStorage.getItem(AUTH_KEY))?.user;if(live||!who?.id||(user&&user.id!==who.id))return false;
+    const d=await shelf("readonly",s=>s.get("me"));if(live||d?.id!==who.id||!Array.isArray(d.items)||(user&&user.id!==who.id)||!hasKey())return false;
+    user||=who;items=d.items;wishes=d.wishes||[];days=d.days||[];kept=true;starting=loading=false;loadError="";return true;
+  }catch{return false}
+}
+/* called after every change; the copy is written once things have calmed down */
+function keep(){
+  clearTimeout(keepT);keepT=setTimeout(async()=>{
+    const id=user?.id;if(id&&!kept&&!loading&&!loadError)try{await shelf("readwrite",s=>s.put({id,items,wishes,days,at:Date.now()},"me"));if(user?.id!==id&&!hasKey())forget()}catch{}
+    keepPics();
+  },1500);
+}
+const forget=async()=>{clearTimeout(keepT);picJob++;try{if(!await shelf("readonly",s=>s.get("me")))return;await shelf("readwrite",s=>s.clear());offLine(0,0,"");await askSw({do:"drop"})}catch{}};
+/* The sign-in library waits a minute after it couldn't reach the server. With the internet back it may try at once. */
+const session=async()=>{sb.auth.lastRefreshFailure=null;return(await sb.auth.getSession().catch(()=>null))?.data?.session};
+/* a change needs the server */
+async function canSave(){
+  if(!user)return;
+  if(navigator.onLine&&await session()){edits++;return}
+  throw new Error("offline");
+}
+async function askSw(m,ms=9e4){
+  const w=(await navigator.serviceWorker?.getRegistration())?.active;if(!w)throw new Error("no worker");
+  return new Promise((ok,no)=>{const c=new MessageChannel();c.port1.onmessage=e=>e.data.bad?no(new Error("worker")):ok(e.data.v);setTimeout(no,ms,new Error("slow"));w.postMessage(m,[c.port2])});
+}
+function offLine(n,of,bad){
+  offAt=[n,of,bad];const now=$("offNow"),t=$("offText");if(!now)return;
+  now.textContent=!("serviceWorker"in navigator)?"Not on this browser":bad?"Partly saved":!of?"No cards yet":n<of?`Saving ${n} of ${of}`:`${of} ${of===1?"card":"cards"} saved`;
+  t.textContent=bad==="full"?"This phone is out of space, so some pictures are missing without internet.":"Your cards, their pictures and prices are on this phone, so you can look at them without internet. Scanning, searching and changes need a connection.";
+}
+/* every address the page of a card asks for */
+async function cardData(ref){
+  const at=(l,id)=>API+l+"/cards/"+encodeURIComponent(id),[l,id]=readRef(ref);
+  if(l==="ko"){const k=await koCard(id).catch(()=>null);return k?.ja?[at("ja",k.ja)]:[]}
+  const base=isWest(l)?"en":"ja";return l===base?[at(l,id)]:[at(l,id),at(base,id)];
+}
+/* saves what is missing, small pictures first, and clears out what belongs to cards that are gone */
+async function keepPics(){
+  const my=++picJob,go=()=>my===picJob&&navigator.onLine;if(!go()||kept||loading||loadError||!("serviceWorker"in navigator))return;
+  try{
+    await navigator.serviceWorker.ready;
+    const all=[...[...items].sort(byPrice(false)),...wishes],refs=[...new Set(all.map(i=>i.card_id))];if(!refs.length){if(!user)offLine(0,0,"");await askSw({do:"only",urls:[]});return}
+    const pics=new Map(),of=new Map(),small=[],big=[],data=[],put=(l,u,ref)=>{if(u&&!of.has(u)){of.set(u,ref);l.push(u)}};
+    for(const i of all)if(safeImg(i.image))(pics.get(i.card_id)||pics.set(i.card_id,new Set()).get(i.card_id)).add(i.image);
+    for(const ref of refs){if(!pics.has(ref)){const a=await artFor(ref).catch(()=>null);if(!go())return;pics.set(ref,new Set([a?.first,a?.shop].filter(safeImg)))}
+      for(const u of pics.get(ref)){put(small,img(u),ref);if(big.length<1500)put(big,img(u,"high"),ref)}for(const u of await cardData(ref))put(data,u,ref)}
+    document.querySelectorAll("#fan img").forEach(i=>/^https:/.test(i.src)&&put(big,i.src,""));
+    /* the lists of names and Korean cards these cards need */
+    const ls=new Set(refs.map(x=>readRef(x)[0]));for(const l of ls)if(l!=="en")loadNames(l).catch(()=>{});if([...ls].some(l=>!isWest(l)))loadNames("ja").catch(()=>{});
+    const want=[...small,...data,...big],need=await askSw({do:"missing",urls:want});let bad=[],full=false;
+    const step=async list=>{for(let i=0;i<list.length&&!full;i+=20){if(!go())return false;const a=await askSw({do:"save",urls:list.slice(i,i+20)});bad.push(...a.bad);full=a.full;
+      const open=new Set(list.slice(i+20).map(u=>of.get(u)));offLine(refs.filter(x=>!open.has(x)).length,refs.length,full?"full":"")}return go()};
+    if(!await step(need))return;
+    /* the shop's picture where the card database has none */
+    const more=[];for(const ref of new Set(bad.filter(u=>/webp$/.test(u)).map(u=>of.get(u))))if(ref&&!full){const s=(await artFor(ref).catch(()=>null))?.shop;if(safeImg(s))for(const u of[img(s),img(s,"high")])put(more,u,ref)}
+    if(more.length){want.push(...more);if(!await step(await askSw({do:"missing",urls:more})))return}
+    if(go()){await askSw({do:"only",urls:want});offLine(refs.length,refs.length,full?"full":"")}
+  }catch{}
+}
 const saveGuest=it=>{
   if(store.set("np_guest",items))return;
   if(it?.photo){delete it.photo;if(store.set("np_guest",items)){toast("This device is out of space for photos. Sign in to keep more.");return}}
@@ -2111,31 +2186,36 @@ const saveGuest=it=>{
 /* a card you now have no longer belongs on the wishlist */
 const done=o=>{const w=user&&wished(o.card_id);if(w)dropWish(w).catch(()=>{})};
 async function addItem(o,qty){
+  await canSave();
   const own=items.find(i=>i.card_id===o.card_id&&i.variant_key===o.variant_key);
   if(own){await patch(own,{qty:Math.min(9999,own.qty+qty),price_eur:o.price_eur,price_usd:o.price_usd,priced_at:o.priced_at,...(o.cm_id?{cm_id:o.cm_id,cm_rev:o.cm_rev,was_eur:o.was_eur}:{}),...(o.photo?{photo:o.photo}:{})});done(o);return}
   if(user){const{data,error}=await sb.from(T).insert({...o,qty}).select().single();if(error?.code==="23505"){ /* added on another device in the meantime */
       const x=await sb.from(T).select(COLS).eq("card_id",o.card_id).eq("variant_key",o.variant_key).single();if(x.error)throw x.error;items.push(x.data);return addItem(o,qty)}
-    if(error)throw error;items.push(data);done(o)}
-  else{items.push({...o,qty,id:Date.now()+"-"+Math.random().toString(36).slice(2),added_at:o.added_at||new Date().toISOString()});saveGuest(items[items.length-1])}
+    if(error)throw error;items.push(data);keep();done(o)}
+  else{items.push({...o,qty,id:Date.now()+"-"+Math.random().toString(36).slice(2),added_at:o.added_at||new Date().toISOString()});saveGuest(items[items.length-1]);keep()}
 }
 async function patch(it,f,from=T){
+  await canSave();
   if(user){const{error}=await sb.from(from).update(f).eq("id",it.id);if(error)throw error}
-  Object.assign(it,f);if(!user)saveGuest(it);
+  Object.assign(it,f);if("photo"in f)carried.delete(it.id);if(!user)saveGuest(it);keep();
 }
 async function changeQty(it,q){
   if(q>0)return patch(it,{qty:q});
+  await canSave();
   if(user){const{error}=await sb.from(T).delete().eq("id",it.id);if(error)throw error}
-  items=items.filter(i=>i!==it);if(!user)saveGuest();
+  items=items.filter(i=>i!==it);if(!user)saveGuest();keep();
 }
 const COLS="id,card_id,variant_key,variant_label,name,set_name,number,image,qty,price_eur,price_usd,priced_at,added_at,cm_id,cm_rev,was_eur,paid,paid_cur";
-/* Photos are bigger, so they load after the binder is on screen */
+/* Photos are bigger, so they load after the binder is on screen. Those from the copy on this phone are checked again. */
+const carried=new Set();
 async function loadPhotos(){
   const owner=user?.id;
   for(let from=0;;from+=30){
-    const{data,error}=await sb.from(T).select("id,photo").not("photo","is",null).order("id").range(from,from+29);
+    let fresh=false;const{data,error}=await sb.from(T).select("id,photo").not("photo","is",null).order("id").range(from,from+29);
     if(error||user?.id!==owner)return;
-    for(const d of data){const it=items.find(i=>i.id===d.id);if(it&&it.photo===undefined)it.photo=d.photo}
-    if(data.length&&view==="binder"&&tab==="cards"&&$("pages"))drawPages();
+    for(const d of data){const it=items.find(i=>i.id===d.id);if(it&&(it.photo===undefined||carried.delete(it.id))&&it.photo!==d.photo){it.photo=d.photo;fresh=true}}
+    if(data.length<30){for(const it of items)if(carried.delete(it.id)){delete it.photo;fresh=true}keep()}
+    if(fresh&&view==="binder"&&tab==="cards"&&$("pages"))drawPages();
     if(data.length<30)return;
   }
 }
@@ -2153,7 +2233,7 @@ async function moveGuest(){
 let refreshing=false;const tried=new Set();
 /* The database brings prices up to date every morning. This covers the rest: cards without a Cardmarket product and cards on a device. */
 async function refreshPrices(){
-  if(refreshing)return;refreshing=true;const owner=user?.id;
+  if(refreshing||kept||!navigator.onLine)return;refreshing=true;const owner=user?.id;
   const due=i=>(!i.priced_at||Date.now()-new Date(i.priced_at)>936e5||(i.cm_id==null&&!tried.has(i.id)))&&!!tried.add(i.id);
   const old=[...items.filter(due).map(i=>[i,T]),...wishes.filter(due).map(i=>[i,W])];let changed=false;
   const run=async()=>{for(let x;(x=old.shift());){const[it,from]=x;if(user?.id!==owner)return;
@@ -2171,7 +2251,7 @@ function drawCards(el){
   const total=items.reduce((s,i)=>s+(value(i)||0)*i.qty,0),count=items.reduce((s,i)=>s+i.qty,0),none=items.filter(i=>i.price_eur==null&&i.price_usd==null).length;
   const w=rates||cur==="EUR"?fmt(total,cur):"…";
   el.innerHTML=`<div class="btop"><h1 class="worth ${w.length>10?"long":""}"><span class="sr">Your binder is worth </span>${w}</h1><div class="icons">${items.length>1?`<button id="findOn" aria-label="Find a card" aria-expanded="${!!filter}" aria-controls="findBox">${ICON.search}</button>`:""}${user?`<button id="binShare" aria-label="Share your binder">${ICON.share}</button>`:""}</div></div>${(d=>d&&Math.abs(d.n)>=.01?`<button class="delta" data-tab="value">${chg(conv(d.n,"EUR"),d.pct)}<span class="muted" style="font-size:14px">against the 30-day average</span></button>`:"")(user&&drift30())}
-    <div class="bhead"><p>${count} ${count===1?"card":"cards"}${none?`, ${none} without a price`:""}</p><label class="pick"><span aria-hidden="true">${SORTS[sort]}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="sort" aria-label="Sort by">${Object.entries(SORTS).map(([k,t])=>`<option value="${k}" ${k===sort?"selected":""}>${t}</option>`).join("")}</select></label></div>
+    <div class="bhead"><p>${count} ${count===1?"card":"cards"}${none?`, ${none} without a price`:""}<span class="offtag" ${isOff()?"":"hidden"}>, offline</span></p><label class="pick"><span aria-hidden="true">${SORTS[sort]}</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="sort" aria-label="Sort by">${Object.entries(SORTS).map(([k,t])=>`<option value="${k}" ${k===sort?"selected":""}>${t}</option>`).join("")}</select></label></div>
     <div class="combo" id="findBox" ${filter?"":"hidden"}><input id="find" type="search" placeholder="Find a card" aria-label="Find a card in your binder" value="${esc(filter)}"></div>
     ${user?"":`<div class="note"><b>These cards are only on this phone.</b> Create a free account and they’ll move into it.<button class="btn small" data-go="account">Create a free account</button></div>`}
     <div id="pages" data-deck></div>`;
@@ -2353,10 +2433,10 @@ async function drawGraph(v){
 /* ---------- wishlist ---------- */
 const W="wishes",wished=ref=>wishes.find(w=>w.card_id===ref);
 async function addWish(o){
-  if(wished(o.card_id))return;
-  const{variant_label,photo,...w}=o,{data,error}=await sb.from(W).insert(w).select().single();if(error)throw error;wishes.push(data);
+  if(wished(o.card_id))return;await canSave();
+  const{variant_label,photo,...w}=o,{data,error}=await sb.from(W).insert(w).select().single();if(error)throw error;wishes.push(data);keep();
 }
-async function dropWish(w){const{error}=await sb.from(W).delete().eq("id",w.id);if(error)throw error;wishes=wishes.filter(x=>x!==w)}
+async function dropWish(w){await canSave();const{error}=await sb.from(W).delete().eq("id",w.id);if(error)throw error;wishes=wishes.filter(x=>x!==w);keep()}
 function drawWishes(box){
   if(!user){box.innerHTML=needAccount("Your wishlist","Keep a list of cards you want, with today’s prices.");return}
   if(!wishes.length){box.innerHTML=`<h1 class="lede">Your wishlist</h1><p class="note">Nothing here yet. Open any card and tap the heart to keep it on this list.<button class="btn small" data-go="scan">Find a card</button></p>`;return}
@@ -2876,11 +2956,23 @@ async function loadMore(my){
   if(my!==seq)return;if(!w.error)wishes=w.data;if(!d.error)days=d.data.reverse();
 }
 let seq=0,loading=false;
+const looks=()=>JSON.stringify([items.map(({photo,...i})=>i),wishes,days]);
+/* cards that are on screen already stay the same objects, so an open card keeps working */
+function merge(d){
+  const old=new Map(items.map(i=>[i.id,i]));carried.clear();
+  return d.map(n=>{const o=old.get(n.id);if(!o)return n;Object.assign(o,n);if(o.photo!==undefined)carried.add(o.id);return o});
+}
 async function enter(){
-  const my=++seq;loadError="";loading=true;if(view==="binder")drawBinder();const more=loadMore(my).catch(()=>{});
-  try{const d=await loadCloud();if(my!==seq)return;items=d}
-  catch{if(my!==seq)return;loadError="Your binder didn’t load. Your cards are still saved."}
+  const my=++seq,quiet=kept,was=quiet&&looks(),off=isOff();loadError="";entering=true;loading=!quiet;if(!quiet&&view==="binder")drawBinder();
+  const more=loadMore(my).catch(()=>{});
+  try{let d,n;do{n=edits;d=await loadCloud();if(my!==seq)return}while(n!==edits);items=merge(d);kept=entering=false;live=true}
+  catch{
+    if(my!==seq)return;entering=false;
+    if(quiet||await restore()){if(my!==seq)return;kept=true;quiet?showOff():render();clearTimeout(again);again=setTimeout(back,2e4);return}
+    if(my!==seq)return;loadError="Your binder didn’t load. Your cards are still saved."}
   loading=false;if(batch.review)drawReview();
+  /* nothing moves on the page when the server says the same as the copy */
+  if(quiet&&!pending&&!store.get("np_guest",[]).length){loadPhotos();await more;if(my!==seq)return;keep();if(looks()!==was||off)render();else if(view==="binder")refreshPrices();return}
   if(!loadError){
     /* a card that can't be moved stays on this phone and must not hide the binder */
     try{await moveGuest()}catch(e){toast(full(e)||"Some cards on this phone couldn’t be moved yet. They’re still saved here.")}
@@ -2888,27 +2980,41 @@ async function enter(){
   }
   await more;if(my!==seq)return;
   if(pending&&!loadError){const p=pending;pending=null;try{if(p.all){const bad=await addAll(p.all);toast(bad||"Added to your binder")}else if(p.wish){await addWish(p.o);tab="wish";toast("On your wishlist")}else{await addItem(p.o,p.qty);toast("Added to your binder")}}catch(e){toast(full(e)||"You’re signed in, but the card didn’t save. Add it again.")}}
-  render();
+  keep();render();
 }
+/* the internet is back: ask the server again */
+let again=0;
+async function back(){
+  if(document.hidden||!navigator.onLine)return;showOff();
+  if(user&&kept&&!entering){const s=await session();
+    if(s&&s.user.id===user?.id&&kept&&!entering){user=s.user;checkAdmin();enter()}else if(kept){clearTimeout(again);again=setTimeout(back,2e4)}}
+  else if(user&&loadError)enter();else if(!kept)keep();
+}
+addEventListener("online",back);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&kept)back()});
 async function checkAdmin(){
-  const id=user?.id;isAdmin=false;if(!id)return;
+  const id=user?.id,quiet=kept;if(!quiet)isAdmin=false;if(!id)return;
   const{data}=await sb.rpc("am_i_admin");if(user?.id!==id)return;
-  isAdmin=data===true;render();loadMails();
+  isAdmin=data===true;$("navAdmin").hidden=!isAdmin;if(!quiet||view==="account"||view==="admin")render();loadMails();
 }
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{
   /* Work is moved out of this callback because Supabase holds a lock while it runs */
-  setTimeout(()=>{
+  setTimeout(async()=>{
     if(ev==="PASSWORD_RECOVERY"){recovering=true;go("account")}
-    const next=s?.user||null,first=starting;starting=false;if(next?.id===user?.id){if(next)user=next;else if(first)render();return}
+    const next=s?.user||null;
+    /* no answer isn't the same as signed out: the key is still here, so the cards on this phone stay */
+    if(!next&&hasKey()&&(user||await restore())){if(!hasKey())return;kept=true;starting=false;render();clearTimeout(again);again=setTimeout(back,2e4);return}
+    const first=starting;starting=false;if(next?.id===user?.id){if(next){user=next;if(kept&&!entering){checkAdmin();enter()}}else if(first)render();if(!next){forget();keep()}return}
+    kept=live=entering=false;if(!next)forget();
     user=next;authMsg="";authBad=false;adm={q:"",rows:[],total:0,over:null,err:""};$("v-admin").innerHTML="";wishes=[];days=[];tried.clear();if(sheet.open)sheet.close();
     if(user){const saved=!!pending;items=[];loading=true;if(join.open)join.close();checkAdmin();enter();if((view==="account"||saved)&&!recovering)go("binder")}
-    else{seq++;isAdmin=false;loading=false;loadError="";trade={a:[],b:[]};keepTrade();mode="in";items=store.get("np_guest",[]);if(view==="admin")go("account");else render()}
+    else{seq++;isAdmin=false;loading=false;loadError="";trade={a:[],b:[]};keepTrade();mode="in";items=store.get("np_guest",[]);keep();if(view==="admin")go("account");else render()}
   },0);
 });
 
 /* ---------- pages ---------- */
 /* someone who was signed in last time sees their own site at once, before the server has answered */
 let starting=false;try{starting=!!sb&&!!localStorage.getItem("sb-bzqhchbyvmrntvicycyv-auth-token")}catch{}
+if(starting)restore().then(ok=>{if(ok)render()});
 function render(all){
   const me=user||starting;
   drawFan();$("navAcc").innerHTML=me?ICON.me:"<span>Sign in</span>";me?$("navAcc").setAttribute("aria-label","Account"):$("navAcc").removeAttribute("aria-label");$("navAdmin").hidden=!isAdmin;$("freeLine").hidden=!!me;root.dataset.home=me?"in":"out";
@@ -2962,7 +3068,7 @@ $("privacy").onclick=()=>openSheet("Privacy",`<div class="plain">
   <div><b>Scanning</b><p>Cards are read on your phone. A photo is only sent to the site if you save it with a card.</p></div>
   <div><b>Who can see it</b><p>The site owner can see your email, when you joined and last signed in, and how many cards you have and their value. Other people see your cards only if you share your link.</p></div>
   <div><b>Other services</b><p>To work, the page loads from GitHub and gets card data and pictures from TCGdex and TCGplayer, exchange rates from Frankfurter and the card reader from jsDelivr. PSA 10 prices are fetched by our own server, so PokeInvest doesn’t see your address. As with any website, they can see your internet address.</p></div>
-  <div><b>No ads, no tracking</b><p>Only what keeps you signed in and your settings are stored in your browser.</p></div>
+  <div><b>No ads, no tracking</b><p>Your browser only stores what keeps you signed in, your settings and a copy of your cards, so they open without internet. Signing out deletes that copy from the device.</p></div>
   <div><b>Deleting</b><p>“Delete account” on the account page removes everything straight away.</p></div></div>`);
 /* ---------- a newer version of the site ---------- */
 let looked=0;
@@ -2978,7 +3084,10 @@ async function lookForNew(){
     if(store.get("np_seen","")===v)return;store.set("np_seen",v);toast("There’s a newer version",{t:"Refresh",f:load})}catch{}
 }
 setTimeout(lookForNew,900);document.addEventListener("visibilitychange",()=>{if(!document.hidden)lookForNew()});
-addEventListener("offline",()=>toast("You’re offline. Changes can’t be saved until you’re back."));
+addEventListener("offline",()=>{showOff();toast(user||items.length?"You’re offline. You can still look at your cards.":"You’re offline.")});
+/* the part of the site that works without internet */
+if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});if(matchMedia("(display-mode:standalone)").matches||navigator.standalone)navigator.storage?.persist?.().catch(()=>{})}
+offLine(...offAt);if(!starting&&items.length)keep();
 const showLang=()=>{document.querySelectorAll(".langsel").forEach(x=>x.value=lang);document.querySelector(".langnow").textContent=lang==="any"?"Any":LANGS[lang][1].toUpperCase();document.querySelectorAll(".langlong").forEach(x=>x.textContent=lang==="any"?"Any language":langName(lang))};
 document.querySelectorAll(".langsel").forEach(x=>{x.innerHTML='<option value="any">Any language</option>'+Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");x.onchange=()=>{lang=x.value;store.set("np_lang",lang);showLang()}});showLang();
 const drawCur=()=>{$("cur").value=cur;$("curNow").textContent={GBP:"£ Pounds",EUR:"€ Euros",USD:"$ US dollars"}[cur]};
