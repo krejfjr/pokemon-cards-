@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5NV8kJORM7jcoTbPPSb/opHvaDeUaL3w1W7BQ0JDMXk=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src 'self' blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6H3b10sxWNXPw+ke/n+E1wxmX/eypBzrqVcY3LfWISg=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src 'self' blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -583,16 +583,16 @@ footer .link{padding:14px 0;font-weight:500;color:var(--soft)}
  --lift:inset 0 0 0 .5px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.07),0 18px 34px -16px rgba(0,0,0,.8);
  --card:0 0 0 .5px rgba(255,255,255,.12),0 18px 28px -12px rgba(0,0,0,.9);
  --g1:rgba(70,72,88,.5);--g2:rgba(38,40,52,.42);--rim:rgba(255,255,255,.42);--rim2:rgba(255,255,255,.06);--drop:0 12px 34px -6px rgba(0,0,0,.65);--glow:.5}
-:root[data-theme=light]{color-scheme:light;--inv:#fff;--ink:#17171A;--soft:#484954;--bad:#B4232C;--good:#0B7A3E;--bg:#F0F1F5;--panel:#fff;--wash:#EAEBF0;--line:rgba(24,26,40,.09);--edge:rgba(24,26,40,.16);--focus:#1F5BFF;
+:root[data-theme=light]{color-scheme:light;--inv:#fff;--ink:#17171A;--soft:#3B3C46;--bad:#B4232C;--good:#0B7A3E;--bg:#F0F1F5;--panel:#fff;--wash:#EAEBF0;--line:rgba(24,26,40,.09);--edge:rgba(24,26,40,.16);--focus:#1F5BFF;
  --lift:0 1px 1px rgba(22,24,40,.05),0 14px 30px -14px rgba(22,24,40,.22);
  --card:0 1px 2px rgba(22,24,40,.18),0 16px 24px -14px rgba(22,24,40,.55);
- --g1:rgba(255,255,255,.66);--g2:rgba(255,255,255,.4);--rim:rgba(255,255,255,.95);--rim2:rgba(255,255,255,.35);--drop:0 1px 2px rgba(22,24,40,.08),0 10px 30px -6px rgba(22,24,40,.24);--glow:.5}
+ --g1:rgba(255,255,255,.66);--g2:rgba(255,255,255,.4);--rim:rgba(255,255,255,.95);--rim2:rgba(255,255,255,.35);--drop:0 1px 2px rgba(22,24,40,.08),0 10px 30px -6px rgba(22,24,40,.24);--glow:.36}
 /* the four colours build on dark: their own light at the back, the card artwork only shimmers through */
 :root:is([data-theme=ocean],[data-theme=forest],[data-theme=berry],[data-theme=ember]){--glow:.24}
-:root[data-theme=ocean]{--bg:#05111E;--panel:#0E2032;--soft:#A0B6CB;--sun:#5CBEFF;--a1:#9BDBFF;--a2:#45B4FF;--t1:#12699F;--t2:#0B5468;--g1:rgba(58,100,140,.5);--g2:rgba(20,48,76,.45)}
-:root[data-theme=forest]{--bg:#06130E;--panel:#0F231A;--soft:#A2BBAE;--sun:#5EDB98;--a1:#A9F2C2;--a2:#4BD388;--t1:#0F6E49;--t2:#3E5E16;--g1:rgba(56,108,84,.5);--g2:rgba(20,54,40,.45)}
-:root[data-theme=berry]{--bg:#140817;--panel:#26132F;--soft:#C0ABC8;--sun:#FF8AC2;--a1:#FFBEDF;--a2:#FF7ABA;--t1:#7F2372;--t2:#43288C;--g1:rgba(118,66,134,.5);--g2:rgba(58,28,72,.45)}
-:root[data-theme=ember]{--bg:#160907;--panel:#2A1511;--soft:#CBB0A7;--sun:#FF9A5A;--a1:#FFC596;--a2:#FF8A45;--t1:#97351A;--t2:#701A34;--g1:rgba(136,78,62,.5);--g2:rgba(70,32,25,.45)}
+:root[data-theme=ocean]{--bg:#05111E;--panel:#0E2032;--soft:#B3C7D9;--sun:#5CBEFF;--a1:#9BDBFF;--a2:#45B4FF;--t1:#12699F;--t2:#0B5468;--g1:rgba(58,100,140,.5);--g2:rgba(20,48,76,.45)}
+:root[data-theme=forest]{--bg:#06130E;--panel:#0F231A;--soft:#B6CDC1;--sun:#5EDB98;--a1:#A9F2C2;--a2:#4BD388;--t1:#0F6E49;--t2:#3E5E16;--g1:rgba(56,108,84,.5);--g2:rgba(20,54,40,.45)}
+:root[data-theme=berry]{--bg:#140817;--panel:#26132F;--soft:#CFBDD6;--sun:#FF8AC2;--a1:#FFBEDF;--a2:#FF7ABA;--t1:#7F2372;--t2:#43288C;--g1:rgba(118,66,134,.5);--g2:rgba(58,28,72,.45)}
+:root[data-theme=ember]{--bg:#160907;--panel:#2A1511;--soft:#DBC4BC;--sun:#FF9A5A;--a1:#FFC596;--a2:#FF8A45;--t1:#97351A;--t2:#701A34;--g1:rgba(136,78,62,.5);--g2:rgba(70,32,25,.45)}
 html{background:var(--bg)}body{background:none}
 .amb{background:radial-gradient(95% 47% at 8% 120px,var(--t1),transparent),radial-gradient(85% 42% at 100% 235px,var(--t2),transparent);position:fixed;inset:-150px 0;z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask:var(--fade);mask:var(--fade);--fade:linear-gradient(#000 calc(150px + 24%),rgba(0,0,0,.25) calc(100% - 330px),transparent calc(100% - 150px))} /* reaches past the screen, so Safari shows no seam beside the clock */
 /* a small picture, blurred once and then enlarged, costs far less than a big blur */
@@ -754,9 +754,14 @@ header{padding-top:var(--clock)}
 .toset{position:relative;display:inline-flex;align-items:center;gap:1px;max-width:100%;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;vertical-align:baseline}
 .toset svg{flex:none;width:18px;height:18px;stroke-width:2.2;color:var(--soft)}.toset::after{content:"";position:absolute;inset:-9px -8px}.toset:active{opacity:.6}
 html:has(#cam[open]) #edge{background-color:#000}
+/* keyboard: jump past the header, seen only when it has the focus */
+.skip{position:fixed;left:12px;top:-80px;z-index:200;padding:12px 18px;border-radius:14px;background:var(--sun);color:#16140F;font:inherit;font-weight:600;border:0}
+.skip:focus{top:max(12px,env(safe-area-inset-top))}
+[tabindex="-1"]:focus{outline:none}
 </style>
 </head>
 <body>
+<button class="skip" id="skip">Skip to content</button>
 <div id="edge" aria-hidden="true"></div>
 <div class="amb" id="amb" aria-hidden="true"><i></i><i></i></div>
 <header><div class="wrap">
@@ -766,6 +771,7 @@ html:has(#cam[open]) #edge{background-color:#000}
 </div></header>
 
 <main>
+<p class="sr" role="status" id="say"></p>
 <section id="v-scan">
   <div class="hero wrap">
     <h1>What’s your<br>card worth?</h1>
@@ -822,7 +828,7 @@ html:has(#cam[open]) #edge{background-color:#000}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261226-0928";
+const BUILD="20261227-1034";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -852,6 +858,7 @@ const skRows=n=>`<div class="rows" aria-hidden="true">${'<div class="row"><span 
 /* What a dialog shows is swapped around the message at the bottom, which has to live inside the dialog to be tappable */
 function fill(d,html){for(const c of[...d.childNodes])if(c.id!=="toast")c.remove();d.insertAdjacentHTML("afterbegin",html)}
 let toastT;
+const say=m=>{$("say").textContent=m||""};
 const NET="You’re offline. Connect to the internet to make changes.";
 function toast(m,act){if(!navigator.onLine&&/Try again\.?$|Check your connection|Couldn’t reach/i.test(m))m=NET;
   const t=$("toast"),host=topDialog()||document.body;clearTimeout(toastT);
@@ -860,6 +867,8 @@ function toast(m,act){if(!navigator.onLine&&/Try again\.?$|Check your connection
   t.textContent=m;
   if(act){const b=document.createElement("button");b.textContent=act.t;b.onclick=()=>{hideToast();act.f()};t.append(b)}
   t.showPopover?.();toastT=setTimeout(hideToast,act?6000:3200);
+  /* screen readers only read what changes in a message that is already there */
+  const w=t.firstChild;setTimeout(()=>{if(w.parentNode===t)w.replaceWith(m)},120);
 }
 function hideToast(){clearTimeout(toastT);const t=$("toast");t.classList.add("bye");toastT=setTimeout(()=>{try{t.hidePopover()}catch{}t.classList.remove("bye")},calm()?0:170)}
 /* a message shown just before its dialog closes moves on to the page */
@@ -1310,7 +1319,7 @@ const byPrice=(low,f=x=>x)=>(a,b)=>{const x=value(f(a),"EUR"),y=value(f(b),"EUR"
 let hits=null; /* the results on screen: every match, the order and how many are drawn */
 const cost=c=>`<span class="cost ${c.cost&&c.cost.price_eur==null&&c.cost.price_usd==null?"nil":""}">${c.cost?esc(show(c.cost)):"&nbsp;"}</span>`;
 const pocket=c=>`
-    <button class="pocket" data-card="${esc(c.ref)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${c.lang!=="en"?`<span class="lg">${esc(LANGS[c.lang][1].toUpperCase())}</span>`:""}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">${picNote(c.image,c.lang)}`:""}</div>
+    <button class="pocket" data-card="${esc(c.ref)}"><div class="art" aria-hidden="true" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${c.lang!=="en"?`<span class="lg">${esc(LANGS[c.lang][1].toUpperCase())}</span>`:""}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">${picNote(c.image,c.lang)}`:""}</div>
     <div class="cap"><b class="nm">${named(c.lang,c.name)}</b><span class="muted">${esc(c.localId)}, ${esc(c.set||"Promo")}</span>${cost(c)}</div></button>`;
 function moreHits(){
   const h=hits,box=$("results").querySelector(".results");if(!h||!box)return;
@@ -1345,10 +1354,10 @@ let searchNo=0;
 const found=on=>{document.documentElement.toggleAttribute("data-found",on)};
 function clearResults(){searchNo++;hits=null;$("results").innerHTML="";$("q").value="";shot=null;note("");found(false)}
 function choose(list,title){
-  found(list.length>0);hits=null;
+  found(list.length>0);hits=null;say(title);
   if(!list.length){$("results").innerHTML="";return}
   const h=hits={all:list,now:list,by:"match",n:0};
-  $("results").innerHTML=`<div class="found"><h2 role="status">${esc(title)}</h2><button class="link" id="clear">Clear</button></div>${list.length>1?`<label class="pick sorter">${ICON.sort}<span aria-hidden="true">${ORDER.match}</span><select id="order" aria-label="Sort the cards by">${Object.entries(ORDER).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select></label>`:""}<div class="results"></div><div id="more"></div>`;
+  $("results").innerHTML=`<div class="found"><h2 role="heading" aria-level="1">${esc(title)}</h2><button class="link" id="clear">Clear</button></div>${list.length>1?`<label class="pick sorter">${ICON.sort}<span aria-hidden="true">${ORDER.match}</span><select id="order" aria-label="Sort the cards by">${Object.entries(ORDER).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select></label>`:""}<div class="results"></div><div id="more"></div>`;
   $("clear").onclick=()=>{clearResults();scrollTo(0,0)};
   moreHits();priceHits(h);
   if($("order"))$("order").onchange=async e=>{
@@ -1892,7 +1901,7 @@ async function openCard(ref,startKey,list=null){
       catch(e){toast(full(e)||"That didn’t save. Check your connection and try again.");if($("add"))busy($("add"),false)}};
     $("wish").onclick=async()=>{
       const b=$("wish"),w=wished(c.ref);if(!user){pending={o:entry(c,v),wish:true};dlg.close();openJoin();return}
-      b.disabled=true;b.setAttribute("aria-pressed",!w);if(!w)pop(b.firstElementChild);try{if(w)await dropWish(w);else await addWish(entry(c,v));buzz();toast(w?"Taken off your wishlist":"On your wishlist");if(view==="binder"&&tab==="wish")drawBinder()}catch(e){toast(/wishlist full/.test(e?.message)?"Your wishlist is full. It holds 1,000 cards.":"That didn’t save. Try again.")}
+      b.disabled=true;b.setAttribute("aria-pressed",!w);if(!w)pop(b.firstElementChild);try{if(w)await dropWish(w);else await addWish(entry(c,v));buzz();toast(w?"Taken off your wishlist":"On your wishlist");if(view==="binder"&&tab==="wish")drawBinder()}catch(e){toast(/wishlist full/.test(e?.message)?"Your wishlist is full. It holds 1,000 cards.":full(e)||"That didn’t save. Try again.")}
       b.disabled=false;b.setAttribute("aria-pressed",!!wished(c.ref));
     };
     if($("paidAdd"))$("paidAdd").onclick=()=>{
@@ -2075,7 +2084,7 @@ function wireFacts(c,v,open,kept,here){
     try{
       const list=await related(c,k==="art"?"art":"same");if(my!==factSeq)return;
       const el=document.createElement("div");
-      el.innerHTML=list.length?`<div class="strip">${list.slice(0,24).map((x,i)=>`<button data-more="${i}" aria-label="${esc(fullName(x.lang,x.name)+", "+(x.set||"Promo")+", "+show(x.cost||{}))}"><div class="art" ${safeImg(x.image)?"":`data-fill="${esc(x.ref)}"`}>${esc(x.name)}${safeImg(x.image)?`<img loading="lazy" alt="" src="${img(x.image)}">${picNote(x.image,x.lang)}`:""}</div><b>${esc(show(x.cost||{}))}</b><small>${esc(x.set||"Promo")}</small></button>`).join("")}</div>${list.length>1?`<button class="link" data-all>See all ${list.length.toLocaleString("en-GB")}</button>`:""}`:`<p class="muted">${k==="art"?"No other cards by this artist in the database.":"There are no others in the database."}</p>`;
+      el.innerHTML=list.length?`<div class="strip">${list.slice(0,24).map((x,i)=>`<button data-more="${i}" aria-label="${esc(fullName(x.lang,x.name)+", "+(x.set||"Promo")+", "+show(x.cost||{}))}"><div class="art" aria-hidden="true" ${safeImg(x.image)?"":`data-fill="${esc(x.ref)}"`}>${esc(x.name)}${safeImg(x.image)?`<img loading="lazy" alt="" src="${img(x.image)}">${picNote(x.image,x.lang)}`:""}</div><b>${esc(show(x.cost||{}))}</b><small>${esc(x.set||"Promo")}</small></button>`).join("")}</div>${list.length>1?`<button class="link" data-all>See all ${list.length.toLocaleString("en-GB")}</button>`:""}`:`<p class="muted">${k==="art"?"No other cards by this artist in the database.":"There are no others in the database."}</p>`;
       el.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{trail.push(here());shot=null;origin=null;openCard(list[+b.dataset.more].ref)});
       const all=el.querySelector("[data-all]");if(all)all.onclick=()=>{const t=k==="art"?`Art by ${c.illustrator}`:c.dexId?.length?"Cards of this Pokémon":c.name;dlg.close();go("scan");clearResults();choose(list,t);scrollTo(0,0)};
       kept[k]=[...el.childNodes];into.replaceChildren(...kept[k]);fillArt();
@@ -2092,7 +2101,7 @@ async function putBack(was){
     render();toast("It’s back in your binder");
   }catch{toast("That didn’t work. Scan the card again to add it.")}
 }
-const full=e=>e?.message==="offline"?NET:/storage full/.test(e?.message)?"There’s no room for more photos on the site right now. The card can be saved without one.":/binder full/.test(e?.message)?"Your binder is full. It holds 5,000 different cards.":/photos full/.test(e?.message)?"You’ve reached the limit of 400 photos.":"";
+const full=e=>e?.message==="offline"?NET:/site full/.test(e?.message)?"The site has no room for new cards right now. The cards you saved are safe.":/storage full/.test(e?.message)?"There’s no room for more photos on the site right now. The card can be saved without one.":/binder full/.test(e?.message)?"Your binder is full. It holds 5,000 different cards.":/photos full/.test(e?.message)?"You’ve reached the limit of 400 photos.":"";
 /* the finger is down for a tenth of a second before a tap counts, enough to have the card ready */
 document.addEventListener("pointerdown",e=>{const b=e.target.closest?.("[data-card]");if(b&&!dlg.open)getCard(b.dataset.card).catch(()=>{})},{passive:true});
 document.addEventListener("click",e=>{
@@ -2450,7 +2459,7 @@ function album(list,priced=true){
     h+='<div class="sheet9">';
     for(let k=0;k<9;k++){const i=list[p*9+k];
       const l=i&&readRef(i.card_id)[0],ph=i&&safePhoto(i.photo),c=priced?show(i||{}):"";
-      h+=i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${esc([fullName(l,i.name),i.variant_label,c,i.qty?`quantity ${i.qty}`:""].filter(Boolean).join(", "))}"><div class="art" ${ph||safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${esc(i.name)}${ph?`<img loading="lazy" alt="" src="${ph}">`:safeImg(i.image)?`<img loading="lazy" alt="" src="${img(i.image)}">${picNote(i.image,l)}`:""}${l!=="en"?`<span class="lg">${esc(LANGS[l][1].toUpperCase())}</span>`:""}${i.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap">${priced?`<b>${esc(c)}</b>`:""}<span class="nm">${named(l,i.name)}</span></div></button>`
+      h+=i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${esc([fullName(l,i.name),l!=="en"?LANGS[l][0].split(", ").pop():"",i.variant_label,c,i.qty?`quantity ${i.qty}`:""].filter(Boolean).join(", "))}"><div class="art" aria-hidden="true" ${ph||safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${esc(i.name)}${ph?`<img loading="lazy" alt="" src="${ph}">`:safeImg(i.image)?`<img loading="lazy" alt="" src="${img(i.image)}">${picNote(i.image,l)}`:""}${l!=="en"?`<span class="lg">${esc(LANGS[l][1].toUpperCase())}</span>`:""}${i.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap">${priced?`<b>${esc(c)}</b>`:""}<span class="nm">${named(l,i.name)}</span></div></button>`
       :""}
     h+="</div>";
   }
@@ -2583,7 +2592,7 @@ async function drawSet(box){
     ${setPulls(l,id,o.pulls)}
     <div class="seg" role="group" aria-label="Cards shown">${[["all","All"],["miss","Missing"],["have","Yours"]].map(([k,t])=>`<button data-f="${k}" aria-pressed="${o.f===k}">${t}</button>`).join("")}</div>
     ${list.length>1?`<div class="bhead" style="margin-top:12px"><p>${list.length} cards</p>${setPick("inSet",cardsBy,"",INSET,"cards")}</div>`:""}
-    ${list.length?`<div class="sheet9" data-deck>${list.map((c,n)=>{const i=by[c.localId],x=shown[n],pr=i?show(i):c.eur?money(conv(c.eur,"EUR")):o.priced?"No price":"";return`<button class="pocket ${i?"":"lack"}" data-card="${esc(x.card_id)}" ${i?`data-key="${esc(i.variant_key)}"`:""} aria-label="${esc(`${c.localId}, ${fullName(l,c.name)}, ${i?"in your binder":"missing"}${pr?", "+pr:""}`)}"><div class="art" ${safePhoto(i?.photo)||safeImg(x.image)?"":`data-fill="${esc(x.card_id)}"`}>${esc(c.name)}${safePhoto(i?.photo)?`<img loading="lazy" alt="" src="${safePhoto(i.photo)}">`:safeImg(x.image)?`<img loading="lazy" alt="" src="${img(x.image)}">`:""}${i?.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(c.localId)}${pr?`, ${esc(pr)}`:""}</b><span class="nm">${named(l,c.name)}</span></div></button>`}).join("")}</div>`:`<p class="muted" style="margin-top:18px">${o.f==="miss"?"Nothing is missing.":"You don’t have a card from this set yet."}</p>`}`;
+    ${list.length?`<div class="sheet9" data-deck>${list.map((c,n)=>{const i=by[c.localId],x=shown[n],pr=i?show(i):c.eur?money(conv(c.eur,"EUR")):o.priced?"No price":"";return`<button class="pocket ${i?"":"lack"}" data-card="${esc(x.card_id)}" ${i?`data-key="${esc(i.variant_key)}"`:""} aria-label="${esc(`${c.localId}, ${fullName(l,c.name)}, ${i?"in your binder":"missing"}${pr?", "+pr:""}`)}"><div class="art" aria-hidden="true" ${safePhoto(i?.photo)||safeImg(x.image)?"":`data-fill="${esc(x.card_id)}"`}>${esc(c.name)}${safePhoto(i?.photo)?`<img loading="lazy" alt="" src="${safePhoto(i.photo)}">`:safeImg(x.image)?`<img loading="lazy" alt="" src="${img(x.image)}">`:""}${i?.qty>1?`<span class="qty">×${+i.qty}</span>`:""}</div><div class="cap"><b>${esc(c.localId)}${pr?`, ${esc(pr)}`:""}</b><span class="nm">${named(l,c.name)}</span></div></button>`}).join("")}</div>`:`<p class="muted" style="margin-top:18px">${o.f==="miss"?"Nothing is missing.":"You don’t have a card from this set yet."}</p>`}`;
   $("setBack").onclick=shutSet;const pr=box.querySelector(".pulls details");if(pr)pr.ontoggle=()=>o.pulls=pr.open;
   box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{o.f=b.dataset.f;drawBrowse()});if($("inSet"))$("inSet").onchange=e=>{cardsBy=e.target.value;drawBrowse()};fillArt();
 }
@@ -2614,7 +2623,7 @@ async function drawDex(box){
   shown=nums.filter(n=>got[n]).map(n=>got[n]).filter((x,i,all)=>all.indexOf(x)===i);
   box.innerHTML=`${head}<p style="margin:8px 0"><b>${Object.keys(got).length} of ${dexNames.length} Pokémon</b></p><div class="meter"><i style="width:${Object.keys(got).length/dexNames.length*100}%"></i></div>
     <div class="tabs" role="group" aria-label="Region" style="margin-top:14px">${REGIONS.map(([t,x,y],k)=>`<button data-region="${k}" aria-pressed="${k===region}">${t} ${count(x,y)}/${y-x+1}</button>`).join("")}</div>
-    <div class="dex" data-deck>${nums.map(n=>{const i=got[n],t=dexNames[n-1];return i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${n}, ${esc(t)}, in your binder"><div class="art" ${safePhoto(i.photo)||safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${n}${safePhoto(i.photo)?`<img loading="lazy" alt="" src="${safePhoto(i.photo)}">`:safeImg(i.image)?`<img loading="lazy" alt="" src="${img(i.image)}">`:""}</div><div class="cap"><span>${esc(t)}</span></div></button>`:`<button class="pocket lack" data-look="${esc(t)}" aria-label="${n}, ${esc(t)}, missing. Find a card"><div class="art">${n}</div><div class="cap"><span>${esc(t)}</span></div></button>`}).join("")}</div>`;
+    <div class="dex" data-deck>${nums.map(n=>{const i=got[n],t=dexNames[n-1];return i?`<button class="pocket" data-card="${esc(i.card_id)}" data-key="${esc(i.variant_key)}" aria-label="${n}, ${esc(t)}, in your binder"><div class="art" aria-hidden="true" ${safePhoto(i.photo)||safeImg(i.image)?"":`data-fill="${esc(i.card_id)}"`}>${n}${safePhoto(i.photo)?`<img loading="lazy" alt="" src="${safePhoto(i.photo)}">`:safeImg(i.image)?`<img loading="lazy" alt="" src="${img(i.image)}">`:""}</div><div class="cap"><span>${esc(t)}</span></div></button>`:`<button class="pocket lack" data-look="${esc(t)}" aria-label="${n}, ${esc(t)}, missing. Find a card"><div class="art">${n}</div><div class="cap"><span>${esc(t)}</span></div></button>`}).join("")}</div>`;
   const bar=box.querySelector(".tabs"),on=bar.querySelector("[aria-pressed=true]");bar.scrollLeft=on.offsetLeft-bar.clientWidth/2+on.offsetWidth/2;
   box.querySelectorAll("[data-region]").forEach(x=>x.onclick=()=>{region=+x.dataset.region;drawBinder()});fillArt();
 }
@@ -2695,7 +2704,7 @@ function review(){batch.review=true;openSheet("Check your cards",'<div id="revBo
 function drawReview(){
   const box=$("revBox");if(!box)return;const L=batch.list,ok=L.filter(b=>b.state==="ok"),left=L.filter(b=>b.state==="wait"||b.state==="busy").length,n=ok.reduce((s,b)=>s+b.qty,0),dup=ok.filter(dupe),x=[...box.querySelectorAll(".cands")].map(c=>[c.dataset.c,c.scrollLeft]);
   box.innerHTML=`<p class="muted" style="margin-top:6px">${left?`Reading ${left} more…`:`${esc(money(ok.reduce((s,b)=>s+(value(b.v)||0)*b.qty,0)))} together`}</p>${dup.length?`<div class="dupes" role="status"><span>You already have ${dup.length===L.length?L.length===1?"this card":"all of these":`${dup.length} of these`}</span><button class="link" id="revDup">Take ${dup.length===1?"it":"them"} out</button></div>`:""}<div class="rows">${L.map((b,k)=>b.state==="ok"?`<div class="row"><span class="art"><img alt="Your photo" src="${b.thumb}"></span><span class="tx"><b>${named(b.card.lang,b.card.name)}</b><small>${esc([b.card.set?.name,b.card.localId].filter(Boolean).join(", "))}, ${esc(show(b.v))}</small>${batch.into||!countOf(b.card.ref)?"":`<span class="owned">${dupe(b)?`You have ${dupe(b)}`:"You have another version"}</span>`}${b.vs.length>1?`<label class="var">${esc(b.v.label)}<select data-var="${k}" aria-label="Version">${b.vs.map((v,j)=>`<option value="${j}" ${v===b.v?"selected":""}>${esc(v.label)}, ${esc(show(v))}</option>`).join("")}</select></label>`:""}</span><span class="mini"><button data-dn="${k}" aria-label="${b.qty>1?"One fewer":"Remove"}">−</button><output>${b.qty}</output><button data-up="${k}" aria-label="One more">+</button></span></div>`
-    :b.state==="ask"?`<div class="row open"><span class="art"><img alt="Your photo" src="${b.thumb}"></span><span class="tx"><b>Which one is it?</b><small>Tap the card that matches</small></span><button class="link" data-rm="${k}">Remove</button></div><div class="cands" data-c="${k}">${b.cands.map(c=>`<button data-cand="${k}" data-ref="${esc(c.ref)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${safeImg(c.image)?`<img alt="" src="${img(c.image)}">`:""}</div>${named(c.lang,c.name)}<br><span class="muted">${esc(c.set||"")}</span></button>`).join("")}</div>`
+    :b.state==="ask"?`<div class="row open"><span class="art"><img alt="Your photo" src="${b.thumb}"></span><span class="tx"><b>Which one is it?</b><small>Tap the card that matches</small></span><button class="link" data-rm="${k}">Remove</button></div><div class="cands" data-c="${k}">${b.cands.map(c=>`<button data-cand="${k}" data-ref="${esc(c.ref)}"><div class="art" aria-hidden="true" ${safeImg(c.image)?"":`data-fill="${esc(c.ref)}"`}>${esc(c.name)}${safeImg(c.image)?`<img alt="" src="${img(c.image)}">`:""}</div>${named(c.lang,c.name)}<br><span class="muted">${esc(c.set||"")}</span></button>`).join("")}</div>`
     :`<div class="row"><span class="art"><img alt="Your photo" src="${b.thumb}"></span><span class="tx"><b>${b.state==="none"?"Couldn’t read this one":"Reading…"}</b>${b.state==="none"?`<small>${b.err?esc(b.err):"Search for it by name, or take a sharper photo"}</small>`:""}</span><button class="link" data-rm="${k}">Remove</button></div>`).join("")}</div>
     <div class="sheetfoot"><button class="btn sun wide" id="revAdd" ${n&&!left?"":"disabled"}>${batch.into?"Add to the trade":n?`Add ${n} ${n===1?"card":"cards"} to binder`:"Nothing to add yet"}</button><button class="link" id="revMore" style="display:block;margin:4px auto -6px">Scan more</button></div>`;
   for(const[k,s]of x){const c=box.querySelector(`.cands[data-c="${k}"]`);if(c)c.scrollLeft=s}
@@ -2946,7 +2955,7 @@ function drawAdmin(){
   const act=async(b,fn,args,ok)=>{busy(b,true);const{error}=await sb.rpc(fn,args);if(error){toast(error.code==="P0001"?error.message:"That didn’t work. Try again.");busy(b,false);return}toast(ok);loadAdmin()};
   el.querySelectorAll("[data-block]").forEach(b=>b.onclick=async()=>{const r=adm.rows.find(x=>x.id===b.dataset.block);if(!r.blocked&&!await ask("Block this account?",`${r.email} will be signed out and can’t use the account until you unblock it.`,"Block",true))return;act(b,"admin_set_blocked",{target:r.id,block:!r.blocked},r.blocked?"Account unblocked":"Account blocked")});
   el.querySelectorAll("[data-kill]").forEach(b=>b.onclick=async()=>{const r=adm.rows.find(x=>x.id===b.dataset.kill);if(await ask("Delete this account?",`${r.email} and their ${plural(+r.cards,"card")} will be gone. This can’t be undone.`,"Delete",true))act(b,"admin_delete_account",{target:r.id},"Account deleted")});
-  $("admTop").innerHTML=o.top.length?`<h2>Most saved cards</h2><div class="toplist">${o.top.map(c=>{const l=readRef(c.card_id)[0];return`<button class="pocket" data-card="${esc(c.card_id)}"><div class="art" ${safeImg(c.image)?"":`data-fill="${esc(c.card_id)}"`}>${esc(c.name)}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}</div><div class="cap"><b class="nm">${named(l,c.name)}</b><span class="muted">${plural(+c.owners,"person").replace("persons","people")}</span></div></button>`}).join("")}</div>`:"";
+  $("admTop").innerHTML=o.top.length?`<h2>Most saved cards</h2><div class="toplist">${o.top.map(c=>{const l=readRef(c.card_id)[0];return`<button class="pocket" data-card="${esc(c.card_id)}"><div class="art" aria-hidden="true" ${safeImg(c.image)?"":`data-fill="${esc(c.card_id)}"`}>${esc(c.name)}${safeImg(c.image)?`<img loading="lazy" alt="" src="${img(c.image)}">`:""}</div><div class="cap"><b class="nm">${named(l,c.name)}</b><span class="muted">${plural(+c.owners,"person").replace("persons","people")}</span></div></button>`}).join("")}</div>`:"";
   fillArt();
 }
 
@@ -3067,10 +3076,29 @@ $("privacy").onclick=()=>openSheet("Privacy",`<div class="plain">
   <div><b>Without an account</b><p>Your cards stay on this device.</p></div>
   <div><b>Scanning</b><p>Cards are read on your phone. A photo is only sent to the site if you save it with a card.</p></div>
   <div><b>Who can see it</b><p>The site owner can see your email, when you joined and last signed in, and how many cards you have and their value. Other people see your cards only if you share your link.</p></div>
-  <div><b>Other services</b><p>To work, the page loads from GitHub and gets card data and pictures from TCGdex and TCGplayer, exchange rates from Frankfurter and the card reader from jsDelivr. PSA 10 prices are fetched by our own server, so PokeInvest doesn’t see your address. As with any website, they can see your internet address.</p></div>
+  <div><b>Other services</b><p>To work, the page loads from GitHub and gets card data and pictures from TCGdex and TCGplayer, exchange rates from Frankfurter and the card reader from jsDelivr. PSA 10 prices are fetched by our own server, so PokeInvest doesn’t see your address. As with any website, they can see your internet address. When you create an account, our server keeps a scrambled form of it for a short time, so nobody can make accounts in bulk.</p></div>
   <div><b>No ads, no tracking</b><p>Your browser only stores what keeps you signed in, your settings and a copy of your cards, so they open without internet. Signing out deletes that copy from the device.</p></div>
   <div><b>Deleting</b><p>“Delete account” on the account page removes everything straight away.</p></div></div>`);
 /* ---------- a newer version of the site ---------- */
+/* ---------- keyboard ---------- */
+/* When a page is drawn again, the button that was just used can disappear. Without this the keyboard would start at the top again */
+let byKey=false,cameFrom="",placeT;
+addEventListener("pointerdown",()=>{byKey=false;clearInterval(placeT)},true);
+const home1=()=>{
+  const d=topDialog();if(d)return d;
+  const v=$("v-"+view),was=cameFrom&&!setOpen&&v.querySelector(`[data-set="${CSS.escape(cameFrom)}"]`);
+  return was||(view==="scan"&&$("results").querySelector("h2"))||(view==="binder"&&v.querySelector('[data-tab][aria-current],[data-tab].on,[data-tab][aria-selected=true]'))||v.querySelector("h1,h2");
+};
+function holdPlace(){
+  if(setOpen)cameFrom=setOpen.l+"|"+setOpen.id;clearInterval(placeT);let n=0;
+  const look=()=>{const a=document.activeElement;if(setOpen)cameFrom=setOpen.l+"|"+setOpen.id;
+    if(a&&a!==document.body)return;const t=home1();if(!t)return;
+    if(!t.matches("button,a,input,select,[tabindex]"))t.tabIndex=-1;t.focus({preventScroll:t.tabIndex<0})};
+  placeT=setInterval(()=>{if(++n>25||!byKey)clearInterval(placeT);else look()},120);
+}
+addEventListener("keydown",e=>{byKey=true;if(e.key==="Enter"||e.key===" "||e.key==="Escape")holdPlace()},true);
+addEventListener("popstate",()=>{if(byKey)holdPlace()});
+$("skip").onclick=()=>{const t=$("v-"+view).querySelector("h1,h2");if(t){t.tabIndex=-1;t.focus()}};
 let looked=0;
 /* nothing on the home page would be lost by loading it again */
 const idle=()=>view==="scan"&&!topDialog()&&$("busy").hidden&&!$("q").value&&!$("results").childElementCount&&document.activeElement!==$("q")&&!readLink()&&!invite&&!recovering;
