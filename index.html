@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6H3b10sxWNXPw+ke/n+E1wxmX/eypBzrqVcY3LfWISg=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src 'self' blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hIr+klOgfs+ZY4R1An70B+wF+Jrf0FvqliAA5W1dOeY=' 'sha256-lT+pET1rnpAhCl4xSault56gNhtgT+PhOiLwUijoOMk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/; worker-src 'self' blob:; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; media-src blob: mediastream:; connect-src 'self' data: blob: https://api.tcgdex.net https://bzqhchbyvmrntvicycyv.supabase.co https://api.frankfurter.dev https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-us/ https://cdn.jsdelivr.net/gh/krejfjr/pokemon-cards-@history-eu/; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ninepocket: scan and price your Pokémon cards</title>
@@ -828,7 +828,7 @@ html:has(#cam[open]) #edge{background-color:#000}
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
 "use strict";
-const BUILD="20261227-1034";
+const BUILD="20261227-1103";
 /* nobody may put this site inside another page and trick people into tapping its buttons */
 if(window.top!==window.self)document.documentElement.style.display="none";
 /* The publishable key is meant to be public. Database rules limit each account to its own cards. */
@@ -3076,7 +3076,7 @@ $("privacy").onclick=()=>openSheet("Privacy",`<div class="plain">
   <div><b>Without an account</b><p>Your cards stay on this device.</p></div>
   <div><b>Scanning</b><p>Cards are read on your phone. A photo is only sent to the site if you save it with a card.</p></div>
   <div><b>Who can see it</b><p>The site owner can see your email, when you joined and last signed in, and how many cards you have and their value. Other people see your cards only if you share your link.</p></div>
-  <div><b>Other services</b><p>To work, the page loads from GitHub and gets card data and pictures from TCGdex and TCGplayer, exchange rates from Frankfurter and the card reader from jsDelivr. PSA 10 prices are fetched by our own server, so PokeInvest doesn’t see your address. As with any website, they can see your internet address. When you create an account, our server keeps a scrambled form of it for a short time, so nobody can make accounts in bulk.</p></div>
+  <div><b>Other services</b><p>To work, the page loads from GitHub and gets card data and pictures from TCGdex and TCGplayer, exchange rates from Frankfurter and the card reader from jsDelivr. PSA 10 prices are fetched by our own server, so PokeInvest doesn’t see your address. As with any website, they can see your internet address. When you create an account or look up a PSA 10 price, our server keeps a scrambled form of it for up to two days, so nobody can overload the site.</p></div>
   <div><b>No ads, no tracking</b><p>Your browser only stores what keeps you signed in, your settings and a copy of your cards, so they open without internet. Signing out deletes that copy from the device.</p></div>
   <div><b>Deleting</b><p>“Delete account” on the account page removes everything straight away.</p></div></div>`);
 /* ---------- a newer version of the site ---------- */
